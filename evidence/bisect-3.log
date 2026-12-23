@@ -1,0 +1,24 @@
+ledger ledger: 3 nodes up in 17 s, reached by service
+
+thread 'main' (286147) panicked at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/io/stdio.rs:1209:9:
+failed printing to stdout: Broken pipe (os error 32)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+cut aaa573edd1 at 10:55:01 UTC, in 8054 ms; 1 kept
+cut ac8afa3e1a at 10:55:09 UTC, in 3537 ms; 2 kept
+cut ae67ff1a85 at 10:55:17 UTC, in 3260 ms; 3 kept
+cut b044bc18b8 at 10:55:25 UTC, in 2075 ms; 4 kept
+cut b221a9625a at 10:55:33 UTC, in 2656 ms; 5 kept
+cut b3fe6de6f1 at 10:55:41 UTC, in 2131 ms; 6 kept
+cut b5db56da1a at 10:55:49 UTC, in 2052 ms; 7 kept
+cut b7b816dcad at 10:55:57 UTC, in 1778 ms; 8 kept
+n2 adds one more than it is sent from 10:55:59 UTC on
+cut b994f7972b at 10:56:05 UTC, in 2447 ms; 9 kept
+9 cuts of ledger, from 10:55:01 to 10:56:05 UTC
+  cut   1 of 9 aaa573edd1 10:55:01    5270 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   9 of 9 b994f7972b 10:56:05   70447 transfers  off by     4030  torn 0  errors 0  BAD
+  cut   5 of 9 b221a9625a 10:55:33   36361 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   7 of 9 b5db56da1a 10:55:49   53144 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   8 of 9 b7b816dcad 10:55:57   61666 transfers  off by        0  torn 0  errors 0  GOOD
+it went wrong between 10:55:57 and 10:56:05 UTC, found with 5 forks
+  last good: vx-cut fork b7b816dcad --name NAME
+  first bad: vx-cut fork b994f7972b --name NAME

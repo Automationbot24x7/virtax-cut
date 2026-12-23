@@ -102,17 +102,20 @@ section.
 ### Finding when it went wrong
 
 `vx-cut ledger fault` gives a node a bug: it adds one more than it was sent. With nine cuts taken
-eight seconds apart and the bug put in at 08:56:55:
+eight seconds apart and the bug put in at 10:51:09:
 
 ```
-9 cuts of ledger, from 08:56:13 to 08:57:17 UTC
-  cut   1 of 9 2eea34c85b 08:56:13    5389 transfers  off by        0  torn 0  errors 0  GOOD
-  cut   9 of 9 3dd0f9f55c 08:57:17   76049 transfers  off by    10242  torn 0  errors 0  BAD
-  cut   5 of 9 365db1295b 08:56:45   38832 transfers  off by        0  torn 0  errors 0  GOOD
-  cut   7 of 9 3a174a6acc 08:57:01   56772 transfers  off by     3837  torn 0  errors 0  BAD
-  cut   6 of 9 383a73ceea 08:56:53   48035 transfers  off by        0  torn 0  errors 0  GOOD
-it went wrong between 08:56:53 and 08:57:01 UTC, found with 5 forks
+9 cuts of ledger, from 10:50:26 to 10:51:39 UTC
+  cut   1 of 9 6a79d470ca 10:50:26    4616 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   9 of 9 7ba21ff13c 10:51:39   66889 transfers  off by    11443  torn 0  errors 0  BAD
+  cut   5 of 9 742ed6a1b6 10:51:07   36803 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   7 of 9 77e88ea38a 10:51:23   54394 transfers  off by     7137  torn 0  errors 0  BAD
+  cut   6 of 9 760baed3af 10:51:15   45525 transfers  off by     4331  torn 0  errors 0  BAD
+it went wrong between 10:51:07 and 10:51:15 UTC, found with 5 forks
 ```
+
+Tried three times, with the bug put in early, halfway and late, the answer was each time the eight
+seconds that had it, with five forks ([evidence](evidence)/bisect-*.log).
 
 This only works on cuts that are sound: on torn ones every fork is bad, bug or no bug.
 
@@ -184,8 +187,10 @@ held to the end. A caller that dies halfway leaves points without it, and those 
 
 **Back soon after a hold.** TCP sends again what a hold dropped, but waits twice as long before every
 try, so after a long hold the next one can be many seconds off. Members have that wait capped at a
-second (`tcp_rto_max_ms`), and the number of tries raised to match. After a hold of about ten seconds,
-the original's connections were all talking again in 0.2 to 0.4 s, where it had been 2.8 to 6.3 s.
+second (`tcp_rto_max_ms`), and the number of tries raised to match. After holds of 10 to 14 s, the
+original's connections were all talking again within 0.9 s in 12 of 12 rounds. The same program
+without the cap took 2.3 to 3.4 s in 3 of 8, and was as quick in the others: without it, it is a
+matter of when the next try happens to be due (`evidence/long-hold-*.json`).
 This is for all of a member's TCP: it gives up on a dead peer after some four minutes, not fifteen.
 
 **Forks wake held.** The hold is nftables state in the member's kernel, so it is in the points. A

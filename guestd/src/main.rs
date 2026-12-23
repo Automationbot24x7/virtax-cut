@@ -34,8 +34,12 @@ struct State {
     vip: String,
     real: String,
     peers: BTreeMap<String, String>,
-    /// Started from a point since it was last wired.
-    forked: bool,
+    /// Started from a point since it was last wired: whether it woke held.
+    woke_held: Option<bool>,
+    /// Wired at a new address before the word came that the machine was started from a point.
+    ahead_of_hook: bool,
+    /// Whose hold it is, while there is one.
+    holder: String,
     /// Goes up whenever the hold is taken, let go or taken over; a lease acts only if it is
     /// still the one it was given.
     turn: u64,
@@ -215,13 +219,22 @@ impl Member for Api {
         let wire = request.into_inner();
         let service = &self.0;
         let mut state = service.state.lock().await;
-        let was_held = service.held().await;
+        // Asked before anything is held again. When this machine was started from a point, the hook
+        // has held it since, and what it found when it did is the answer.
+        let was_held = match state.woke_held.take() {
+            Some(woke_held) => woke_held,
+            None => {
+                state.ahead_of_hook = !state.real.is_empty() && state.real != wire.real;
+                service.held().await
+            }
+        };
         quick_to_speak_again();
         // Held first, and still held at the end: the caller lets go when every member has its
         // new maps. One let go earlier would reach a peer that does not know its new address,
         // and that peer's kernel would answer the stranger with a reset.
         service.hold(&wire.vnet).await?;
         state.turn += 1;
+        state.holder = wire.holder;
         let (gateway, device) = service.way_out(&wire.real).await?;
         let vip = format!("{}/32", wire.vip);
         // The virtual address may be there already, in a fork or on a second wiring.
@@ -271,19 +284,27 @@ impl Member for Api {
         state.vip = wire.vip;
         state.real = wire.real;
         state.peers = wire.peers.into_iter().collect();
-        state.forked = false;
         Ok(Response::new(WireAnswer { was_held }))
     }
 
     async fn hold(&self, request: Request<HoldRequest>) -> Result<Response<HoldAnswer>, Status> {
-        let lease = request.into_inner().lease_ms;
+        let HoldRequest { lease_ms: lease, holder } = request.into_inner();
         let service = &self.0;
         let mut state = service.state.lock().await;
         if state.vnet.is_empty() {
             return Err(Status::failed_precondition("this member has not been wired"));
         }
+        // Not when the holder is not known, after this program was started again: then there is no
+        // one to ask, and the one who held will find that its hold was broken.
+        if service.held().await && !state.holder.is_empty() && state.holder != holder {
+            return Err(Status::failed_precondition(format!(
+                "this member is held by {} already",
+                state.holder
+            )));
+        }
         service.hold(&state.vnet).await?;
         state.turn += 1;
+        state.holder = holder;
         if lease > 0 {
             let (turn, service) = (state.turn, Arc::clone(service));
             tokio::spawn(async move {
@@ -293,6 +314,7 @@ impl Member for Api {
                 // and the machine not started from a point, where the hold is the fork's to end.
                 if state.turn == turn && service.release().await.is_ok() {
                     state.turn += 1;
+                    state.holder.clear();
                     state.leases_run_out += 1;
                 }
             });
@@ -302,13 +324,18 @@ impl Member for Api {
 
     async fn release(
         &self,
-        _: Request<ReleaseRequest>,
+        request: Request<ReleaseRequest>,
     ) -> Result<Response<ReleaseAnswer>, Status> {
+        let holder = request.into_inner().holder;
         let service = &self.0;
         let mut state = service.state.lock().await;
-        let was_held = service.held().await;
+        if !holder.is_empty() && !state.holder.is_empty() && state.holder != holder {
+            return Ok(Response::new(ReleaseAnswer { was_held: false }));
+        }
+        let was_held = service.held().await && (holder.is_empty() || state.holder == holder);
         service.release().await?;
         state.turn += 1;
+        state.holder.clear();
         Ok(Response::new(ReleaseAnswer { was_held }))
     }
 
@@ -317,7 +344,7 @@ impl Member for Api {
         let state = service.state.lock().await;
         Ok(Response::new(StatusAnswer {
             held: service.held().await,
-            forked: state.forked,
+            forked: state.woke_held.is_some(),
             vnet: state.vnet.clone(),
             vip: state.vip.clone(),
             real: state.real.clone(),
@@ -348,8 +375,12 @@ impl Guest for Api {
             // when the fork has been wired, and not before. Take it again in case the point was
             // taken without one, so that this member says nothing with the addresses of the
             // environment it was copied from.
+            if std::mem::take(&mut state.ahead_of_hook) {
+                // The word came late: this member has its place in the fork already.
+                return Ok(Response::new(HookAnswer { done: true }));
+            }
             state.turn += 1;
-            state.forked = true;
+            state.woke_held = Some(service.held().await);
             if !state.vnet.is_empty() {
                 service.hold(&state.vnet).await?;
             }

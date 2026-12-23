@@ -10,7 +10,7 @@ service Member {
   rpc Wire(WireRequest) returns (WireAnswer);
   // Stops the member's packets to its peers before they leave it.
   rpc Hold(HoldRequest) returns (HoldAnswer);
-  // Lets them leave again.
+  // Lets them leave again, if the hold is still the caller's.
   rpc Release(ReleaseRequest) returns (ReleaseAnswer);
   rpc Status(StatusRequest) returns (StatusAnswer);
 }
@@ -24,11 +24,13 @@ message WireRequest {
   string real = 3;
   // Every other member: virtual address to the address virtax gave it.
   map<string, string> peers = 4;
+  // Whose hold it is from now on, whoever's it was.
+  string holder = 5;
 }
 
 message WireAnswer {
-  // Whether the member was held when the call arrived, as a member of a fork
-  // of a cut is.
+  // Whether the member was held when the call arrived. For a machine started
+  // from a point: whether it woke held, before the service held it again.
   bool was_held = 1;
 }
 
@@ -37,13 +39,21 @@ message HoldRequest {
   // a caller that dies in the middle of a cut does not leave an environment
   // silent for good. 0 for no limit.
   uint32 lease_ms = 1;
+  // Whose hold it is. A member held by one is refused to another, so that two
+  // cuts of one environment cannot let go of each other's members.
+  string holder = 2;
 }
 
 message HoldAnswer {}
 
-message ReleaseRequest {}
+message ReleaseRequest {
+  // Whose hold to end. Empty: whoever's it is.
+  string holder = 1;
+}
 
 message ReleaseAnswer {
+  // The hold was the caller's, without a break, until now. When it is
+  // another's, that one is left as it is and this is false.
   bool was_held = 1;
 }
 

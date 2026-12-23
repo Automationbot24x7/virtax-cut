@@ -8,7 +8,7 @@
 
 use std::time::{Duration, Instant};
 
-use anyhow::{Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use futures::future::{join_all, try_join_all};
 use virtax::{
     Arrival, Bytes, Client, Machine, MachineId, Net, NetworkId, Phase, PointId, RemoveDisks, Size,
@@ -33,6 +33,11 @@ pub const L_VIA: &str = "cut-via";
 pub const L_FOR: &str = "cut-for";
 /// When a cut was taken, in milliseconds since 1970: what puts the cuts of an environment in order.
 pub const L_AT: &str = "cut-at";
+/// How many points the cut has.
+pub const L_OF: &str = "cut-of";
+/// Put on the points last, once every member was found to have been held to the end. A cut without
+/// it was ended halfway, and is not forked.
+pub const L_DONE: &str = "cut-done";
 
 const CUTNET: &str = "/cut/cutnet.sh";
 
@@ -102,6 +107,8 @@ pub struct Cut {
     pub env: String,
     pub vnet: String,
     pub how: String,
+    /// Every point is there, and the cut was found sound when it was taken.
+    pub done: bool,
     pub points: Vec<CutPoint>,
 }
 
@@ -241,6 +248,8 @@ pub async fn load_cut(client: &Client, id: &str) -> Result<Cut> {
         env: label(first, L_ENV)?,
         vnet: label(first, L_VNET)?,
         how: label(first, L_HOW)?,
+        done: mine.iter().all(|point| point.labels.contains_key(L_DONE))
+            && first.labels.get(L_OF).and_then(|of| of.parse().ok()) == Some(mine.len()),
         points: Vec::new(),
     };
     for point in mine {
@@ -276,7 +285,7 @@ pub async fn list_cuts(client: &Client) -> Result<Vec<(u64, String, String, usiz
 /// A member of a fork wakes with the maps of the environment it was captured in. Those name machines
 /// of another network, which nothing here can reach, and a member captured by a cut also wakes held;
 /// either way it has said nothing to anyone before this runs.
-async fn wire(client: &Client, env: &Env, member: &Member) -> Result<bool> {
+async fn wire(client: &Client, env: &Env, member: &Member, holder: &str) -> Result<bool> {
     let peers: Vec<String> = env
         .members
         .iter()
@@ -294,6 +303,7 @@ async fn wire(client: &Client, env: &Env, member: &Member) -> Result<bool> {
                 .filter(|other| other.name != member.name)
                 .map(|other| (other.vip.clone(), other.real.clone()))
                 .collect(),
+            holder: holder.to_owned(),
         };
         let answer: WireAnswer = vx::call(client, &member.machine, "Wire", &request, true).await?;
         return Ok(answer.was_held);
@@ -302,7 +312,7 @@ async fn wire(client: &Client, env: &Env, member: &Member) -> Result<bool> {
     // if its point was taken by a cut.
     let script = format!(
         "nft list table ip cuthold >/dev/null 2>&1 && echo held || echo free; \
-         sh {CUTNET} {} {} {} '{}'",
+         sh {CUTNET} {} {} {} '{}' {holder}",
         env.vnet,
         member.vip,
         member.real,
@@ -340,7 +350,9 @@ pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path
         }
     }
     let network = client.networks().create().name(spec.name.as_str()).await?;
-    let started = try_join_all(spec.members.iter().map(|member| {
+    // All of them to their end, not only to the first that fails: a machine still being made when the
+    // others are removed would be left behind.
+    let started = join_all(spec.members.iter().map(|member| {
         let (disks, addresses, network) = (&disks, &addresses, &network.id);
         async move {
             let member = spec.filled(member)?;
@@ -399,7 +411,9 @@ pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path
             })
         }
     }))
-    .await;
+    .await
+    .into_iter()
+    .collect::<Result<Vec<_>>>();
     let wired = async {
         let env = Env {
             name: spec.name.clone(),
@@ -435,7 +449,9 @@ pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path
 /// a cut are. One that was not means the cut let go before the point was taken, so the fork may be
 /// of a state that never was: it is ended here rather than handed over.
 pub async fn wire_all(client: &Client, env: &Env, woke_held: bool) -> Result<()> {
-    let held = try_join_all(env.members.iter().map(|member| wire(client, env, member))).await?;
+    let holder = new_id();
+    let held =
+        try_join_all(env.members.iter().map(|member| wire(client, env, member, &holder))).await?;
     if woke_held {
         let free: Vec<&str> = env
             .members
@@ -452,7 +468,15 @@ pub async fn wire_all(client: &Client, env: &Env, woke_held: bool) -> Result<()>
             );
         }
     }
-    try_join_all(env.members.iter().map(|member| release(client, env.via, member))).await?;
+    try_join_all(env.members.iter().map(|member| release(client, env.via, member, &holder)))
+        .await?;
+    Ok(())
+}
+
+/// Lets every member of an environment go, whoever holds it: for one left silent by a caller that
+/// died, where there is no guest service whose lease would end it.
+pub async fn let_go(client: &Client, env: &Env) -> Result<()> {
+    try_join_all(env.members.iter().map(|member| release(client, env.via, member, ""))).await?;
     Ok(())
 }
 
@@ -460,23 +484,37 @@ pub async fn wire_all(client: &Client, env: &Env, woke_held: bool) -> Result<()>
 ///
 /// What it has sent by then, the others may or may not have received: TCP sends it again. What it
 /// sends from now on reaches no one, so no member's point can hold something another's has not sent.
-async fn hold(client: &Client, env: &Env, member: &Member, lease_ms: u32) -> Result<()> {
+///
+/// The hold is the holder's alone: another's is an error, not something to share. Two cuts that did
+/// would each let go of members the other still counts on.
+async fn hold(
+    client: &Client,
+    env: &Env,
+    member: &Member,
+    lease_ms: u32,
+    holder: &str,
+) -> Result<()> {
     if env.via == Via::Service {
-        let request = HoldRequest { lease_ms };
+        let request = HoldRequest { lease_ms, holder: holder.to_owned() };
         let _: HoldAnswer = vx::call(client, &member.machine, "Hold", &request, false).await?;
         return Ok(());
     }
     let script = format!(
-        "nft list table ip cuthold >/dev/null 2>&1 || nft -f - <<EOF\n\
-         table ip cuthold {{\n\
-           chain out {{\n\
-             type filter hook output priority -350; policy accept;\n\
-             ip daddr {} drop\n\
-           }}\n\
-         }}\nEOF",
+        // `create` fails when the table is there: then the member is held already.
+        "nft -f - <<EOF\n\
+         create table ip cuthold\n\
+         add chain ip cuthold by_{holder}\n\
+         add chain ip cuthold out {{ type filter hook output priority -350; policy accept; }}\n\
+         add rule ip cuthold out ip daddr {} drop\nEOF",
         env.vnet
     );
-    vx::sh(client, &member.machine, &script).await?;
+    vx::sh(client, &member.machine, &script).await.with_context(|| {
+        format!(
+            "holding {}: another cut of it is being taken, or one was ended halfway \
+             (then: vx-cut let-go {})",
+            member.name, env.name
+        )
+    })?;
     Ok(())
 }
 
@@ -484,29 +522,32 @@ async fn hold(client: &Client, env: &Env, member: &Member, lease_ms: u32) -> Res
 ///
 /// A machine is paused for a moment around its capture, and a command sent to it then is refused.
 /// Letting go matters too much to fail on that, so this waits for the machine and tries again.
-/// Lets a member go, and answers whether it was held until now.
 ///
-/// That answer is what makes a cut trustworthy: a member that was found free was let go by
-/// something else, its lease running out for one, and may have spoken while the others were
-/// being captured.
-async fn release(client: &Client, via: Via, member: &Member) -> Result<bool> {
+/// Answers whether the hold was the holder's until now. That is what makes a cut trustworthy: a
+/// member found free was let go by something else, its lease running out for one, and may have
+/// spoken while the others were being captured. Another's hold is left as it is; with no holder
+/// given, any is ended.
+async fn release(client: &Client, via: Via, member: &Member, holder: &str) -> Result<bool> {
+    let mine = if holder.is_empty() {
+        "nft list table ip cuthold".to_owned()
+    } else {
+        format!("nft list chain ip cuthold by_{holder}")
+    };
+    let script = format!(
+        "if {mine} >/dev/null 2>&1; then nft delete table ip cuthold && echo held; else echo no; fi"
+    );
     let mut tries = 0;
     loop {
         client.machine(&member.machine).until(Phase::Running).await?;
         let done = match via {
-            Via::Exec => vx::sh(
-                client,
-                &member.machine,
-                "if nft list table ip cuthold >/dev/null 2>&1; \
-                 then nft delete table ip cuthold && echo held; else echo free; fi",
-            )
-            .await
-            .map(|said| said.trim() == "held"),
+            Via::Exec => vx::sh(client, &member.machine, &script)
+                .await
+                .map(|said| said.trim() == "held"),
             Via::Service => vx::call::<_, ReleaseAnswer>(
                 client,
                 &member.machine,
                 "Release",
-                &ReleaseRequest {},
+                &ReleaseRequest { holder: holder.to_owned() },
                 false,
             )
             .await
@@ -537,7 +578,7 @@ pub fn clock(at_ms: u64) -> String {
     format!("{:02}:{:02}:{:02}", seconds / 3600 % 24, seconds / 60 % 60, seconds % 60)
 }
 
-/// The cuts of an environment that were taken to be kept, oldest first.
+/// The finished cuts of an environment that were taken to be kept, oldest first.
 pub async fn cuts_of(client: &Client, env: &str) -> Result<Vec<Cut>> {
     let mut ids: Vec<String> = Vec::new();
     for point in client.points().list().await? {
@@ -555,6 +596,7 @@ pub async fn cuts_of(client: &Client, env: &str) -> Result<Vec<Cut>> {
     for id in ids {
         cuts.push(load_cut(client, &id).await?);
     }
+    cuts.retain(|cut| cut.done);
     cuts.sort_by_key(|cut| cut.at);
     Ok(cuts)
 }
@@ -580,6 +622,7 @@ async fn capture_one(
         .name(format!("{}-{}-{id}", env.name, member.name))
         .label(L_CUT, id)
         .label(L_AT, at.to_string().as_str())
+        .label(L_OF, env.members.len().to_string().as_str())
         .label(L_ENV, env.name.as_str())
         .label(L_VNET, env.vnet.as_str())
         .label(L_MEMBER, member.name.as_str())
@@ -634,6 +677,10 @@ pub async fn room_for(client: &Client, members: usize, what: &str) -> Result<()>
 ///
 /// `gap` is waited between one member's capture and the next when they are taken one after the other;
 /// it stands for whatever makes that take long in real use: more machines, more memory, a busy API.
+///
+/// All or nothing: when anything goes wrong the points taken so far are removed. Should this program
+/// die on the way, they stay, but without the label that says the cut was finished, and are not
+/// forked.
 pub async fn capture(
     client: &Client,
     env: &Env,
@@ -645,112 +692,29 @@ pub async fn capture(
     room_for(client, env.members.len(), "a cut").await?;
     let id = new_id();
     let when = now_ms();
-    let mut times = CaptureTimes::default();
+    let taking = Taking { client, env, id: &id, when, how, gap, purpose };
     let mut points = Vec::new();
-    match how {
-        How::Cut => {
-            let at = Instant::now();
-            // Every hold is waited for, so that when one fails the others can be undone:
-            // a cut that could not start must not leave half the environment silent.
-            let held = join_all(env.members.iter().map(|member| hold(client, env, member, lease_ms))).await;
-            if let Some(error) = held.into_iter().find_map(Result::err) {
-                join_all(env.members.iter().map(|member| release(client, env.via, member))).await;
-                return Err(error.context("holding the environment"));
-            }
-            times.hold_ms = ms(at);
-            let at = Instant::now();
-            // Held, the members can be captured in any order and over any length of time. One by one
-            // with the gap when a gap is asked for, to show exactly that; all at once otherwise.
-            let taken = if gap.is_zero() {
-                try_join_all(
-                    env.members
-                        .iter()
-                        .map(|member| capture_one(client, env, member, (&id, when), how, purpose)),
-                )
-                .await
-            } else {
-                let mut taken = Vec::new();
-                let mut failed = None;
-                for (nth, member) in env.members.iter().enumerate() {
-                    if nth > 0 {
-                        tokio::time::sleep(gap).await;
-                    }
-                    match capture_one(client, env, member, (&id, when), how, purpose).await {
-                        Ok(point) => taken.push(point),
-                        Err(error) => {
-                            failed = Some(error);
-                            break;
-                        }
-                    }
-                }
-                failed.map_or(Ok(taken), Err)
-            };
-            times.capture_ms = ms(at);
-            let at = Instant::now();
-            // Let go whether or not every capture worked: a failed cut must not leave the
-            // environment unable to talk.
-            let released =
-                join_all(env.members.iter().map(|member| release(client, env.via, member))).await;
-            times.release_ms = ms(at);
-            points = taken?;
-            let mut slipped = Vec::new();
-            let mut failed = None;
-            for (member, released) in env.members.iter().zip(released) {
-                match released {
-                    Ok(true) => {}
-                    Ok(false) => slipped.push(member.name.clone()),
-                    Err(error) => failed = Some(error),
-                }
-            }
-            if failed.is_some() || !slipped.is_empty() {
-                // Points that cannot be vouched for are worse than none: someone would fork them.
-                join_all(points.iter().map(|of: &CutPoint| async move {
-                    client.point(&of.point).ready().await?;
-                    client.point(&of.point).remove().await
-                }))
-                .await;
-                if let Some(error) = failed {
-                    return Err(error.context("letting the environment go after its capture"));
-                }
-                bail!(
-                    "{} was no longer held when the captures were done, so the points are not \
-                     one moment and were removed: the captures took longer than a hold lasts \
-                     ({lease_ms} ms)",
-                    slipped.join(", ")
-                );
-            }
+    let taken = match how {
+        How::Cut => taking.held(lease_ms, &mut points).await,
+        How::Naive | How::Burst => taking.in_turn(&mut points).await,
+        How::Pause => taking.paused(&mut points).await,
+    };
+    let sealed = match taken {
+        Ok(times) => seal(client, &points).await.map(|()| times),
+        Err(error) => Err(error),
+    };
+    let times = match sealed {
+        Ok(times) => times,
+        Err(error) => {
+            // Points that cannot be vouched for are worse than none: someone would fork them.
+            join_all(points.iter().map(|of| async move {
+                client.point(&of.point).ready().await.ok();
+                client.point(&of.point).remove().await
+            }))
+            .await;
+            return Err(error);
         }
-        How::Naive | How::Burst => {
-            let at = Instant::now();
-            for (nth, member) in env.members.iter().enumerate() {
-                if nth > 0 {
-                    tokio::time::sleep(gap).await;
-                }
-                points.push(capture_one(client, env, member, (&id, when), how, purpose).await?);
-            }
-            times.capture_ms = ms(at);
-        }
-        How::Pause => {
-            let at = Instant::now();
-            for (nth, member) in env.members.iter().enumerate() {
-                if nth > 0 {
-                    tokio::time::sleep(gap).await;
-                }
-                client.machine(&member.machine).pause().wait().await?;
-            }
-            times.hold_ms = ms(at);
-            let at = Instant::now();
-            for member in &env.members {
-                points.push(capture_one(client, env, member, (&id, when), how, purpose).await?);
-            }
-            times.capture_ms = ms(at);
-            let at = Instant::now();
-            for member in &env.members {
-                client.machine(&member.machine).resume().wait().await?;
-            }
-            times.release_ms = ms(at);
-        }
-    }
+    };
     let cut = Cut {
         id,
         at: when,
@@ -758,9 +722,148 @@ pub async fn capture(
         env: env.name.clone(),
         vnet: env.vnet.clone(),
         how: how.word().to_owned(),
+        done: true,
         points,
     };
     Ok((cut, times))
+}
+
+/// Marks the points of a cut as a whole that can be forked.
+async fn seal(client: &Client, points: &[CutPoint]) -> Result<()> {
+    try_join_all(points.iter().map(|of| async move {
+        let point = client.point(&of.point);
+        // An update gives a point exactly the labels it names, so it names those it has as well.
+        let mut labels = point.get().await?.labels;
+        labels.insert(L_DONE.to_owned(), "yes".to_owned());
+        point.update().labels(labels).await?;
+        Ok::<_, anyhow::Error>(())
+    }))
+    .await
+    .context("marking the cut as finished")?;
+    Ok(())
+}
+
+/// A cut being taken. Each way of taking it adds to `points` as it goes, so that what there is when
+/// it fails can be removed.
+struct Taking<'a> {
+    client: &'a Client,
+    env: &'a Env,
+    id: &'a str,
+    when: u64,
+    how: How,
+    gap: Duration,
+    purpose: Option<&'a str>,
+}
+
+impl Taking<'_> {
+    async fn one(&self, member: &Member) -> Result<CutPoint> {
+        capture_one(self.client, self.env, member, (self.id, self.when), self.how, self.purpose)
+            .await
+            .with_context(|| format!("capturing {}", member.name))
+    }
+
+    /// One member after the other, with the gap in between.
+    async fn each(&self, points: &mut Vec<CutPoint>) -> Result<()> {
+        for (nth, member) in self.env.members.iter().enumerate() {
+            if nth > 0 {
+                tokio::time::sleep(self.gap).await;
+            }
+            points.push(self.one(member).await?);
+        }
+        Ok(())
+    }
+
+    async fn in_turn(&self, points: &mut Vec<CutPoint>) -> Result<CaptureTimes> {
+        let at = Instant::now();
+        self.each(points).await?;
+        Ok(CaptureTimes { capture_ms: ms(at), ..CaptureTimes::default() })
+    }
+
+    async fn paused(&self, points: &mut Vec<CutPoint>) -> Result<CaptureTimes> {
+        let mut times = CaptureTimes::default();
+        let machine = |member: &Member| self.client.machine(&member.machine);
+        let taken = async {
+            let at = Instant::now();
+            for (nth, member) in self.env.members.iter().enumerate() {
+                if nth > 0 {
+                    tokio::time::sleep(self.gap).await;
+                }
+                machine(member).pause().wait().await?;
+            }
+            times.hold_ms = ms(at);
+            let at = Instant::now();
+            for member in &self.env.members {
+                points.push(self.one(member).await?);
+            }
+            times.capture_ms = ms(at);
+            Ok::<_, anyhow::Error>(())
+        }
+        .await;
+        let at = Instant::now();
+        // Whether or not it worked, none stays paused.
+        let resumed =
+            join_all(self.env.members.iter().map(|member| machine(member).resume().wait())).await;
+        times.release_ms = ms(at);
+        taken?;
+        resumed.into_iter().collect::<Result<Vec<_>, _>>()?;
+        Ok(times)
+    }
+
+    /// The way this program is for: hold every member, capture them, let go.
+    async fn held(&self, lease_ms: u32, points: &mut Vec<CutPoint>) -> Result<CaptureTimes> {
+        let (client, env, holder) = (self.client, self.env, self.id);
+        let let_go = || join_all(env.members.iter().map(|member| release(client, env.via, member, holder)));
+        let mut times = CaptureTimes::default();
+        let at = Instant::now();
+        // Every hold is waited for, so that when one fails the others can be undone: a cut that could
+        // not start must not leave half the environment silent. Members held by another are left so.
+        let held =
+            join_all(env.members.iter().map(|member| hold(client, env, member, lease_ms, holder)))
+                .await;
+        if let Some(error) = held.into_iter().find_map(Result::err) {
+            let_go().await;
+            return Err(error.context("holding the environment"));
+        }
+        times.hold_ms = ms(at);
+        let at = Instant::now();
+        // Held, the members can be captured in any order and over any length of time. One by one
+        // with the gap when a gap is asked for, to show exactly that; all at once otherwise.
+        let taken = if self.gap.is_zero() {
+            let mut failed = Ok(());
+            for point in join_all(env.members.iter().map(|member| self.one(member))).await {
+                match point {
+                    Ok(point) => points.push(point),
+                    Err(error) => failed = Err(error),
+                }
+            }
+            failed
+        } else {
+            self.each(points).await
+        };
+        times.capture_ms = ms(at);
+        let at = Instant::now();
+        // Let go whether or not every capture worked: a failed cut must not leave the environment
+        // unable to talk.
+        let released = let_go().await;
+        times.release_ms = ms(at);
+        taken?;
+        let mut slipped = Vec::new();
+        for (member, released) in env.members.iter().zip(released) {
+            let was_held = released.context("letting the environment go after its capture")?;
+            if !was_held {
+                slipped.push(member.name.as_str());
+            }
+        }
+        if !slipped.is_empty() {
+            bail!(
+                "{} was no longer held when the captures were done, so the points are not one \
+                 moment and were removed: the captures took longer than a hold lasts \
+                 ({lease_ms} ms), or something else let go",
+                slipped.join(", ")
+            );
+        }
+        Ok(times)
+    }
 }
 
 async fn fork_one(
@@ -808,15 +911,28 @@ async fn fork_one(
 /// Every member gets a new real address, since virtax gives no address twice in a cluster. The
 /// virtual addresses are the cut's, so what the members had open to each other carries on.
 pub async fn fork(client: &Client, cut: &Cut, name: &str) -> Result<(Env, u64, u64)> {
+    if !cut.done {
+        bail!(
+            "cut {} was never finished, so nothing says its points are one moment: \
+             remove it with vx-cut forget {}",
+            cut.id,
+            cut.id
+        );
+    }
     room_for(client, cut.points.len(), "a fork").await?;
     let at = Instant::now();
     let network = client.networks().create().name(name).await?;
-    let members = try_join_all(
-        cut.points
-            .iter()
-            .map(|of| fork_one(client, cut, of, name, &network.id)),
-    )
-    .await?;
+    // All of them to their end: one still starting when the others are removed would be left behind.
+    let started =
+        join_all(cut.points.iter().map(|of| fork_one(client, cut, of, name, &network.id))).await;
+    let members = match started.into_iter().collect::<Result<Vec<_>>>() {
+        Ok(members) => members,
+        Err(error) => {
+            end(client, name).await.ok();
+            client.network(&network.id).remove().await.ok();
+            return Err(error);
+        }
+    };
     let started_ms = ms(at);
     let env = Env {
         name: name.to_owned(),

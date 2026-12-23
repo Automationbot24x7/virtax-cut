@@ -124,8 +124,9 @@ pub async fn fault(client: &Client, env: &Env, node: &str) -> Result<()> {
 }
 
 /// How long until every connection of the ledger has carried something again: the time a hold
-/// costs after it has ended, while TCP waits to send again what was dropped.
-pub async fn talking_again(client: &Client, env: &Env) -> Result<u64> {
+/// costs after it has ended, while TCP waits to send again what was dropped. `None` when some
+/// connection stayed silent for 15 s, as torn ones do.
+pub async fn talking_again(client: &Client, env: &Env) -> Result<Option<u64>> {
     let acked = |nodes: &[Node]| -> Vec<u64> {
         nodes.iter().flat_map(|node| node.out.values().map(|sent| sent.acked)).collect()
     };
@@ -135,10 +136,10 @@ pub async fn talking_again(client: &Client, env: &Env) -> Result<u64> {
         let ms = u64::try_from(at.elapsed().as_millis()).unwrap_or(u64::MAX);
         let now = acked(&read(client, env).await?);
         if now.len() == first.len() && now.iter().zip(&first).all(|(now, first)| now > first) {
-            return Ok(ms);
+            return Ok(Some(ms));
         }
-        if ms > 60_000 {
-            return Ok(ms);
+        if ms > 15_000 {
+            return Ok(None);
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     }

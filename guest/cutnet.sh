@@ -8,9 +8,9 @@
 # was open when the machine was captured carries on in a fork whose real
 # addresses are all different: only the two maps below change.
 #
-# usage: cutnet.sh VIRTUAL_NET VIRTUAL_SELF REAL_SELF "V1=R1 V2=R2 ..."
+# usage: cutnet.sh VIRTUAL_NET VIRTUAL_SELF REAL_SELF "V1=R1 V2=R2 ..." HOLDER
 set -e
-VNET=$1; VSELF=$2; RSELF=$3; PEERS=$4
+VNET=$1; VSELF=$2; RSELF=$3; PEERS=$4; HOLDER=$5
 
 command -v nft >/dev/null 2>&1 || apk add --no-cache nftables >/dev/null 2>&1 \
   || { echo "cutnet: this image has no nft, and it could not be installed" >&2; exit 3; }
@@ -18,8 +18,13 @@ command -v nft >/dev/null 2>&1 || apk add --no-cache nftables >/dev/null 2>&1 \
 # Nothing leaves for another member until the caller lets go, which it does once
 # every member has its new maps. A member let go earlier would send to a peer that
 # does not yet know its new address, and that peer would answer with a reset.
-nft list table ip cuthold >/dev/null 2>&1 || nft -f - <<EOF
+# The empty chain says whose hold it is; it is the caller's from now on.
+nft -f - <<EOF
+table ip cuthold {}
+delete table ip cuthold
 table ip cuthold {
+  chain by_$HOLDER {
+  }
   chain out {
     type filter hook output priority -350; policy accept;
     ip daddr $VNET drop

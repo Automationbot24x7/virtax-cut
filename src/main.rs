@@ -8,7 +8,7 @@ mod vx;
 
 use std::time::{Duration, Instant};
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand, ValueEnum};
 use serde::Serialize;
 use virtax::Client;
@@ -150,6 +150,10 @@ enum Command {
     },
     /// End an environment and remove its machines, disks and network
     Destroy { env: String },
+    /// Let the members of an environment talk again after a cut that was ended halfway
+    ///
+    /// Needed only without the guest service: with it, a hold nobody ends runs out by itself.
+    LetGo { env: String },
     /// Remove the points of a cut
     Forget { cut: String },
     /// The ledger: an environment that can say whether a cut of it was consistent
@@ -246,7 +250,7 @@ impl Check {
     /// How long an environment took to talk again after a hold, if this check can tell.
     async fn talking_again(&self, client: &Client, env: &env::Env) -> Result<Option<u64>> {
         Ok(match self {
-            Self::Ledger => Some(ledger::talking_again(client, env).await?),
+            Self::Ledger => ledger::talking_again(client, env).await?,
             Self::Command(_) => None,
         })
     }
@@ -303,14 +307,9 @@ async fn look(
     check: &Check,
 ) -> Result<Verdict> {
     let name = format!("{}-{PROOF}-look-{}", of.name, cut.id);
-    let forked = env::fork(client, cut, &name).await;
-    let fork = match forked {
-        Ok((fork, _, _)) => fork,
-        Err(error) => {
-            env::end(client, &name).await.ok();
-            return Err(error.context(format!("forking cut {}", cut.id)));
-        }
-    };
+    let (fork, _, _) = env::fork(client, cut, &name)
+        .await
+        .with_context(|| format!("forking cut {}", cut.id))?;
     tokio::time::sleep(Duration::from_millis(run_ms)).await;
     let verdict = check.of(client, of, &fork).await;
     env::destroy(client, &fork).await?;
@@ -389,10 +388,6 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
         let (fork, fork_start_ms, fork_wire_ms) = match forked {
             Ok(forked) => forked,
             Err(error) => {
-                // Leave nothing behind: the machines that did start are found by their label.
-                if let Ok(partial) = env::load_env(client, &name).await {
-                    env::destroy(client, &partial).await.ok();
-                }
                 env::forget(client, &cut).await.ok();
                 return Err(error.context(format!("forking round {round}")));
             }
@@ -428,6 +423,10 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
             ok: verdict.ok,
             audit: verdict.audit,
         });
+        // After every round, so that a run that is ended or fails keeps the rounds it had.
+        if let Some(path) = &out {
+            std::fs::write(path, serde_json::to_string_pretty(&all)?)?;
+        }
     }
     let good = all.iter().filter(|round| round.ok).count();
     println!(
@@ -436,7 +435,6 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
         all.len()
     );
     if let Some(path) = out {
-        std::fs::write(&path, serde_json::to_string_pretty(&all)?)?;
         println!("rounds written to {}", path.display());
     }
     Ok(())
@@ -452,7 +450,12 @@ async fn main() -> Result<()> {
                 println!("environment {name}: {machines} machines");
             }
             for (at, id, of, points) in env::list_cuts(&client).await? {
-                println!("cut {id}: {points} points of {of}, taken {}", env::clock(at));
+                let done = env::load_cut(&client, &id).await?.done;
+                println!(
+                    "cut {id}: {points} points of {of}, taken {}{}",
+                    env::clock(at),
+                    if done { "" } else { " (not finished)" }
+                );
             }
         }
         Command::Capture { env, mode, gap_ms, lease_ms } => {
@@ -491,6 +494,11 @@ async fn main() -> Result<()> {
                 bail!("there is no environment {env}");
             }
             println!("removed {env}");
+        }
+        Command::LetGo { env } => {
+            let env = env::load_env(&client, &env).await?;
+            env::let_go(&client, &env).await?;
+            println!("every member of {} may talk", env.name);
         }
         Command::Forget { cut } => {
             let cut = env::load_cut(&client, &cut).await?;

@@ -1,0 +1,11 @@
+[package]
+name = "cut-guest"
+version = "0.1.0"
+edition = "2024"
+description = "The guest service of cut: the address layer and the hold of one member of an environment"
+
+[dependencies]
+cut-proto = { path = "../proto" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "process", "net", "time", "io-util", "sync"] }
+tokio-stream = { version = "0.1", features = ["net"] }
+tonic = "0.14"

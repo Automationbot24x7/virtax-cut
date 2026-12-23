@@ -1,0 +1,9 @@
+# The image of cut's guest service: the service, and the two tools it drives.
+#
+# virtax puts these files in every machine that has the service, under
+# /virtax/services/cut/, and the service runs the tools from there with the
+# loader and libraries of this image. The machine's own image needs nothing.
+FROM docker.io/library/alpine:3.21
+RUN apk add --no-cache nftables
+COPY cut-guest /bin/cut-guest
+ENTRYPOINT ["/bin/cut-guest"]

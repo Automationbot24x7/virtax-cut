@@ -1,0 +1,59 @@
+# A three-member etcd cluster and a writer, as one environment.
+#
+# The etcd image has no shell and no nftables: nothing of cut is in it. The members find each
+# other by their virtual addresses, which are the same in every fork, so a fork of this
+# environment is an etcd cluster that still has its leader and its connections.
+name = "etcd"
+
+# The two timeouts: to etcd, the hold of a cut is a moment in which no peer answers. On the test
+# server (three levels of virtualisation) a cut holds for 2 to 4 seconds and a fork for 5 to 7,
+# longer than etcd waits by default (1 s) before it elects a new leader. That is harmless, a
+# cluster may elect whenever it likes, but with a timeout above the hold the fork does not even do
+# that: it carries on in the same term, with the same leader.
+#
+# workdir: the image names /var/lib/etcd as the directory to start in and does not have it.
+[[member]]
+name = "n1"
+image = "quay.io/coreos/etcd:v3.6.18"
+memory_mib = 384
+workdir = "/"
+command = ["/usr/local/bin/etcd", "--name=n1", "--data-dir=/var/lib/etcd",
+  "--listen-peer-urls=http://0.0.0.0:2380", "--listen-client-urls=http://0.0.0.0:2379",
+  "--initial-advertise-peer-urls=http://{vip}:2380", "--advertise-client-urls=http://{vip}:2379",
+  "--initial-cluster=n1=http://{vip:n1}:2380,n2=http://{vip:n2}:2380,n3=http://{vip:n3}:2380",
+  "--initial-cluster-state=new", "--initial-cluster-token=cut",
+  "--heartbeat-interval=1000", "--election-timeout=10000"]
+
+[[member]]
+name = "n2"
+image = "quay.io/coreos/etcd:v3.6.18"
+memory_mib = 384
+workdir = "/"
+command = ["/usr/local/bin/etcd", "--name=n2", "--data-dir=/var/lib/etcd",
+  "--listen-peer-urls=http://0.0.0.0:2380", "--listen-client-urls=http://0.0.0.0:2379",
+  "--initial-advertise-peer-urls=http://{vip}:2380", "--advertise-client-urls=http://{vip}:2379",
+  "--initial-cluster=n1=http://{vip:n1}:2380,n2=http://{vip:n2}:2380,n3=http://{vip:n3}:2380",
+  "--initial-cluster-state=new", "--initial-cluster-token=cut",
+  "--heartbeat-interval=1000", "--election-timeout=10000"]
+
+[[member]]
+name = "n3"
+image = "quay.io/coreos/etcd:v3.6.18"
+memory_mib = 384
+workdir = "/"
+command = ["/usr/local/bin/etcd", "--name=n3", "--data-dir=/var/lib/etcd",
+  "--listen-peer-urls=http://0.0.0.0:2380", "--listen-client-urls=http://0.0.0.0:2379",
+  "--initial-advertise-peer-urls=http://{vip}:2380", "--advertise-client-urls=http://{vip}:2379",
+  "--initial-cluster=n1=http://{vip:n1}:2380,n2=http://{vip:n2}:2380,n3=http://{vip:n3}:2380",
+  "--initial-cluster-state=new", "--initial-cluster-token=cut",
+  "--heartbeat-interval=1000", "--election-timeout=10000"]
+
+# Writes a counter to each etcd member over a connection it keeps open, and remembers the last
+# write each one acknowledged.
+[[member]]
+name = "w"
+image = "docker.io/library/python:3.12-alpine"
+command = ["sh", "-c", "mkdir -p /run/w && mount -t tmpfs -o size=4m tmpfs /run/w; while [ ! -f /opt/writer.py ]; do sleep 0.1; done; exec python -u /opt/writer.py"]
+files = { "/opt/writer.py" = "writer.py" }
+[member.env]
+ENDPOINTS = "{vip:n1},{vip:n2},{vip:n3}"

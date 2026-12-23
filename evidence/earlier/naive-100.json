@@ -1,0 +1,98 @@
+[
+  {
+    "round": 1,
+    "mode": "naive",
+    "gap_ms": 100,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 232,
+      "release_ms": 0
+    },
+    "fork_start_ms": 911,
+    "fork_wire_ms": 4836,
+    "audit": {
+      "ok": false,
+      "settled": false,
+      "off_by": -836077,
+      "torn": [
+        "n2->n1: sent 46724 worth 23487625, received 45935 worth 23093945",
+        "n3->n1: sent 47656 worth 23827732, received 46786 worth 23385335"
+      ],
+      "reconnected": [],
+      "errors": [],
+      "transfers": 280943
+    }
+  },
+  {
+    "round": 2,
+    "mode": "naive",
+    "gap_ms": 100,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 224,
+      "release_ms": 0
+    },
+    "fork_start_ms": 838,
+    "fork_wire_ms": 4998,
+    "audit": {
+      "ok": false,
+      "settled": false,
+      "off_by": -754099,
+      "torn": [
+        "n2->n1: sent 49220 worth 24741719, received 48576 worth 24413220",
+        "n3->n1: sent 50470 worth 25208443, received 49631 worth 24782843"
+      ],
+      "reconnected": [],
+      "errors": [],
+      "transfers": 297173
+    }
+  },
+  {
+    "round": 3,
+    "mode": "naive",
+    "gap_ms": 100,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 229,
+      "release_ms": 0
+    },
+    "fork_start_ms": 887,
+    "fork_wire_ms": 4678,
+    "audit": {
+      "ok": false,
+      "settled": false,
+      "off_by": -673730,
+      "torn": [
+        "n2->n1: sent 51981 worth 26164831, received 51330 worth 25850664",
+        "n3->n1: sent 53044 worth 26484961, received 52313 worth 26125398"
+      ],
+      "reconnected": [],
+      "errors": [],
+      "transfers": 313323
+    }
+  },
+  {
+    "round": 4,
+    "mode": "naive",
+    "gap_ms": 100,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 238,
+      "release_ms": 0
+    },
+    "fork_start_ms": 1032,
+    "fork_wire_ms": 5084,
+    "audit": {
+      "ok": false,
+      "settled": false,
+      "off_by": -768797,
+      "torn": [
+        "n2->n1: sent 54753 worth 27561238, received 53947 worth 27158329",
+        "n3->n1: sent 55765 worth 27840665, received 55021 worth 27474777"
+      ],
+      "reconnected": [],
+      "errors": [],
+      "transfers": 329575
+    }
+  }
+]

@@ -1,0 +1,303 @@
+//! The ledger: an environment whose state says whether a cut of it was consistent.
+//!
+//! See `guest/ledger.py` for what a node does. Here: bringing one up, and auditing one.
+
+use std::collections::BTreeMap;
+use std::time::Duration;
+
+use anyhow::{Context, Result, anyhow, bail};
+use futures::future::try_join_all;
+use serde::{Deserialize, Serialize};
+use virtax::Client;
+
+use crate::env::{self, Env, Via};
+use crate::spec::{MemberSpec, Spec};
+use crate::vx;
+
+const IMAGE: &str = "docker.io/library/python:3.12-alpine";
+const START: i64 = 1_000_000;
+const WAIT: &str = "mkdir -p /cut/run && mount -t tmpfs -o size=4m tmpfs /cut/run; \
+     while [ ! -f /cut/go ]; do sleep 0.1; done; exec python -u /cut/ledger.py";
+
+#[derive(Clone, Debug, Deserialize)]
+struct Sent {
+    n: u64,
+    total: i64,
+    acked: u64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct Received {
+    n: u64,
+    total: i64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct Node {
+    node: u32,
+    balance: i64,
+    out: BTreeMap<String, Sent>,
+    #[serde(rename = "in")]
+    inn: BTreeMap<String, Received>,
+    errors: Vec<String>,
+    accepted: usize,
+    connected: usize,
+}
+
+/// What an audit of a ledger found.
+#[derive(Clone, Debug, Serialize)]
+pub struct Audit {
+    /// Every check passed.
+    pub ok: bool,
+    /// The transfers in flight landed before the audit gave up waiting.
+    pub settled: bool,
+    /// How far the balances are from adding up: money made (positive) or lost (negative).
+    pub off_by: i64,
+    /// Connections whose sender and receiver disagree about what crossed them.
+    pub torn: Vec<String>,
+    /// Members that lost a connection or opened one again.
+    pub reconnected: Vec<String>,
+    /// What the nodes themselves reported: resets, gaps, lines they could not read.
+    pub errors: Vec<String>,
+    /// Transfers sent, over all connections.
+    pub transfers: u64,
+}
+
+/// Brings up a ledger of `nodes` machines as the environment `name`.
+pub async fn up(client: &Client, name: &str, nodes: u32, via: Via) -> Result<Env> {
+    if !(2..=200).contains(&nodes) {
+        bail!("a ledger has 2 to 200 nodes");
+    }
+    let spec = Spec {
+        name: name.to_owned(),
+        vnet: crate::spec::DEFAULT_VNET.to_owned(),
+        members: (1..=nodes)
+            .map(|node| MemberSpec {
+                name: format!("n{node}"),
+                image: IMAGE.to_owned(),
+                cpus: 1,
+                memory_mib: 256,
+                command: ["sh", "-c", WAIT].map(str::to_owned).to_vec(),
+                args: Vec::new(),
+                env: [("NODE", node), ("NODES", nodes)]
+                    .map(|(name, value)| (name.to_owned(), value.to_string()))
+                    .into(),
+                workdir: None,
+                files: BTreeMap::new(),
+            })
+            .collect(),
+    };
+    let env = env::up(client, &spec, via, std::path::Path::new(".")).await?;
+    // The node's program is put in the machine rather than built into an image, and the node
+    // waits for the word to start it.
+    try_join_all(env.members.iter().map(|member| async move {
+        let at = &member.machine;
+        vx::put(client, at, "/cut/ledger.py", crate::LEDGER_PY, 0o644).await?;
+        vx::put(client, at, "/cut/ctl", b"run\n", 0o644).await?;
+        vx::put(client, at, "/cut/go", b"", 0o644).await
+    }))
+    .await?;
+    Ok(env)
+}
+
+/// Tells every node to send transfers, or to stop sending them.
+pub async fn run(client: &Client, env: &Env, on: bool) -> Result<()> {
+    let word: &[u8] = if on { b"run\n" } else { b"stop\n" };
+    try_join_all(
+        env.members
+            .iter()
+            .map(|member| vx::put(client, &member.machine, "/cut/ctl", word, 0o644)),
+    )
+    .await?;
+    Ok(())
+}
+
+async fn read(client: &Client, env: &Env) -> Result<Vec<Node>> {
+    try_join_all(env.members.iter().map(|member| async move {
+        let text = vx::sh(client, &member.machine, "cat /cut/run/state.json").await?;
+        serde_json::from_str::<Node>(&text)
+            .with_context(|| format!("reading the state of {}", member.name))
+    }))
+    .await
+}
+
+/// Whether every transfer sent has been received and acknowledged.
+fn settled(nodes: &[Node]) -> bool {
+    nodes.iter().all(|sender| {
+        sender.out.iter().all(|(peer, sent)| {
+            let received = nodes
+                .iter()
+                .find(|node| node.node.to_string() == *peer)
+                .and_then(|receiver| receiver.inn.get(&sender.node.to_string()));
+            sent.acked == sent.n && received.is_some_and(|received| received.n == sent.n)
+        })
+    })
+}
+
+/// Stops the transfers, waits for those in flight to land, and checks the books.
+///
+/// The nodes are left stopped: [`run`] starts them again.
+pub async fn audit(client: &Client, env: &Env) -> Result<Audit> {
+    run(client, env, false).await?;
+    let mut nodes = read(client, env).await?;
+    let mut is_settled = settled(&nodes);
+    // A torn environment never settles, so the wait has an end; a sound one settles in well under it.
+    for _ in 0..40 {
+        if is_settled {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(150)).await;
+        nodes = read(client, env).await?;
+        is_settled = settled(&nodes);
+    }
+    judge(&nodes, is_settled)
+}
+
+/// The books of a ledger whose transfers have stopped: do they add up?
+fn judge(nodes: &[Node], is_settled: bool) -> Result<Audit> {
+    let count = i64::try_from(nodes.len()).map_err(|_| anyhow!("too many nodes"))?;
+    let off_by = nodes.iter().map(|node| node.balance).sum::<i64>() - START * count;
+    let mut torn = Vec::new();
+    let mut transfers = 0;
+    for sender in nodes {
+        for (peer, sent) in &sender.out {
+            transfers += sent.n;
+            let received = nodes
+                .iter()
+                .find(|node| node.node.to_string() == *peer)
+                .and_then(|receiver| receiver.inn.get(&sender.node.to_string()));
+            let same = received
+                .is_some_and(|received| received.n == sent.n && received.total == sent.total);
+            if !same {
+                torn.push(format!(
+                    "n{}->n{peer}: sent {} worth {}, received {} worth {}",
+                    sender.node,
+                    sent.n,
+                    sent.total,
+                    received.map_or(0, |received| received.n),
+                    received.map_or(0, |received| received.total),
+                ));
+            }
+        }
+    }
+    let others = nodes.len() - 1;
+    let reconnected: Vec<String> = nodes
+        .iter()
+        .filter(|node| node.accepted != others || node.connected != others)
+        .map(|node| {
+            format!(
+                "n{}: accepted {} and opened {} connections, of {others} each",
+                node.node, node.accepted, node.connected
+            )
+        })
+        .collect();
+    let errors: Vec<String> = nodes
+        .iter()
+        .flat_map(|node| {
+            node.errors
+                .iter()
+                .map(move |error| format!("n{}: {error}", node.node))
+        })
+        .collect();
+    Ok(Audit {
+        ok: is_settled
+            && off_by == 0
+            && torn.is_empty()
+            && reconnected.is_empty()
+            && errors.is_empty(),
+        settled: is_settled,
+        off_by,
+        torn,
+        reconnected,
+        errors,
+        transfers,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Three nodes after `each` transfers of 10 on every connection, all landed.
+    fn sound(each: u64) -> Vec<Node> {
+        let worth = i64::try_from(each).unwrap() * 10;
+        (1..=3u32)
+            .map(|node| {
+                let others = (1..=3u32).filter(|other| *other != node);
+                Node {
+                    node,
+                    // What it sent to two peers it got back from the same two.
+                    balance: START,
+                    out: others
+                        .clone()
+                        .map(|peer| (peer.to_string(), Sent { n: each, total: worth, acked: each }))
+                        .collect(),
+                    inn: others
+                        .map(|peer| (peer.to_string(), Received { n: each, total: worth }))
+                        .collect(),
+                    errors: Vec::new(),
+                    accepted: 2,
+                    connected: 2,
+                }
+            })
+            .collect()
+    }
+
+    #[test]
+    fn sound_books_pass() {
+        let nodes = sound(500);
+        assert!(settled(&nodes));
+        let audit = judge(&nodes, true).unwrap();
+        assert!(audit.ok, "{audit:?}");
+        assert_eq!(audit.transfers, 6 * 500);
+    }
+
+    /// What a torn cut looks like: the receiver's point holds transfers the sender's point
+    /// never sent.
+    #[test]
+    fn a_receiver_ahead_of_its_sender_is_torn() {
+        let mut nodes = sound(500);
+        let received = nodes[1].inn.get_mut("1").unwrap();
+        received.n += 7;
+        received.total += 70;
+        nodes[1].balance += 70;
+        assert!(!settled(&nodes));
+        let audit = judge(&nodes, false).unwrap();
+        assert!(!audit.ok);
+        assert_eq!(audit.off_by, 70, "money that was never sent");
+        assert_eq!(audit.torn.len(), 1);
+        assert!(audit.torn[0].starts_with("n1->n2"), "{:?}", audit.torn);
+    }
+
+    #[test]
+    fn a_transfer_in_flight_is_not_settled() {
+        let mut nodes = sound(500);
+        let sent = nodes[0].out.get_mut("2").unwrap();
+        sent.n += 1;
+        sent.total += 10;
+        nodes[0].balance -= 10;
+        assert!(!settled(&nodes), "sent and not yet received");
+    }
+
+    #[test]
+    fn a_reconnection_fails_the_audit_even_when_the_money_adds_up() {
+        let mut nodes = sound(500);
+        nodes[2].accepted = 3;
+        let audit = judge(&nodes, true).unwrap();
+        assert!(!audit.ok);
+        assert_eq!(audit.off_by, 0);
+        assert_eq!(audit.reconnected.len(), 1);
+    }
+
+    #[test]
+    fn a_node_that_reported_an_error_fails_the_audit() {
+        let mut nodes = sound(500);
+        nodes[0].errors.push("in from 2: ConnectionResetError".to_owned());
+        assert!(!judge(&nodes, true).unwrap().ok);
+    }
+
+    #[test]
+    fn books_that_did_not_settle_fail_even_if_they_add_up() {
+        assert!(!judge(&sound(500), false).unwrap().ok);
+    }
+}

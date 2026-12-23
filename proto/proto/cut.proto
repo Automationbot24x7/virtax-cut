@@ -1,0 +1,62 @@
+// What `cut` asks of a member of an environment, through `vx machine call`.
+syntax = "proto3";
+
+package cut.v1;
+
+service Member {
+  // Gives the member its place in an environment: its own virtual and real
+  // address and those of its peers. The member is held when this answers and
+  // stays held until it is let go.
+  rpc Wire(WireRequest) returns (WireAnswer);
+  // Stops the member's packets to its peers before they leave it.
+  rpc Hold(HoldRequest) returns (HoldAnswer);
+  // Lets them leave again.
+  rpc Release(ReleaseRequest) returns (ReleaseAnswer);
+  rpc Status(StatusRequest) returns (StatusAnswer);
+}
+
+message WireRequest {
+  // The block the virtual addresses are in, such as 10.200.0.0/24.
+  string vnet = 1;
+  // This member's virtual address.
+  string vip = 2;
+  // The address virtax gave this member.
+  string real = 3;
+  // Every other member: virtual address to the address virtax gave it.
+  map<string, string> peers = 4;
+}
+
+message WireAnswer {
+  // Whether the member was held when the call arrived, as a member of a fork
+  // of a cut is.
+  bool was_held = 1;
+}
+
+message HoldRequest {
+  // After this long without being let go, the member lets itself go, so that
+  // a caller that dies in the middle of a cut does not leave an environment
+  // silent for good. 0 for no limit.
+  uint32 lease_ms = 1;
+}
+
+message HoldAnswer {}
+
+message ReleaseRequest {}
+
+message ReleaseAnswer {
+  bool was_held = 1;
+}
+
+message StatusRequest {}
+
+message StatusAnswer {
+  bool held = 1;
+  // The machine was started from a point since it was last wired.
+  bool forked = 2;
+  string vnet = 3;
+  string vip = 4;
+  string real = 5;
+  map<string, string> peers = 6;
+  // Holds that ended because their lease ran out, not because they were let go.
+  uint64 leases_run_out = 7;
+}

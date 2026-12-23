@@ -1,0 +1,364 @@
+//! The guest service of cut.
+//!
+//! virtax's init starts this in every machine that has the service, and talks to it over a socket:
+//! its own two calls (`Configure`, `Hook`), and whatever `cut` asks through `vx machine call`.
+//!
+//! It keeps the member's address layer and its hold. Both live in the machine's kernel as nftables
+//! rules, so they are part of every point of the machine, and a fork wakes with them as they were.
+//! The service brings its own `nft` and `ip`, beside itself in its image, so the machine's own
+//! image needs neither.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::process::Stdio;
+use std::sync::Arc;
+use std::time::Duration;
+
+use cut_proto::guest::guest_server::{Guest, GuestServer};
+use cut_proto::guest::{ConfigureAnswer, ConfigureRequest, Hook, HookAnswer, HookRequest};
+use cut_proto::member::member_server::{Member, MemberServer};
+use cut_proto::member::{
+    HoldAnswer, HoldRequest, ReleaseAnswer, ReleaseRequest, StatusAnswer, StatusRequest,
+    WireAnswer, WireRequest,
+};
+use tokio::io::AsyncWriteExt;
+use tokio::sync::Mutex;
+use tonic::{Request, Response, Status};
+
+/// How long a machine started from a point is waited for to have its new address.
+const ADDRESS_WAIT: Duration = Duration::from_secs(10);
+
+#[derive(Default)]
+struct State {
+    vnet: String,
+    vip: String,
+    real: String,
+    peers: BTreeMap<String, String>,
+    /// Started from a point since it was last wired.
+    forked: bool,
+    /// Goes up whenever the hold is taken, let go or taken over; a lease acts only if it is
+    /// still the one it was given.
+    turn: u64,
+    leases_run_out: u64,
+}
+
+struct Service {
+    /// Where the image's files are: the tools are beside this program.
+    root: PathBuf,
+    /// One call at a time: each is a few commands that must not interleave.
+    state: Mutex<State>,
+}
+
+type Shared = Arc<Service>;
+
+fn failed(what: impl std::fmt::Display) -> Status {
+    Status::internal(what.to_string())
+}
+
+impl Service {
+    /// The dynamic loader in the image, if the tools there need one.
+    fn loader(&self) -> Option<PathBuf> {
+        let lib = self.root.join("lib");
+        std::fs::read_dir(lib).ok()?.flatten().map(|e| e.path()).find(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("ld-musl-") || name.starts_with("ld-linux"))
+        })
+    }
+
+    /// A command that runs one of the image's programs with the image's own libraries, whatever
+    /// the machine itself has or lacks.
+    fn tool(&self, program: &str) -> tokio::process::Command {
+        let path = self.root.join(program);
+        let mut command = match self.loader() {
+            Some(loader) if path.exists() => {
+                let mut command = tokio::process::Command::new(loader);
+                command
+                    .arg("--library-path")
+                    .arg(format!(
+                        "{}:{}",
+                        self.root.join("lib").display(),
+                        self.root.join("usr/lib").display()
+                    ))
+                    .arg(path);
+                command
+            }
+            // Outside its image, as in a test: whatever the machine has.
+            _ => tokio::process::Command::new(
+                Path::new(program).file_name().unwrap_or(program.as_ref()),
+            ),
+        };
+        command.stdin(Stdio::null()).kill_on_drop(true);
+        command
+    }
+
+    async fn ip(&self, args: &[&str]) -> Result<String, Status> {
+        let mut command = self.tool("bin/busybox");
+        // Outside the image the fallback is `busybox` too, and `ip` is its applet either way.
+        let out = command.arg("ip").args(args).output().await.map_err(failed)?;
+        if !out.status.success() {
+            return Err(failed(format!(
+                "ip {}: {}",
+                args.join(" "),
+                String::from_utf8_lossy(&out.stderr).trim()
+            )));
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    }
+
+    /// Runs an nftables script as one transaction.
+    async fn nft(&self, script: &str) -> Result<(), Status> {
+        let mut child = self
+            .tool("usr/sbin/nft")
+            .args(["-f", "-"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(failed)?;
+        if let Some(mut stdin) = child.stdin.take() {
+            stdin.write_all(script.as_bytes()).await.map_err(failed)?;
+        }
+        let out = child.wait_with_output().await.map_err(failed)?;
+        if !out.status.success() {
+            return Err(failed(format!(
+                "nft: {}",
+                String::from_utf8_lossy(&out.stderr).trim()
+            )));
+        }
+        Ok(())
+    }
+
+    /// Whether the kernel holds this member now. The kernel is asked, not this program's memory:
+    /// it is the kernel that drops the packets.
+    async fn held(&self) -> bool {
+        self.tool("usr/sbin/nft")
+            .args(["list", "table", "ip", "cuthold"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .await
+            .is_ok_and(|status| status.success())
+    }
+
+    async fn hold(&self, vnet: &str) -> Result<(), Status> {
+        // Said so that saying it twice is the same as saying it once.
+        self.nft(&format!(
+            "add table ip cuthold\n\
+             add chain ip cuthold out {{ type filter hook output priority -350; policy accept; }}\n\
+             flush chain ip cuthold out\n\
+             add rule ip cuthold out ip daddr {vnet} drop\n"
+        ))
+        .await
+    }
+
+    async fn release(&self) -> Result<(), Status> {
+        if self.held().await {
+            self.nft("delete table ip cuthold\n").await?;
+        }
+        Ok(())
+    }
+
+    /// Waits until the machine has the address virtax gave it and a way out, and answers the
+    /// gateway and the device of that way. A machine started from a point gets both a moment
+    /// after it starts, and its old routes go when they come.
+    async fn way_out(&self, real: &str) -> Result<(String, String), Status> {
+        let until = tokio::time::Instant::now() + ADDRESS_WAIT;
+        loop {
+            let addresses = self.ip(&["-4", "-o", "addr", "show"]).await?;
+            let route = self.ip(&["-4", "route", "show", "default"]).await?;
+            let words: Vec<&str> = route.split_whitespace().collect();
+            let gateway = words.iter().position(|w| *w == "via").and_then(|at| words.get(at + 1));
+            let device = words.iter().position(|w| *w == "dev").and_then(|at| words.get(at + 1));
+            if addresses.contains(&format!(" {real}/"))
+                && let (Some(gateway), Some(device)) = (gateway, device)
+            {
+                return Ok(((*gateway).to_owned(), (*device).to_owned()));
+            }
+            if tokio::time::Instant::now() >= until {
+                return Err(Status::deadline_exceeded(format!(
+                    "the address {real} never arrived on this machine"
+                )));
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    }
+}
+
+struct Api(Shared);
+
+#[tonic::async_trait]
+impl Member for Api {
+    async fn wire(&self, request: Request<WireRequest>) -> Result<Response<WireAnswer>, Status> {
+        let wire = request.into_inner();
+        let service = &self.0;
+        let mut state = service.state.lock().await;
+        let was_held = service.held().await;
+        // Held first, and still held at the end: the caller lets go when every member has its
+        // new maps. One let go earlier would reach a peer that does not know its new address,
+        // and that peer's kernel would answer the stranger with a reset.
+        service.hold(&wire.vnet).await?;
+        state.turn += 1;
+        let (gateway, device) = service.way_out(&wire.real).await?;
+        let vip = format!("{}/32", wire.vip);
+        // The virtual address may be there already, in a fork or on a second wiring.
+        if !service.ip(&["-4", "-o", "addr", "show", "dev", "lo"]).await?.contains(&format!(" {vip}")) {
+            service.ip(&["addr", "add", &vip, "dev", "lo"]).await?;
+        }
+        service
+            .ip(&[
+                "route", "replace", &wire.vnet, "via", &gateway, "dev", &device, "onlink", "src",
+                &wire.vip,
+            ])
+            .await?;
+        let pairs = |from_virtual: bool| {
+            wire.peers
+                .iter()
+                .map(|(vip, real)| {
+                    if from_virtual { format!("{vip} : {real}") } else { format!("{real} : {vip}") }
+                })
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        let elements = |pairs: String| {
+            if pairs.is_empty() { String::new() } else { format!("elements = {{ {pairs} }}") }
+        };
+        // One transaction: no packet is ever rewritten with half of the old maps and half of the new.
+        service
+            .nft(&format!(
+                "table ip cut {{}}\n\
+                 delete table ip cut\n\
+                 table ip cut {{\n\
+                   map v2r {{ type ipv4_addr : ipv4_addr; {} }}\n\
+                   map r2v {{ type ipv4_addr : ipv4_addr; {} }}\n\
+                   chain out {{ type filter hook output priority raw; policy accept;\n\
+                     ip daddr set ip daddr map @v2r ip saddr set {} notrack\n\
+                   }}\n\
+                   chain in {{ type filter hook prerouting priority raw; policy accept;\n\
+                     ip saddr set ip saddr map @r2v ip daddr set {} notrack\n\
+                   }}\n\
+                 }}\n",
+                elements(pairs(true)),
+                elements(pairs(false)),
+                wire.real,
+                wire.vip
+            ))
+            .await?;
+        state.vnet = wire.vnet;
+        state.vip = wire.vip;
+        state.real = wire.real;
+        state.peers = wire.peers.into_iter().collect();
+        state.forked = false;
+        Ok(Response::new(WireAnswer { was_held }))
+    }
+
+    async fn hold(&self, request: Request<HoldRequest>) -> Result<Response<HoldAnswer>, Status> {
+        let lease = request.into_inner().lease_ms;
+        let service = &self.0;
+        let mut state = service.state.lock().await;
+        if state.vnet.is_empty() {
+            return Err(Status::failed_precondition("this member has not been wired"));
+        }
+        service.hold(&state.vnet).await?;
+        state.turn += 1;
+        if lease > 0 {
+            let (turn, service) = (state.turn, Arc::clone(service));
+            tokio::spawn(async move {
+                tokio::time::sleep(Duration::from_millis(u64::from(lease))).await;
+                let mut state = service.state.lock().await;
+                // Only if nothing happened to the hold meanwhile: not let go, not taken again,
+                // and the machine not started from a point, where the hold is the fork's to end.
+                if state.turn == turn && service.release().await.is_ok() {
+                    state.turn += 1;
+                    state.leases_run_out += 1;
+                }
+            });
+        }
+        Ok(Response::new(HoldAnswer {}))
+    }
+
+    async fn release(
+        &self,
+        _: Request<ReleaseRequest>,
+    ) -> Result<Response<ReleaseAnswer>, Status> {
+        let service = &self.0;
+        let mut state = service.state.lock().await;
+        let was_held = service.held().await;
+        service.release().await?;
+        state.turn += 1;
+        Ok(Response::new(ReleaseAnswer { was_held }))
+    }
+
+    async fn status(&self, _: Request<StatusRequest>) -> Result<Response<StatusAnswer>, Status> {
+        let service = &self.0;
+        let state = service.state.lock().await;
+        Ok(Response::new(StatusAnswer {
+            held: service.held().await,
+            forked: state.forked,
+            vnet: state.vnet.clone(),
+            vip: state.vip.clone(),
+            real: state.real.clone(),
+            peers: state.peers.clone().into_iter().collect(),
+            leases_run_out: state.leases_run_out,
+        }))
+    }
+}
+
+#[tonic::async_trait]
+impl Guest for Api {
+    async fn configure(
+        &self,
+        _: Request<ConfigureRequest>,
+    ) -> Result<Response<ConfigureAnswer>, Status> {
+        // Nothing to configure: a member learns its place from `Wire`, since that changes with
+        // every fork and a machine's config does not.
+        Ok(Response::new(ConfigureAnswer { configured: true }))
+    }
+
+    async fn hook(&self, request: Request<HookRequest>) -> Result<Response<HookAnswer>, Status> {
+        if request.into_inner().moment == Hook::AfterStartFromPoint as i32 {
+            let service = &self.0;
+            let mut state = service.state.lock().await;
+            // This is a fork. Whatever lease the hold had was the original's: here the hold ends
+            // when the fork has been wired, and not before. Take it again in case the point was
+            // taken without one, so that this member says nothing with the addresses of the
+            // environment it was copied from.
+            state.turn += 1;
+            state.forked = true;
+            if !state.vnet.is_empty() {
+                service.hold(&state.vnet).await?;
+            }
+        }
+        Ok(Response::new(HookAnswer { done: true }))
+    }
+}
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // init adds the socket's path as the last argument.
+    let socket = std::env::args().next_back().ok_or("no socket path given")?;
+    let me = std::env::current_exe()?;
+    // The program is at bin/ in its image.
+    let root = me
+        .parent()
+        .and_then(Path::parent)
+        .ok_or("no directory above this program")?
+        .to_owned();
+    let service: Shared = Arc::new(Service {
+        root,
+        state: Mutex::new(State::default()),
+    });
+    if let Some(dir) = Path::new(&socket).parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    // A socket left by a run that ended.
+    let _ = std::fs::remove_file(&socket);
+    let listener = tokio::net::UnixListener::bind(&socket)?;
+    eprintln!("cut-guest: answering on {socket}");
+    tonic::transport::Server::builder()
+        .add_service(GuestServer::new(Api(Arc::clone(&service))))
+        .add_service(MemberServer::new(Api(service)))
+        .serve_with_incoming(tokio_stream::wrappers::UnixListenerStream::new(listener))
+        .await?;
+    Ok(())
+}

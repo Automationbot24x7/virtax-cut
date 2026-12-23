@@ -1,5 +1,6 @@
 //! cut: consistent points of a whole virtax environment, and forks of it that keep their connections.
 
+mod bisect;
 mod env;
 mod ledger;
 mod spec;
@@ -121,6 +122,32 @@ enum Command {
         #[arg(last = true, required = true)]
         check: Vec<String>,
     },
+    /// Take a cut now and then, and keep the newest ones
+    Keep {
+        env: String,
+        /// Seconds from one cut to the next
+        #[arg(long, default_value_t = 10)]
+        every_s: u64,
+        /// How many cuts to take before ending
+        #[arg(long, default_value_t = 8)]
+        take: u32,
+        /// How many of the environment's cuts to keep: the oldest are removed beyond that
+        #[arg(long, default_value_t = 16)]
+        newest: usize,
+    },
+    /// Find the first cut of an environment whose fork fails a check, by forking a few of them
+    ///
+    /// The command is run with the fork's name as its last argument, and says nothing is wrong
+    /// by ending with 0.
+    Bisect {
+        env: String,
+        /// Milliseconds a fork runs before it is checked
+        #[arg(long, default_value_t = 1500)]
+        run_ms: u64,
+        /// The command that checks a fork
+        #[arg(last = true, required = true)]
+        check: Vec<String>,
+    },
     /// End an environment and remove its machines, disks and network
     Destroy { env: String },
     /// Remove the points of a cut
@@ -149,6 +176,15 @@ enum Ledger {
         /// Start the transfers again afterwards
         #[arg(long)]
         resume: bool,
+    },
+    /// Give a node a bug: from now on it adds one more than it was sent
+    Fault { env: String, node: String },
+    /// Find the first cut of a ledger whose books are wrong
+    Bisect {
+        env: String,
+        /// Milliseconds a fork runs before it is audited
+        #[arg(long, default_value_t = 1500)]
+        run_ms: u64,
     },
     /// Capture, fork and audit the fork, again and again, and count the forks whose books are wrong
     Prove {
@@ -183,6 +219,10 @@ struct Round {
     capture: env::CaptureTimes,
     fork_start_ms: u64,
     fork_wire_ms: u64,
+    /// From the end of the hold until every connection had carried something again, in the
+    /// original and in the fork. Only the ledger can say.
+    talk_ms: Option<u64>,
+    fork_talk_ms: Option<u64>,
     ok: bool,
     audit: serde_json::Value,
 }
@@ -203,6 +243,14 @@ struct Verdict {
 }
 
 impl Check {
+    /// How long an environment took to talk again after a hold, if this check can tell.
+    async fn talking_again(&self, client: &Client, env: &env::Env) -> Result<Option<u64>> {
+        Ok(match self {
+            Self::Ledger => Some(ledger::talking_again(client, env).await?),
+            Self::Command(_) => None,
+        })
+    }
+
     async fn of(&self, client: &Client, parent: &env::Env, fork: &env::Env) -> Result<Verdict> {
         match self {
             Self::Ledger => {
@@ -246,6 +294,81 @@ impl Check {
     }
 }
 
+/// Starts a fork of a cut under a name of its own for a moment, checks it, and ends it.
+async fn look(
+    client: &Client,
+    cut: &env::Cut,
+    of: &env::Env,
+    run_ms: u64,
+    check: &Check,
+) -> Result<Verdict> {
+    let name = format!("{}-{PROOF}-look-{}", of.name, cut.id);
+    let forked = env::fork(client, cut, &name).await;
+    let fork = match forked {
+        Ok((fork, _, _)) => fork,
+        Err(error) => {
+            env::end(client, &name).await.ok();
+            return Err(error.context(format!("forking cut {}", cut.id)));
+        }
+    };
+    tokio::time::sleep(Duration::from_millis(run_ms)).await;
+    let verdict = check.of(client, of, &fork).await;
+    env::destroy(client, &fork).await?;
+    verdict
+}
+
+/// Finds the first bad cut of an environment and says which one it is.
+async fn bisect(client: &Client, env: &env::Env, run_ms: u64, check: Check) -> Result<()> {
+    env::sweep(client, &env.name, PROOF).await?;
+    let cuts = env::cuts_of(client, &env.name).await?;
+    let Some(mut search) = bisect::Search::of(cuts.len()) else {
+        bail!("{} has {} cuts, and a search needs two or more", env.name, cuts.len());
+    };
+    println!(
+        "{} cuts of {}, from {} to {} UTC",
+        cuts.len(),
+        env.name,
+        env::clock(cuts[0].at),
+        env::clock(cuts[cuts.len() - 1].at)
+    );
+    let mut looks = 0;
+    let mut look_at = async |nth: usize| -> Result<bool> {
+        let cut = &cuts[nth];
+        let verdict = look(client, cut, env, run_ms, &check).await?;
+        looks += 1;
+        println!(
+            "  cut {:>3} of {} {} {}  {}  {}",
+            nth + 1,
+            cuts.len(),
+            cut.id,
+            env::clock(cut.at),
+            verdict.said,
+            if verdict.ok { "GOOD" } else { "BAD" }
+        );
+        Ok(verdict.ok)
+    };
+    // The ends first: a search between two that are not what they are taken for finds nothing.
+    if !look_at(0).await? {
+        bail!("the oldest cut is bad already: what went wrong is older than the cuts");
+    }
+    if look_at(cuts.len() - 1).await? {
+        bail!("the newest cut is good: there is nothing to find");
+    }
+    while let Some(nth) = search.next() {
+        let is_good = look_at(nth).await?;
+        search.found(nth, is_good);
+    }
+    let (good, bad) = (&cuts[search.last_good()], &cuts[search.first_bad()]);
+    println!(
+        "it went wrong between {} and {} UTC, found with {looks} forks",
+        env::clock(good.at),
+        env::clock(bad.at)
+    );
+    println!("  last good: vx-cut fork {} --name NAME", good.id);
+    println!("  first bad: vx-cut fork {} --name NAME", bad.id);
+    Ok(())
+}
+
 /// Captures an environment, forks the cut, lets the fork run and checks it, `rounds` times over,
 /// and leaves nothing behind.
 async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) -> Result<()> {
@@ -260,6 +383,7 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
         let gap = Duration::from_millis(gap_ms);
         let (cut, capture) =
             env::capture(client, env, how, gap, env::LEASE_MS, Some(PROOF)).await?;
+        let talk_ms = check.talking_again(client, env).await?;
         let name = format!("{}-{PROOF}-{}-{round}", env.name, how.word());
         let forked = env::fork(client, &cut, &name).await;
         let (fork, fork_start_ms, fork_wire_ms) = match forked {
@@ -273,13 +397,18 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
                 return Err(error.context(format!("forking round {round}")));
             }
         };
+        let fork_talk_ms = check.talking_again(client, &fork).await;
         tokio::time::sleep(Duration::from_millis(run_ms)).await;
         let verdict = check.of(client, env, &fork).await;
         env::destroy(client, &fork).await?;
         env::forget(client, &cut).await?;
-        let verdict = verdict?;
+        let (verdict, fork_talk_ms) = (verdict?, fork_talk_ms?);
+        let talk = match (talk_ms, fork_talk_ms) {
+            (Some(original), Some(fork)) => format!("talking after {original:>4}/{fork:<4} ms  "),
+            _ => String::new(),
+        };
         println!(
-            "{:>5} #{round:<3} capture {:>4} ms  fork {:>4}+{:<4} ms  {}  {}",
+            "{:>5} #{round:<3} capture {:>4} ms  fork {:>4}+{:<4} ms  {talk}{}  {}",
             how.word(),
             capture.hold_ms + capture.capture_ms + capture.release_ms,
             fork_start_ms,
@@ -294,6 +423,8 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
             capture,
             fork_start_ms,
             fork_wire_ms,
+            talk_ms,
+            fork_talk_ms,
             ok: verdict.ok,
             audit: verdict.audit,
         });
@@ -320,8 +451,8 @@ async fn main() -> Result<()> {
             for (name, machines) in env::list_envs(&client).await? {
                 println!("environment {name}: {machines} machines");
             }
-            for (id, of, points) in env::list_cuts(&client).await? {
-                println!("cut {id}: {points} points of {of}");
+            for (at, id, of, points) in env::list_cuts(&client).await? {
+                println!("cut {id}: {points} points of {of}, taken {}", env::clock(at));
             }
         }
         Command::Capture { env, mode, gap_ms, lease_ms } => {
@@ -416,6 +547,42 @@ async fn main() -> Result<()> {
         Command::Prove { env, rounds, check } => {
             let env = env::load_env(&client, &env).await?;
             prove(&client, &env, rounds, Check::Command(check)).await?;
+        }
+        Command::Keep { env, every_s, take, newest } => {
+            let env = env::load_env(&client, &env).await?;
+            let mut every = tokio::time::interval(Duration::from_secs(every_s.max(1)));
+            every.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+            for _ in 0..take {
+                every.tick().await;
+                let (cut, times) =
+                    env::capture(&client, &env, How::Cut, Duration::ZERO, env::LEASE_MS, None)
+                        .await?;
+                let cuts = env::cuts_of(&client, &env.name).await?;
+                let old = cuts.len().saturating_sub(newest.max(1));
+                for cut in &cuts[..old] {
+                    env::forget(&client, cut).await?;
+                }
+                println!(
+                    "cut {} at {} UTC, in {} ms; {} kept",
+                    cut.id,
+                    env::clock(cut.at),
+                    times.hold_ms + times.capture_ms + times.release_ms,
+                    cuts.len() - old
+                );
+            }
+        }
+        Command::Bisect { env, run_ms, check } => {
+            let env = env::load_env(&client, &env).await?;
+            bisect(&client, &env, run_ms, Check::Command(check)).await?;
+        }
+        Command::Ledger(Ledger::Bisect { env, run_ms }) => {
+            let env = env::load_env(&client, &env).await?;
+            bisect(&client, &env, run_ms, Check::Ledger).await?;
+        }
+        Command::Ledger(Ledger::Fault { env, node }) => {
+            let env = env::load_env(&client, &env).await?;
+            ledger::fault(&client, &env, &node).await?;
+            println!("{node} adds one more than it is sent from {} UTC on", env::clock(env::now_ms()));
         }
         Command::Members { env } => {
             for member in env::load_env(&client, &env).await?.members {

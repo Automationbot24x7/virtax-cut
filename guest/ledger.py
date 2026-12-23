@@ -22,6 +22,9 @@ PREFIX = os.environ.get("VPREFIX", "10.200.0.")
 PORT = 7000
 START = 1_000_000
 CTL = "/cut/ctl"
+# A bug to go looking for: while this file is there, the node adds one more than it was sent.
+FAULT = "/cut/fault"
+faulty = False
 # In memory, not on the disk: the state is written many times a second, and a disk that is
 # written that often grows a layer of the pool with every write.
 STATE = "/cut/run/state.json"
@@ -54,7 +57,9 @@ def running():
 
 
 def dump():
+    global faulty
     while True:
+        faulty = os.path.exists(FAULT)
         with lock:
             text = json.dumps(state)
         try:
@@ -94,7 +99,7 @@ def receive(conn):
                     state["errors"].append(f"from {peer}: had {mine['n']}, got {seq}")
                 mine["n"] = seq
                 mine["total"] += amount
-                state["balance"] += amount
+                state["balance"] += amount + (1 if faulty else 0)
             conn.sendall(b"%d\n" % seq)
     except Exception as e:  # a torn stream, a reset, a parse error: all findings
         fail(f"in from {peer}: {e!r}")

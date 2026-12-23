@@ -51,6 +51,28 @@ struct Service {
 
 type Shared = Arc<Service>;
 
+/// Makes TCP in this machine quick to speak again after a silence.
+///
+/// What a hold drops, TCP sends again, and it waits twice as long before every try, up to two
+/// minutes: after a hold of some seconds the next try can be as many seconds away. With these a
+/// connection tries at least once a second, so it is back within a second of being let go.
+///
+/// A connection is given up after a number of tries, not a time, so that number goes up with it:
+/// at one a second the kernel's own 15 would end every connection some 13 seconds into a hold.
+/// 255 is the most there is, a little over four minutes.
+fn quick_to_speak_again() {
+    for (name, value) in [
+        // First, so that there is no moment with short waits and few tries.
+        ("tcp_retries2", "255"),
+        ("tcp_rto_max_ms", "1000"),
+    ] {
+        // A kernel older than 6.15 has no tcp_rto_max_ms, and does without.
+        if let Err(error) = std::fs::write(format!("/proc/sys/net/ipv4/{name}"), value) {
+            eprintln!("cut-guest: {name} stays as it is: {error}");
+        }
+    }
+}
+
 fn failed(what: impl std::fmt::Display) -> Status {
     Status::internal(what.to_string())
 }
@@ -194,6 +216,7 @@ impl Member for Api {
         let service = &self.0;
         let mut state = service.state.lock().await;
         let was_held = service.held().await;
+        quick_to_speak_again();
         // Held first, and still held at the end: the caller lets go when every member has its
         // new maps. One let go earlier would reach a peer that does not know its new address,
         // and that peer's kernel would answer the stranger with a reset.
@@ -312,6 +335,8 @@ impl Guest for Api {
     ) -> Result<Response<ConfigureAnswer>, Status> {
         // Nothing to configure: a member learns its place from `Wire`, since that changes with
         // every fork and a machine's config does not.
+        // This, though, is for every connection, and a connection takes it from the moment it is made.
+        quick_to_speak_again();
         Ok(Response::new(ConfigureAnswer { configured: true }))
     }
 

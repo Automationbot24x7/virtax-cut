@@ -112,6 +112,38 @@ pub async fn run(client: &Client, env: &Env, on: bool) -> Result<()> {
     Ok(())
 }
 
+/// Gives one node a bug: from now on it adds one more than it was sent, and the books of the
+/// environment are wrong for good. Something for `bisect` to find.
+pub async fn fault(client: &Client, env: &Env, node: &str) -> Result<()> {
+    let member = env
+        .members
+        .iter()
+        .find(|member| member.name == node)
+        .ok_or_else(|| anyhow!("{} has no member {node}", env.name))?;
+    vx::put(client, &member.machine, "/cut/fault", b"", 0o644).await
+}
+
+/// How long until every connection of the ledger has carried something again: the time a hold
+/// costs after it has ended, while TCP waits to send again what was dropped.
+pub async fn talking_again(client: &Client, env: &Env) -> Result<u64> {
+    let acked = |nodes: &[Node]| -> Vec<u64> {
+        nodes.iter().flat_map(|node| node.out.values().map(|sent| sent.acked)).collect()
+    };
+    let at = std::time::Instant::now();
+    let first = acked(&read(client, env).await?);
+    loop {
+        let ms = u64::try_from(at.elapsed().as_millis()).unwrap_or(u64::MAX);
+        let now = acked(&read(client, env).await?);
+        if now.len() == first.len() && now.iter().zip(&first).all(|(now, first)| now > first) {
+            return Ok(ms);
+        }
+        if ms > 60_000 {
+            return Ok(ms);
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+}
+
 async fn read(client: &Client, env: &Env) -> Result<Vec<Node>> {
     try_join_all(env.members.iter().map(|member| async move {
         let text = vx::sh(client, &member.machine, "cat /cut/run/state.json").await?;

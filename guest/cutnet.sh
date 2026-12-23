@@ -27,6 +27,12 @@ table ip cuthold {
 }
 EOF
 
+# What a hold drops, TCP sends again, waiting twice as long before every try, up to two minutes.
+# Try once a second at least, so that a connection is back soon after it is let go; and since a
+# connection is given up after so many tries, allow the most tries there are.
+echo 255 > /proc/sys/net/ipv4/tcp_retries2 2>/dev/null || true
+echo 1000 > /proc/sys/net/ipv4/tcp_rto_max_ms 2>/dev/null || true
+
 # A machine started from a point is given its new address a moment after it
 # starts. Wait for it, or the route below would be set against the old one.
 n=0

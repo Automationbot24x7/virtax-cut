@@ -31,6 +31,8 @@ pub const L_HOW: &str = "cut-how";
 pub const L_VIA: &str = "cut-via";
 /// On the points of a cut that a proof run took for itself, to be removed with it.
 pub const L_FOR: &str = "cut-for";
+/// When a cut was taken, in milliseconds since 1970: what puts the cuts of an environment in order.
+pub const L_AT: &str = "cut-at";
 
 const CUTNET: &str = "/cut/cutnet.sh";
 
@@ -94,6 +96,8 @@ pub struct CutPoint {
 #[derive(Clone, Debug)]
 pub struct Cut {
     pub id: String,
+    /// When it was taken, in milliseconds since 1970; 0 when its points do not say.
+    pub at: u64,
     pub via: Via,
     pub env: String,
     pub vnet: String,
@@ -232,6 +236,7 @@ pub async fn load_cut(client: &Client, id: &str) -> Result<Cut> {
     };
     let mut cut = Cut {
         id: id.to_owned(),
+        at: first.labels.get(L_AT).and_then(|at| at.parse().ok()).unwrap_or(0),
         via: Via::of(&first.labels),
         env: label(first, L_ENV)?,
         vnet: label(first, L_VNET)?,
@@ -249,14 +254,16 @@ pub async fn load_cut(client: &Client, id: &str) -> Result<Cut> {
     Ok(cut)
 }
 
-/// The ids of the cuts in the cluster, with the environment each is of and how many points it has.
-pub async fn list_cuts(client: &Client) -> Result<Vec<(String, String, usize)>> {
-    let mut seen: Vec<(String, String, usize)> = Vec::new();
+/// The cuts in the cluster, oldest first: when each was taken, its id, the environment it is of and
+/// how many points it has.
+pub async fn list_cuts(client: &Client) -> Result<Vec<(u64, String, String, usize)>> {
+    let mut seen: Vec<(u64, String, String, usize)> = Vec::new();
     for point in client.points().list().await? {
         if let (Some(id), Some(env)) = (point.labels.get(L_CUT), point.labels.get(L_ENV)) {
-            match seen.iter_mut().find(|(known, _, _)| known == id) {
-                Some((_, _, count)) => *count += 1,
-                None => seen.push((id.clone(), env.clone(), 1)),
+            let at = point.labels.get(L_AT).and_then(|at| at.parse().ok()).unwrap_or(0);
+            match seen.iter_mut().find(|(_, known, _, _)| known == id) {
+                Some((_, _, _, count)) => *count += 1,
+                None => seen.push((at, id.clone(), env.clone(), 1)),
             }
         }
     }
@@ -518,6 +525,40 @@ async fn release(client: &Client, via: Via, member: &Member) -> Result<bool> {
     }
 }
 
+pub fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| u64::try_from(since.as_millis()).unwrap_or(u64::MAX))
+}
+
+/// A time of day as people read it, in UTC.
+pub fn clock(at_ms: u64) -> String {
+    let seconds = at_ms / 1000;
+    format!("{:02}:{:02}:{:02}", seconds / 3600 % 24, seconds / 60 % 60, seconds % 60)
+}
+
+/// The cuts of an environment that were taken to be kept, oldest first.
+pub async fn cuts_of(client: &Client, env: &str) -> Result<Vec<Cut>> {
+    let mut ids: Vec<String> = Vec::new();
+    for point in client.points().list().await? {
+        let is = |key: &str, value: &str| point.labels.get(key).map(String::as_str) == Some(value);
+        // Not the ones a proof run takes for itself and removes again.
+        if is(L_ENV, env) && !point.labels.contains_key(L_FOR) {
+            if let Some(id) = point.labels.get(L_CUT) {
+                if !ids.contains(id) {
+                    ids.push(id.clone());
+                }
+            }
+        }
+    }
+    let mut cuts = Vec::new();
+    for id in ids {
+        cuts.push(load_cut(client, &id).await?);
+    }
+    cuts.sort_by_key(|cut| cut.at);
+    Ok(cuts)
+}
+
 fn new_id() -> String {
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -529,7 +570,7 @@ async fn capture_one(
     client: &Client,
     env: &Env,
     member: &Member,
-    id: &str,
+    (id, at): (&str, u64),
     how: How,
     purpose: Option<&str>,
 ) -> Result<CutPoint> {
@@ -538,6 +579,7 @@ async fn capture_one(
         .capture()
         .name(format!("{}-{}-{id}", env.name, member.name))
         .label(L_CUT, id)
+        .label(L_AT, at.to_string().as_str())
         .label(L_ENV, env.name.as_str())
         .label(L_VNET, env.vnet.as_str())
         .label(L_MEMBER, member.name.as_str())
@@ -602,6 +644,7 @@ pub async fn capture(
 ) -> Result<(Cut, CaptureTimes)> {
     room_for(client, env.members.len(), "a cut").await?;
     let id = new_id();
+    let when = now_ms();
     let mut times = CaptureTimes::default();
     let mut points = Vec::new();
     match how {
@@ -622,7 +665,7 @@ pub async fn capture(
                 try_join_all(
                     env.members
                         .iter()
-                        .map(|member| capture_one(client, env, member, &id, how, purpose)),
+                        .map(|member| capture_one(client, env, member, (&id, when), how, purpose)),
                 )
                 .await
             } else {
@@ -632,7 +675,7 @@ pub async fn capture(
                     if nth > 0 {
                         tokio::time::sleep(gap).await;
                     }
-                    match capture_one(client, env, member, &id, how, purpose).await {
+                    match capture_one(client, env, member, (&id, when), how, purpose).await {
                         Ok(point) => taken.push(point),
                         Err(error) => {
                             failed = Some(error);
@@ -683,7 +726,7 @@ pub async fn capture(
                 if nth > 0 {
                     tokio::time::sleep(gap).await;
                 }
-                points.push(capture_one(client, env, member, &id, how, purpose).await?);
+                points.push(capture_one(client, env, member, (&id, when), how, purpose).await?);
             }
             times.capture_ms = ms(at);
         }
@@ -698,7 +741,7 @@ pub async fn capture(
             times.hold_ms = ms(at);
             let at = Instant::now();
             for member in &env.members {
-                points.push(capture_one(client, env, member, &id, how, purpose).await?);
+                points.push(capture_one(client, env, member, (&id, when), how, purpose).await?);
             }
             times.capture_ms = ms(at);
             let at = Instant::now();
@@ -710,6 +753,7 @@ pub async fn capture(
     }
     let cut = Cut {
         id,
+        at: when,
         via: env.via,
         env: env.name.clone(),
         vnet: env.vnet.clone(),

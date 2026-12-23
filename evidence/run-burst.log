@@ -1,0 +1,12 @@
+burst #1   capture   25 ms  fork 4952+527  ms  talking after 3499/702  ms   12441 transfers  off by        0  torn 0  errors 0  CONSISTENT
+burst #2   capture   35 ms  fork 4900+562  ms  talking after 1759/823  ms   21842 transfers  off by        0  torn 0  errors 0  CONSISTENT
+burst #3   capture   33 ms  fork 5676+669  ms  talking after 1678/858  ms   31843 transfers  off by        0  torn 0  errors 0  CONSISTENT
+burst #4   capture   24 ms  fork 5291+500  ms  talking after 1658/663  ms   40547 transfers  off by        0  torn 0  errors 0  CONSISTENT
+burst #5   capture   31 ms  fork 5658+572  ms  talking after 1745/958  ms   50580 transfers  off by        0  torn 0  errors 0  CONSISTENT
+burst #6   capture   40 ms  fork 5520+608  ms  talking after 1500/419  ms   59923 transfers  off by        0  torn 0  errors 0  CONSISTENT
+burst #7   capture   32 ms  fork 5367+633  ms  talking after 1541/817  ms   69749 transfers  off by        0  torn 0  errors 0  CONSISTENT
+burst #8   capture   30 ms  fork 5580+573  ms  talking after 1555/352  ms   79132 transfers  off by        0  torn 0  errors 0  CONSISTENT
+burst #9   capture   38 ms  fork 6943+580  ms  talking after  113/816  ms   90143 transfers  off by        0  torn 0  errors 0  CONSISTENT
+burst #10  capture   33 ms  fork 5272+533  ms  talking after 1776/566  ms   97894 transfers  off by        0  torn 0  errors 0  CONSISTENT
+burst with 0 ms between captures: 10 of 10 forks consistent
+rounds written to ledger-3-burst-0.json

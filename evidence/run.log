@@ -1,0 +1,138 @@
+ledger ledger: 8 nodes up in 41 s, reached by service
+  cut #1   capture 18151 ms  fork 17502+2320 ms  talking after 4708/3708 ms   52385 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 6290 ms  fork 16372+2277 ms  talking after 1776/2870 ms  212565 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 5076 ms  fork 13968+2125 ms  talking after 1745/2144 ms  314062 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #4   capture 6589 ms  fork 15283+2523 ms  talking after 2798/2453 ms  408017 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #5   capture 4642 ms  fork 15547+2411 ms  talking after 1534/2670 ms  523124 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 0 ms between captures: 5 of 5 forks consistent
+rounds written to ledger-8-cut-0.json
+live: [true,0,573821]
+removed ledger
+ledger ledger: 8 nodes up in 36 s, reached by service
+naive #1   capture 11150 ms  fork 16181+2983 ms  106361 transfers  off by -25563859  torn 38  errors 17  BROKEN
+naive #2   capture 6858 ms  fork 16663+2291 ms  282522 transfers  off by -28834088  torn 44  errors 20  BROKEN
+naive #3   capture 4812 ms  fork 15804+3471 ms  446531 transfers  off by -22710501  torn 33  errors 17  BROKEN
+naive with 0 ms between captures: 0 of 3 forks consistent
+rounds written to ledger-8-naive-0.json
+live: [true,0,521551]
+removed ledger
+ledger ledger: 3 nodes up in 13 s, reached by service
+  cut #1   capture 3545 ms  fork 4277+492  ms  talking after  446/870  ms   12231 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 2054 ms  fork 4398+625  ms  talking after  335/770  ms   23258 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 1762 ms  fork 5248+739  ms  talking after  360/863  ms   34056 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #4   capture 1802 ms  fork 4632+587  ms  talking after  360/697  ms   44103 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #5   capture 2121 ms  fork 4999+555  ms  talking after  547/984  ms   54068 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #6   capture 1695 ms  fork 4773+614  ms  talking after  369/827  ms   65189 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #7   capture 1749 ms  fork 5125+634  ms  talking after  325/885  ms   75260 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #8   capture 1741 ms  fork 5052+683  ms  talking after  332/850  ms   86091 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #9   capture 2396 ms  fork 3159+496  ms  talking after  466/559  ms   96246 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #10  capture 1482 ms  fork 3798+523  ms  talking after  239/695  ms  104784 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #11  capture 1415 ms  fork 4025+528  ms  talking after  409/650  ms  114151 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #12  capture 1447 ms  fork 4005+574  ms  talking after  262/699  ms  123198 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #13  capture 1334 ms  fork 4442+616  ms  talking after  242/760  ms  132713 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #14  capture 1470 ms  fork 4977+517  ms  talking after  250/960  ms  142316 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #15  capture 1417 ms  fork 5208+652  ms  talking after  266/963  ms  152974 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #16  capture 2416 ms  fork 4923+609  ms  talking after  463/785  ms  164371 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #17  capture 1807 ms  fork 4672+581  ms  talking after  387/703  ms  174626 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #18  capture 1667 ms  fork 4954+696  ms  talking after  463/868  ms  185042 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #19  capture 1605 ms  fork 4730+596  ms  talking after  357/772  ms  195233 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #20  capture 1919 ms  fork 4198+590  ms  talking after  618/763  ms  205390 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #21  capture 1672 ms  fork 3935+494  ms  talking after  331/699  ms  215031 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #22  capture 1624 ms  fork 4161+481  ms  talking after  349/709  ms  223767 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #23  capture 2386 ms  fork 4799+603  ms  talking after  492/791  ms  234064 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #24  capture 1734 ms  fork 4861+616  ms  talking after  373/782  ms  244671 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #25  capture 1710 ms  fork 4656+652  ms  talking after  285/722  ms  254718 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #26  capture 1686 ms  fork 4983+546  ms  talking after  355/722  ms  264413 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #27  capture 1674 ms  fork 4764+555  ms  talking after  339/783  ms  274311 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #28  capture 1722 ms  fork 4555+581  ms  talking after  337/755  ms  284399 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #29  capture 1706 ms  fork 4705+588  ms  talking after  871/840  ms  294083 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #30  capture 2211 ms  fork 5140+651  ms  talking after  535/801  ms  305990 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 0 ms between captures: 30 of 30 forks consistent
+rounds written to ledger-3-cut-0.json
+live: [true,0,311640]
+removed ledger
+ledger ledger: 3 nodes up in 14 s, reached by service
+naive #1   capture 2300 ms  fork 4631+507  ms   29944 transfers  off by -5777014  torn 4  errors 0  BROKEN
+naive #2   capture 1140 ms  fork 4616+510  ms   65066 transfers  off by -5646021  torn 3  errors 0  BROKEN
+naive #3   capture  963 ms  fork 4663+542  ms   98832 transfers  off by -5597213  torn 4  errors 2  BROKEN
+naive #4   capture  954 ms  fork 4464+587  ms  133183 transfers  off by -5666878  torn 5  errors 0  BROKEN
+naive #5   capture  938 ms  fork 5081+613  ms  167559 transfers  off by -5686093  torn 4  errors 0  BROKEN
+naive #6   capture  894 ms  fork 4811+626  ms  202447 transfers  off by -5718459  torn 3  errors 0  BROKEN
+naive #7   capture 1058 ms  fork 5128+580  ms  236909 transfers  off by -5582991  torn 3  errors 0  BROKEN
+naive #8   capture 1160 ms  fork 5123+606  ms  271963 transfers  off by -7616936  torn 4  errors 1  BROKEN
+naive #9   capture 1598 ms  fork 4858+588  ms  307541 transfers  off by -7675569  torn 4  errors 0  BROKEN
+naive #10  capture  849 ms  fork 5154+568  ms  341761 transfers  off by -5644636  torn 3  errors 0  BROKEN
+naive #11  capture  953 ms  fork 4909+620  ms  376701 transfers  off by -7489433  torn 4  errors 1  BROKEN
+naive #12  capture  981 ms  fork 4952+541  ms  410236 transfers  off by -5636069  torn 3  errors 0  BROKEN
+naive #13  capture  996 ms  fork 5278+602  ms  445273 transfers  off by -5488607  torn 4  errors 2  BROKEN
+naive #14  capture  881 ms  fork 4824+590  ms  480286 transfers  off by -5674660  torn 3  errors 0  BROKEN
+naive #15  capture  747 ms  fork 4715+531  ms  513654 transfers  off by -3701002  torn 3  errors 2  BROKEN
+naive with 0 ms between captures: 0 of 15 forks consistent
+rounds written to ledger-3-naive-0.json
+live: [true,0,526773]
+removed ledger
+ledger ledger: 3 nodes up in 14 s, reached by service
+Error: running a command in mch_1e5ff75a59b1bc36c847
+
+Caused by:
+    the machine cannot do this in the phase it is in (phase paused)
+live: [true,0,7981]
+removed ledger
+ledger ledger: 3 nodes up in 14 s, reached by service
+removed 1 things an earlier run left behind
+pause #1   capture 1119 ms  fork 5003+541  ms  talking after 1778/774  ms   12356 transfers  off by        0  torn 0  errors 0  CONSISTENT
+pause #2   capture  860 ms  fork 4588+601  ms  talking after 1179/795  ms   21383 transfers  off by        0  torn 0  errors 0  CONSISTENT
+pause #3   capture  629 ms  fork 5028+574  ms  talking after 1376/882  ms   30106 transfers  off by        0  torn 0  errors 0  CONSISTENT
+pause #4   capture  552 ms  fork 5159+586  ms  talking after 1164/748  ms   39140 transfers  off by        0  torn 0  errors 0  CONSISTENT
+pause #5   capture  563 ms  fork 4910+540  ms  talking after 1200/824  ms   48355 transfers  off by        0  torn 0  errors 0  CONSISTENT
+pause #6   capture  573 ms  fork 5086+557  ms  talking after 1150/775  ms   57336 transfers  off by        0  torn 0  errors 0  CONSISTENT
+pause #7   capture  567 ms  fork 4951+555  ms  talking after 1143/930  ms   66174 transfers  off by        0  torn 0  errors 0  CONSISTENT
+pause #8   capture  535 ms  fork 5330+626  ms  talking after 1320/893  ms   75659 transfers  off by        0  torn 0  errors 0  CONSISTENT
+pause #9   capture 1378 ms  fork 5013+578  ms  talking after 1179/818  ms   86004 transfers  off by        0  torn 0  errors 0  CONSISTENT
+pause #10  capture  655 ms  fork 5249+600  ms  talking after 1239/809  ms   95334 transfers  off by        0  torn 0  errors 0  CONSISTENT
+pause with 0 ms between captures: 10 of 10 forks consistent
+rounds written to ledger-3-pause-0.json
+live: [true,0,100232]
+removed ledger
+ledger ledger: 3 nodes up in 15 s, reached by service
+  cut #1   capture 3021 ms  fork 4442+558  ms  talking after  532/833  ms   13253 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 2221 ms  fork 5163+639  ms  talking after  428/873  ms   24263 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 2152 ms  fork 5017+591  ms  talking after  486/900  ms   35801 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #4   capture 2032 ms  fork 4695+648  ms  talking after  593/822  ms   47005 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #5   capture 2073 ms  fork 4611+634  ms  talking after  596/792  ms   58328 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #6   capture 2108 ms  fork 4720+604  ms  talking after  451/831  ms   68731 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #7   capture 2041 ms  fork 4998+659  ms  talking after  342/956  ms   79782 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #8   capture 2105 ms  fork 4885+605  ms  talking after  530/956  ms   90685 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #9   capture 2729 ms  fork 5046+608  ms  talking after  339/885  ms  102251 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #10  capture 2145 ms  fork 4983+658  ms  talking after  463/881  ms  113871 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 200 ms between captures: 10 of 10 forks consistent
+rounds written to ledger-3-cut-200.json
+live: [true,0,119955]
+removed ledger
+etcd: 4 members up in 22 s, reached by service
+  cut #1   capture 4170 ms  fork 8225+737  ms  {"writes":2105,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #2   capture 2608 ms  fork 7178+704  ms  {"writes":3816,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #3   capture 2324 ms  fork 7349+717  ms  {"writes":5586,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #4   capture 2615 ms  fork 7166+659  ms  {"writes":7444,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #5   capture 2739 ms  fork 7310+720  ms  {"writes":9267,"lost":0,"ahead":0,"stuck":0,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #6   capture 2591 ms  fork 7214+740  ms  {"writes":9699,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #7   capture 2174 ms  fork 7096+746  ms  {"writes":11348,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #8   capture 1582 ms  fork 7194+774  ms  {"writes":13142,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #9   capture 4201 ms  fork 6327+651  ms  {"writes":15013,"lost":0,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #10  capture 2273 ms  fork 6983+801  ms  {"writes":16754,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #11  capture 2379 ms  fork 6833+657  ms  {"writes":18416,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #12  capture 2345 ms  fork 7708+751  ms  {"writes":19997,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+cut with 0 ms between captures: 12 of 12 forks consistent
+rounds written to /home/ubuntu/results/v3/etcd-cut.json
+removed etcd
+etcd: 4 members up in 23 s, reached by service
+naive #1   capture 2693 ms  fork 8212+631  ms  {"writes":1669,"lost":2,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reconne  BROKEN
+naive #2   capture 1563 ms  fork 8118+692  ms  {"writes":3495,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+naive #3   capture 1302 ms  fork 8022+766  ms  {"writes":5345,"lost":0,"ahead":0,"stuck":0,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+naive #4   capture 1481 ms  fork 7626+935  ms  {"writes":5729,"lost":0,"ahead":0,"stuck":0,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+naive #5   capture 1351 ms  fork 7770+747  ms  {"writes":6154,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+naive #6   capture 1365 ms  fork 7739+757  ms  {"writes":7955,"lost":0,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+naive with 0 ms between captures: 5 of 6 forks consistent
+rounds written to /home/ubuntu/results/v3/etcd-naive.json
+removed etcd
+RUN-DONE

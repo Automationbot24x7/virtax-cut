@@ -1,0 +1,65 @@
+etcd: 4 members up in 23 s, reached by service
+naive #1   capture 3916 ms  fork 7381+686  ms  {"writes":1846,"lost":1849,"ahead":0,"stuck":1,"reconnects":0,"errors":1,"original":{"reco  BROKEN
+naive #2   capture 2121 ms  fork 7744+756  ms  {"writes":3386,"lost":3389,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reco  BROKEN
+naive #3   capture 2007 ms  fork 8028+776  ms  {"writes":4982,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+naive #4   capture 2645 ms  fork 8005+717  ms  {"writes":6629,"lost":6632,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reco  BROKEN
+naive #5   capture 2499 ms  fork 8213+815  ms  {"writes":8460,"lost":8463,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reco  BROKEN
+naive #6   capture 2522 ms  fork 7646+667  ms  {"writes":10190,"lost":10193,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"re  BROKEN
+naive #7   capture 2015 ms  fork 8846+844  ms  {"writes":11933,"lost":11936,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"re  BROKEN
+naive #8   capture 2141 ms  fork 6974+785  ms  {"writes":13484,"lost":13487,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"re  BROKEN
+naive #9   capture 5227 ms  fork 7913+836  ms  {"writes":15260,"lost":15263,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"re  BROKEN
+naive #10  capture 1957 ms  fork 8346+999  ms  {"writes":16918,"lost":16921,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"re  BROKEN
+naive #11  capture 1803 ms  fork 7284+982  ms  {"writes":18648,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+naive #12  capture 1973 ms  fork 8003+907  ms  {"writes":20312,"lost":20315,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"re  BROKEN
+naive with 0 ms between captures: 2 of 12 forks consistent
+rounds written to /home/ubuntu/results/v3/etcd-naive-2.json
+removed etcd
+etcd: 4 members up in 23 s, reached by service
+  cut #1   capture 4446 ms  fork 7919+792  ms  {"writes":2013,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #2   capture 2630 ms  fork 7026+854  ms  {"writes":3751,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #3   capture 2420 ms  fork 7409+761  ms  {"writes":5337,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #4   capture 2493 ms  fork 7556+781  ms  {"writes":6912,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #5   capture 2235 ms  fork 7207+657  ms  {"writes":8526,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #6   capture 2457 ms  fork 7473+799  ms  {"writes":10234,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #7   capture 2652 ms  fork 6510+621  ms  {"writes":11865,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":1,"original":{"reconn  CONSISTENT
+  cut #8   capture 2270 ms  fork 7806+598  ms  {"writes":13484,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #9   capture 4787 ms  fork 7837+655  ms  {"writes":15234,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #10  capture 2305 ms  fork 7228+751  ms  {"writes":16856,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #11  capture 2508 ms  fork 6560+622  ms  {"writes":18704,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #12  capture 2669 ms  fork 7545+685  ms  {"writes":20360,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+cut with 0 ms between captures: 12 of 12 forks consistent
+rounds written to /home/ubuntu/results/v3/etcd-cut-2.json
+removed etcd
+etcd: 4 members up in 23 s, reached by service
+naive #1   capture 2745 ms  fork 8761+860  ms  {"writes":1904,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+naive #2   capture 1865 ms  fork 6351+676  ms  {"writes":3540,"lost":2,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reconne  BROKEN
+naive #3   capture 1539 ms  fork 6491+694  ms  {"writes":5499,"lost":1,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reconne  BROKEN
+naive #4   capture 1869 ms  fork 7007+1065 ms  {"writes":7391,"lost":4,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconne  BROKEN
+naive #5   capture 1807 ms  fork 7198+692  ms  {"writes":9242,"lost":2,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reconne  BROKEN
+naive #6   capture 1620 ms  fork 7391+872  ms  {"writes":11063,"lost":1,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reconn  BROKEN
+naive #7   capture 1685 ms  fork 7637+832  ms  {"writes":13002,"lost":1,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reconn  BROKEN
+naive #8   capture 1486 ms  fork 7075+655  ms  {"writes":14926,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reconn  CONSISTENT
+naive #9   capture 3966 ms  fork 6889+751  ms  {"writes":16812,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconn  CONSISTENT
+naive #10  capture 1741 ms  fork 7795+1095 ms  {"writes":18602,"lost":0,"ahead":0,"stuck":0,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+naive #11  capture 1586 ms  fork 7667+826  ms  {"writes":19223,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+naive #12  capture 1753 ms  fork 8415+985  ms  {"writes":21098,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reconn  CONSISTENT
+naive with 0 ms between captures: 6 of 12 forks consistent
+rounds written to /home/ubuntu/results/v3/etcd-naive-3.json
+removed etcd
+etcd: 4 members up in 23 s, reached by service
+  cut #1   capture 4666 ms  fork 8051+725  ms  {"writes":1822,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #2   capture 2523 ms  fork 6962+654  ms  {"writes":3533,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #3   capture 4072 ms  fork 7810+945  ms  {"writes":4926,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #4   capture 3165 ms  fork 7460+734  ms  {"writes":6582,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #5   capture 2892 ms  fork 7701+729  ms  {"writes":8203,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #6   capture 2835 ms  fork 8223+1162 ms  {"writes":9770,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #7   capture 2851 ms  fork 6748+943  ms  {"writes":11342,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #8   capture 2319 ms  fork 6903+666  ms  {"writes":13004,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #9   capture 4988 ms  fork 7191+831  ms  {"writes":14789,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #10  capture 2728 ms  fork 7054+787  ms  {"writes":16188,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #11  capture 2344 ms  fork 7362+859  ms  {"writes":17863,"lost":0,"ahead":0,"stuck":0,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+  cut #12  capture 2392 ms  fork 8576+867  ms  {"writes":18244,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+cut with 0 ms between captures: 12 of 12 forks consistent
+rounds written to /home/ubuntu/results/v3/etcd-cut-3.json
+removed etcd
+RUN-DONE

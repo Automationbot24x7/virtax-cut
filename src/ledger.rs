@@ -131,7 +131,18 @@ pub async fn talking_again(client: &Client, env: &Env) -> Result<Option<u64>> {
         nodes.iter().flat_map(|node| node.out.values().map(|sent| sent.acked)).collect()
     };
     let at = std::time::Instant::now();
-    let first = acked(&read(client, env).await?);
+    // A machine whose capture was not waited for may still be stopped for it, and answers nothing.
+    let mut tries = 0;
+    let first = loop {
+        match read(client, env).await {
+            Ok(nodes) => break acked(&nodes),
+            Err(error) if tries >= 50 => return Err(error),
+            Err(_) => {
+                tries += 1;
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        }
+    };
     loop {
         let ms = u64::try_from(at.elapsed().as_millis()).unwrap_or(u64::MAX);
         let now = acked(&read(client, env).await?);

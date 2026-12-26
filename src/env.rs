@@ -313,7 +313,13 @@ pub async fn list_cuts(client: &Client) -> Result<Vec<(u64, String, String, usiz
 /// A member of a fork wakes with the maps of the environment it was captured in. Those name machines
 /// of another network, which nothing here can reach, and a member captured by a cut also wakes held;
 /// either way it has said nothing to anyone before this runs.
-async fn wire(client: &Client, env: &Env, member: &Member, holder: &str) -> Result<bool> {
+async fn wire(
+    client: &Client,
+    env: &Env,
+    member: &Member,
+    holder: &str,
+    of_cut: &str,
+) -> Result<bool> {
     let peers: Vec<String> = env
         .members
         .iter()
@@ -334,12 +340,11 @@ async fn wire(client: &Client, env: &Env, member: &Member, holder: &str) -> Resu
             holder: holder.to_owned(),
         };
         let answer: WireAnswer = vx::call(client, &member.machine, "Wire", &request, true).await?;
-        return Ok(answer.was_held);
+        return Ok(answer.was_held && answer.holder == of_cut);
     }
-    // Whether the member was held when this began is said first: a member of a fork must have been,
-    // if its point was taken by a cut.
+    // Whether the member was held by the cut when this began is said first.
     let script = format!(
-        "nft list table ip cuthold >/dev/null 2>&1 && echo held || echo free; \
+        "nft list chain ip cuthold by_{of_cut} >/dev/null 2>&1 && echo held || echo free; \
          sh {CUTNET} {} {} {} '{}' {holder}",
         env.vnet,
         member.vip,
@@ -457,7 +462,7 @@ pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path
             }))
             .await?;
         }
-        wire_all(client, &env, false).await?;
+        wire_all(client, &env, None).await?;
         Ok::<_, anyhow::Error>(env)
     }
     .await;
@@ -475,14 +480,20 @@ pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path
 /// member has the new ones: a member let go early would reach a peer that does not know its new
 /// address yet, and the peer's kernel would answer the stranger with a reset.
 ///
-/// With `woke_held`, every member must have been held when this began, as the members of a fork of
-/// a cut are. One that was not means the cut let go before the point was taken, so the fork may be
-/// of a state that never was: it is ended here rather than handed over.
-pub async fn wire_all(client: &Client, env: &Env, woke_held: bool) -> Result<()> {
+/// With `of_cut`, every member must have been held by that cut when this began, as the members of a
+/// fork of it are. One that was not means the hold ended before the point was taken, so the fork may
+/// be of a state that never was: it is ended here rather than handed over. Another's hold is no
+/// better than none: between the two the member could speak.
+///
+/// This hold has no lease. Should this program die here, the fork stays silent: some of its members
+/// may still have the original's maps, and are better not heard.
+pub async fn wire_all(client: &Client, env: &Env, of_cut: Option<&str>) -> Result<()> {
     let holder = new_id();
+    let cut = of_cut.unwrap_or("none");
     let held =
-        try_join_all(env.members.iter().map(|member| wire(client, env, member, &holder))).await?;
-    if woke_held {
+        try_join_all(env.members.iter().map(|member| wire(client, env, member, &holder, cut)))
+            .await?;
+    if of_cut.is_some() {
         let free: Vec<&str> = env
             .members
             .iter()
@@ -498,8 +509,12 @@ pub async fn wire_all(client: &Client, env: &Env, woke_held: bool) -> Result<()>
             );
         }
     }
-    try_join_all(env.members.iter().map(|member| release(client, env.via, member, &holder)))
-        .await?;
+    let kept =
+        try_join_all(env.members.iter().map(|member| release(client, env.via, member, &holder)))
+            .await?;
+    if kept.contains(&false) {
+        bail!("something else let a member of {} go before all had their new addresses", env.name);
+    }
     Ok(())
 }
 
@@ -542,7 +557,8 @@ async fn hold(
             "set -e; nft -f - <<EOF\n\
              create table ip cuthold\n\
              add chain ip cuthold by_{holder}\n\
-             add chain ip cuthold out {{ type filter hook output priority -350; policy accept; }}\n",
+             add chain ip cuthold out {{ type filter hook output priority -350; policy accept; }}\n\
+             add rule ip cuthold out oifname \"lo\" accept\n",
         );
         for to in std::iter::once(&env.vnet).chain(&reals) {
             script.push_str(&format!("add rule ip cuthold out ip daddr {to} drop\n"));
@@ -583,16 +599,23 @@ fn end_of(holder: &str) -> String {
 /// spoken while the others were being captured. Another's hold is left as it is; with no holder
 /// given, any is ended.
 async fn release(client: &Client, via: Via, member: &Member, holder: &str) -> Result<bool> {
-    let (end, look) = if holder.is_empty() {
-        ("printf 'delete table ip cuthold\\n'".to_owned(), "table ip cuthold".to_owned())
+    // When it cannot be ended and is still there, that is an error, to be tried again. A holder that
+    // ended it leaves a note, in the same transaction, for when it has to ask again because the
+    // answer was lost.
+    let script = if holder.is_empty() {
+        "if printf 'delete table ip cuthold\\n' | nft -f - 2>/dev/null; then echo held; \
+         elif nft list table ip cuthold >/dev/null 2>&1; then exit 1; else echo no; fi"
+            .to_owned()
     } else {
-        (end_of(holder), format!("chain ip cuthold by_{holder}"))
+        format!(
+            "if {{ {}; printf 'add table ip cutended\\ndelete table ip cutended\\n\
+             add table ip cutended\\nadd chain ip cutended by_{holder}\\n'; }} | nft -f - 2>/dev/null; \
+             then echo held; elif nft list chain ip cuthold by_{holder} >/dev/null 2>&1; then exit 1; \
+             elif nft list chain ip cutended by_{holder} >/dev/null 2>&1; then echo held; \
+             else echo no; fi",
+            end_of(holder)
+        )
     };
-    // When it cannot be ended and is still there, that is an error, to be tried again.
-    let script = format!(
-        "if {end} | nft -f - 2>/dev/null; then echo held; \
-         elif nft list {look} >/dev/null 2>&1; then exit 1; else echo no; fi"
-    );
     let mut tries = 0;
     loop {
         client.machine(&member.machine).until(Phase::Running).await?;
@@ -865,12 +888,21 @@ impl Taking<'_> {
             Ok::<_, anyhow::Error>(())
         }
         .await;
+        // As with a hold: that they were paused until now is asked, not assumed.
+        let phases =
+            join_all(self.env.members.iter().map(|member| async move { machine(member).get().await }))
+                .await;
         let at = Instant::now();
         // Whether or not it worked, none stays paused.
         let resumed =
             join_all(self.env.members.iter().map(|member| machine(member).resume().wait())).await;
         times.release_ms = ms(at);
         taken?;
+        for (member, found) in self.env.members.iter().zip(phases) {
+            if found?.phase != Phase::Paused {
+                bail!("{} did not stay paused while the others were captured", member.name);
+            }
+        }
         resumed.into_iter().collect::<Result<Vec<_>, _>>()?;
         Ok(times)
     }
@@ -933,10 +965,9 @@ impl Taking<'_> {
         // What is left of the lease goes on in a fork, until the fork is told that it is one. Held
         // to the end here, a member could still lose its hold there and speak too early.
         let left = u64::from(lease_ms).saturating_sub(spent);
-        let needed = LEFT_FOR_A_FORK_MS.min(u64::from(lease_ms) / 2);
-        if lease_ms > 0 && left < needed {
+        if lease_ms > 0 && left < LEFT_FOR_A_FORK_MS {
             bail!(
-                "the captures left {left} ms of the hold, and a fork needs {needed} ms to take it \
+                "the captures left {left} ms of the hold, and a fork needs {LEFT_FOR_A_FORK_MS} ms to take it \
                  over: the points were removed; hold for longer with --lease-ms"
             );
         }
@@ -1037,7 +1068,7 @@ pub async fn fork(
         members,
     };
     let at = Instant::now();
-    if let Err(error) = wire_all(client, &env, cut.how == How::Cut.word()).await {
+    if let Err(error) = wire_all(client, &env, (cut.how == How::Cut.word()).then_some(cut.id.as_str())).await {
         destroy(client, &env).await.ok();
         return Err(error);
     }

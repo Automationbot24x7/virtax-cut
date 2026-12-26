@@ -1,0 +1,12 @@
+A fork of the 3-node ledger, timed inside its members with a build of the guest service that writes
+down the time at each step (not kept in this repository). Milliseconds since the fork was asked for;
+the ledger it was forked from was running beside it.
+
+fork 1      hook called  knows if held  hook done  wire called  wire done     all let go 7398
+  n1               4057           5121       5178         5491       5945
+  n2               3932           4739       4919         5446       5867
+  n3               4480           5129       5190         5265       5736
+fork 2                                                                        all let go 7207
+  n1               3180           3753       3933         4474       5469
+  n2               3739           4388       4473         4754       6109
+  n3               2924           3995       4195         4813       5944

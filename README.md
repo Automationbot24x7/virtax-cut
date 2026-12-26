@@ -1,6 +1,6 @@
 # cut
 
-One consistent point of a whole virtax environment, and forks of it that keep their connections.
+A consistent snapshot of a whole virtax environment, and forks of it that keep their connections.
 
 virtax captures one machine in milliseconds and starts a copy of it in well under a second. A real
 system is several machines that talk to each other, and there virtax leaves two gaps:
@@ -13,26 +13,29 @@ system is several machines that talk to each other, and there virtax leaves two 
    both and you have a system state that never existed.
 
 `cut` closes both. `vx-cut capture` takes one point of every machine of an environment such that
-the points together are a state the environment really was in. `vx-cut fork` starts a whole new
+the points together are a state the environment could really have been in: nothing in one of them
+was received from another that has not sent it. `vx-cut fork` starts a whole new
 environment from them, on its own network, beside the original, and the TCP connections that were
 open between the machines at the capture carry on in the fork.
 
 Fork a live three-member etcd cluster and the fork is an etcd cluster with every acknowledged
 write, still answering the client connections the original had open, and nearly always with the same
-leader in the same raft term. The etcd image is the stock one: no shell, no nftables, nothing of `cut` in it.
+leader in the same raft term. (Between its members etcd may connect anew: it gives up on a peer it
+has not heard for 5 s, and on the slow test server a fork is held for longer.) The etcd image is the
+stock one: no shell, no nftables, nothing of `cut` in it.
 
 Built for the virtax holiday hackathon. Everything in this repository was written during it.
 
 ## What is new
 
 - **A consistent cut across machines.** virtax has points of one machine. `cut` makes a set of
-  them that is one moment, and can tell when it failed to.
+  them that fits together, and refuses it when a member was not held to the end.
 - **Forks that keep their connections.** Addresses that are the same in every fork, on top of a
   cluster that never gives an address twice, without connection tracking.
 - **A guest service.** `cut` reaches into machines through virtax's own extension point: a guest
   service that virtax puts in every member, which brings its own `nft` and `ip` and keeps the hold
-  and the address maps. It uses the `after-start-from-point` hook so that a fork cannot say a
-  word with the addresses of the environment it was copied from.
+  and the address maps. The `after-start-from-point` hook tells it that it is in a fork: it ends the
+  lease the original gave the hold, and notes whether the fork woke held.
 - **A way to prove it.** A workload whose books only add up if the cut was consistent, a runner
   that captures, forks and audits again and again, and the same runner for any check of your own.
 - **Bisect over time.** `vx-cut keep` takes a cut now and then; `vx-cut bisect` forks a few of them
@@ -64,7 +67,7 @@ reconnected, and no node saw a reset. The live ledger was audited after every se
 last and its books were sound each time.
 
 Pausing works too, and is the honest rival: it needs nothing in the machines. It gives points that
-are one moment, but not forks that keep their connections; those are `cut`'s address layer, which
+fit together, but not forks that keep their connections; those are `cut`'s address layer, which
 these forks have as well.
 
 The last row is luck. The capture call answers before the machine has been stopped and its memory
@@ -122,9 +125,11 @@ This only works on cuts that are sound: on torn ones every fork is bad, bug or n
 ### When things go wrong
 
 [tests/cluster.sh](tests/cluster.sh) breaks things on purpose on a real cluster: the caller killed
-between two captures, captures that outlast the hold, two cuts of one environment at once, and points
-taken without a hold but labelled as a cut's. Each is refused, nothing unsound can be forked, and the
-original's books are sound afterwards. All checks pass with the guest service (13) and without (12).
+between two captures, captures that outlast the hold or nearly do, two cuts of one environment at
+once, someone else letting go halfway through one, a member that tries another's real address while
+held, a fork given the original's name, and
+points taken without a hold but labelled as a cut's. Each is refused, and the original's books are
+sound afterwards. All 22 checks pass, with the guest service and without it ([evidence](evidence)/cluster-*.log).
 
 ## What a cut costs the environment
 
@@ -145,16 +150,31 @@ On the test server, medians over the 30 ledger rounds:
 | Fork: new address maps on every member, then let go | 0.6 s |
 | Until every connection of the fork has carried something again | 0.8 s |
 
-So the original is silent for about 2 s, and a fork for about 5 s after it wakes. Any timeout in
+So the original is silent for about 2 s, and a fork for 5 to 7 s after it is asked for. Any timeout in
 the environment that is shorter fires, as it would on a network that went quiet for as long. etcd
 closes a peer connection after 5 s without a word and elects a leader after 1 s by default, which
 is why the example raises its election timeout and why some requests in its forks waited.
 
+The first cut of an environment takes longer, since all of its memory is new to virtax: up to 18 s
+for the first of nine, and 2 to 4 s for those after it. An original whose timeouts are shorter than
+that will notice the first.
+
 These numbers are from a small rented VM in which virtax runs inside another VM: three levels of
-virtualisation, two processors shared by up to sixteen machines. Almost all of the time is machines
-being slow to answer after a capture or a start; `cut`'s own work is the 55 ms and part of the
-0.6 s. It has not been measured on real hardware, where virtax starts a machine from a point in
-a fraction of a second. Correctness does not depend on any of it.
+virtualisation, two processors shared by up to sixteen machines. How much of a fork's 5 s is the
+server and how much is `cut` was measured, three machines at once with the ledger running beside
+them ([evidence/fork-time](evidence/fork-time)):
+
+| | |
+|---|---|
+| A fork by `vx` alone, until its first answer to `true` | 2.6 to 3.9 s |
+| The same with nothing else running | 1.9 to 2.6 s |
+| One machine alone | 0.8 to 0.9 s |
+| A fork by `cut` (two slower than most), until virtax first calls the guest service | 2.9 to 4.5 s |
+| The same, until all three were let go | 7.2 to 7.4 s |
+
+So about half of it passes before `cut` is first called. The other half is `cut`'s: asking whether the
+member woke held, setting the new maps, and waiting for the slowest member before any may talk. None
+of it has been measured on real hardware. Correctness does not depend on any of it.
 
 ## How it works
 
@@ -169,21 +189,31 @@ new real addresses, only the maps change, and the connection never notices.
 the other members on their way out. From then on no member can cause a change in another. What it
 had sent before, the other may or may not have received: TCP sends it again. So the points can be
 taken in any order, over any length of time, and no point holds a message another has not sent.
-Then every member is let go. The machines keep running throughout; only what they say to each
+(This is the consistent cut of Chandy and Lamport, made by silence rather than by markers: no
+message crosses it, so there are none to record.) Then every member is let go. The machines keep running throughout; only what they say to each
 other waits.
+
+**What a hold covers.** The virtual addresses, and the other members' real ones, for a program that
+found out one of those. It does not cover IPv6, multicast, or a service outside the environment that
+two members both write to and read from: a message that goes round that way can tear a cut, and
+nothing would tell. Such a service belongs in the environment.
 
 **A hold has an end.** A member told to hold is given a lease (60 s unless said). If nobody lets
 it go, because the caller died, it lets itself go. That alone would be a trap: a capture that
 outlasts the lease would be taken of members that talk. So letting go answers whether the member
 was still held, and a cut in which any member was not is refused and its points removed. Try it:
-`vx-cut capture ENV --gap-ms 4000 --lease-ms 2500`.
+`vx-cut capture ENV --gap-ms 4000 --lease-ms 2500`. The lease is in the point too, and runs on in a
+fork until the fork is told what it is, so a cut that ends with less than 10 s of it left is refused
+as well. Only a fork's hold has no lease: should `vx-cut` die before the fork is handed over, it stays
+silent, since some of its members may still have the original's addresses.
 
 **A hold has an owner.** It carries the id of the cut it is for. Another cut of the same environment
 is refused while it lasts, since two that shared a hold would each let go of members the other still
 counts on.
 
 **A cut is finished or it is nothing.** Its points get a last label only once every member was found
-held to the end. A caller that dies halfway leaves points without it, and those are not forked.
+held to the end. A caller that dies halfway leaves points without it, and those are not forked. Nor
+are points taken without a hold (`--mode naive`), unless `vx-cut fork` is told `--anyway`.
 
 **Back soon after a hold.** TCP sends again what a hold dropped, but waits twice as long before every
 try, so after a long hold the next one can be many seconds off. Members have that wait capped at a
@@ -192,20 +222,22 @@ original's connections were all talking again within 0.9 s in 12 of 12 rounds. T
 without the cap took 2.3 to 3.4 s in 3 of 8, and was as quick in the others: without it, it is a
 matter of when the next try happens to be due (`evidence/long-hold-*.json`).
 This is for all of a member's TCP: it gives up on a dead peer after some four minutes, not fifteen.
+A guest kernel older than 6.15 does not have the cap; it is left as it is.
 
 **Forks wake held.** The hold is nftables state in the member's kernel, so it is in the points. A
-fork's members wake unable to say anything to each other, and `vx-cut fork` checks that they did:
-a member of a cut that wakes free means the point was taken after the hold ended, and the fork is
-ended rather than handed over. Then each member is given the new maps, and all are let go only
+fork's members wake unable to say anything to each other, and `vx-cut fork` checks that they did,
+and that it was this cut that held them: if not, the point was taken after the hold ended, and the
+fork is ended rather than handed over. Then each member is given the new maps, and all are let go only
 when every one has its own. Letting them go one by one is a bug this project had for an hour: a
 member that talks early reaches a peer that does not know its new address yet, and that peer's
 kernel answers the stranger with a reset.
 
 **The guest service.** `guestd` is a small gRPC server that virtax's init starts in every member
 (`[[cluster.guest_services]]`). It answers `Wire`, `Hold`, `Release` and `Status`, which `vx-cut`
-calls through `machine.call`, and virtax's `Hook`: when a machine starts from a point it holds
-again and ends whatever lease the original had. Its image carries `nft`, `ip` and their
-libraries, and the service runs them from its own files, so the member's image needs nothing.
+calls through `machine.call`, and virtax's `Hook`: when a machine starts from a point it notes
+whether it woke held, holds it if not, and ends whatever lease the original had. Its image carries
+`nft`, `ip` and their libraries, and the service runs them from its own files, so the member's image
+needs nothing.
 Without the service (`--via exec`) `vx-cut` runs `nft` in the machine, which its image must then
 have.
 
@@ -220,7 +252,7 @@ You need a virtax 0.1.16 cluster (one-server mode is enough), Rust 1.100 or late
 `VIRTAX_API` and `VIRTAX_API_KEY` set as for `vx`.
 
 ```sh
-cargo build --release
+cargo install --path .                          # puts vx-cut in ~/.cargo/bin
 vx-cut ledger up --name ledger --nodes 3        # three nodes, transfers running
 vx-cut ledger audit ledger --resume             # the live books are sound
 vx-cut capture ledger                           # prints the cut's id
@@ -290,9 +322,10 @@ Each of these cost time, and may save someone else's.
 
 - A member has one net and only its boot disk is forked.
 - IPv4 only, and members must use the virtual addresses to talk to each other.
-- UDP between members is dropped while an environment is held, as the network may always do.
-- Held packets are dropped, not kept, so a connection that was sending waits for TCP to send
-  again after the hold: up to about as long as the hold lasted.
+- Packets are dropped, not kept, while an environment is held. TCP sends them again within about a
+  second of the hold's end. For UDP they are gone, and the program that sent one is told so
+  ("operation not permitted"), which a network would not do.
+- A hold does not cover IPv6, multicast or services outside the environment (see above).
 - Connections to the world outside the environment are not held, and are dead in a fork.
 
 ## Layout
@@ -308,5 +341,11 @@ Each of these cost time, and may save someone else's.
 - `evidence/`: the recorded rounds behind the tables above. `evidence/earlier/` has those of earlier
   versions, with the same outcome for `cut` and other numbers for the rest.
 
-Tests: `cargo test` (the audit's judgement, the environment file, the search; 15 tests) and, on a
-cluster, `tests/cluster.sh`.
+Tests: `cargo test --workspace` (the audit's judgement, the environment file, the search, what a fork
+says of how it woke; 17 tests) and, on a cluster, `tests/cluster.sh`.
+
+## Licence
+
+Apache-2.0, see [LICENSE](LICENSE). `proto/proto/guest.proto` is taken from virtax, which is under the
+same licence. etcd, Alpine, nftables and Python are used as published images and packages, each
+under its own licence; none is in this repository.

@@ -73,6 +73,19 @@ refused "let-go" "while it lasts the next cut is refused, and says what to do" "
 sound "$env" "and after let-go the members talk again"
 for c in $(unfinished); do "$cut" forget "$c" >/dev/null; done
 
+# Someone else lets go in the middle of a cut and takes one of their own: the first has members that
+# were held at both ends, by two different cuts, and spoke in between.
+"$cut" capture "$env" --gap-ms 12000 >/tmp/cut-trial-first 2>&1 &
+first=$!
+sleep 4
+"$cut" let-go "$env" >/dev/null
+second=$("$cut" capture "$env" --gap-ms 14000 2>&1 | awk '{ print $2 }')
+wait "$first" && bad "a cut that was let go halfway passed for a good one" "$(cat /tmp/cut-trial-first)" \
+  || ok "a cut that was let go halfway is refused, though another holds"
+"$cut" fork "$second" --name "$env-a" >/dev/null && sleep 2
+sound "$env-a" "and the other's fork is sound"
+"$cut" destroy "$env-a" >/dev/null; "$cut" forget "$second" >/dev/null
+
 # The captures outlast the lease, or nearly do.
 refused "no longer held" "a cut that outlasts its lease is refused" \
   "$cut" capture "$env" --gap-ms 4000 --lease-ms 2500

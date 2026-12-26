@@ -32,6 +32,8 @@ message WireAnswer {
   // Whether the member was held when the call arrived. For a machine started
   // from a point: whether it woke held, before the service held it again.
   bool was_held = 1;
+  // Whose hold that was: of a member of a fork, the cut's its point was taken by.
+  string holder = 2;
 }
 
 message HoldRequest {

@@ -40,8 +40,9 @@ struct State {
     ahead_of_hook: bool,
     /// Whose hold it is, while there is one.
     holder: String,
-    /// The hold that ended last: whose it was, and whether it was still there when it was let go.
-    /// A caller whose answer was lost on the way asks again, and is told the same.
+    /// The hold that ended last: whose it was, and whether its holder ended it. A holder whose
+    /// answer was lost on the way asks again, and is told the same; one whose hold was ended by its
+    /// lease or by another is told that.
     ended: Option<(String, bool)>,
     /// Goes up whenever the hold is taken, let go or taken over; a lease acts only if it is
     /// still the one it was given.
@@ -183,7 +184,8 @@ impl Service {
         let mut script = String::from(
             "add table ip cuthold\n\
              add chain ip cuthold out { type filter hook output priority -350; policy accept; }\n\
-             flush chain ip cuthold out\n",
+             flush chain ip cuthold out\n\
+             add rule ip cuthold out oifname \"lo\" accept\n",
         );
         for to in std::iter::once(vnet).chain(reals.map(String::as_str)) {
             script.push_str(&format!("add rule ip cuthold out ip daddr {to} drop\n"));
@@ -231,18 +233,21 @@ impl Service {
 /// that woke free.
 struct Woke {
     held: bool,
-    /// The address it was then wired as. A member asked to be wired as another one has been started
-    /// from a point since, and what is known here is of the machine it was copied from.
-    wired_as: Option<String>,
+    /// Whose hold that was.
+    by: String,
+    /// Who asked, once someone has: every fork is wired under a name of its own. When another asks,
+    /// this member has been started from a point since, and what is known here is of the machine it
+    /// was copied from.
+    wired_by: Option<String>,
 }
 
 impl Woke {
-    fn answer(&mut self, real: &str) -> Option<bool> {
-        match &self.wired_as {
-            Some(before) if before != real => None,
+    fn answer(&mut self, who: &str) -> Option<(bool, String)> {
+        match &self.wired_by {
+            Some(before) if before != who => None,
             _ => {
-                self.wired_as = Some(real.to_owned());
-                Some(self.held)
+                self.wired_by = Some(who.to_owned());
+                Some((self.held, self.by.clone()))
             }
         }
     }
@@ -258,13 +263,15 @@ impl Member for Api {
         let mut state = service.state.lock().await;
         // Asked before anything is held again. When this machine was started from a point, the hook
         // has held it since, and what it found when it did is the answer.
-        let was_held = match state.woke.as_mut().and_then(|woke| woke.answer(&wire.real)) {
-            Some(held) => held,
+        let (was_held, held_by) = match state.woke.as_mut().and_then(|woke| woke.answer(&wire.holder)) {
+            Some(found) => found,
             None => {
-                state.ahead_of_hook = !state.real.is_empty() && state.real != wire.real;
+                // Wired before, and now by another: this is a fork the hook has not told of yet.
+                state.ahead_of_hook = !state.real.is_empty();
                 let held = service.held().await;
-                state.woke = Some(Woke { held, wired_as: Some(wire.real.clone()) });
-                held
+                let by = if held { state.holder.clone() } else { String::new() };
+                state.woke = Some(Woke { held, by: by.clone(), wired_by: Some(wire.holder.clone()) });
+                (held, by)
             }
         };
         quick_to_speak_again();
@@ -323,7 +330,7 @@ impl Member for Api {
         state.vip = wire.vip;
         state.real = wire.real;
         state.peers = wire.peers.into_iter().collect();
-        Ok(Response::new(WireAnswer { was_held }))
+        Ok(Response::new(WireAnswer { was_held, holder: held_by }))
     }
 
     async fn hold(&self, request: Request<HoldRequest>) -> Result<Response<HoldAnswer>, Status> {
@@ -382,7 +389,10 @@ impl Member for Api {
         let was_held = service.held().await && (holder.is_empty() || state.holder == holder);
         service.release().await?;
         state.turn += 1;
-        state.ended = Some((std::mem::take(&mut state.holder), was_held));
+        if !state.holder.is_empty() {
+            let by_its_holder = was_held && !holder.is_empty();
+            state.ended = Some((std::mem::take(&mut state.holder), by_its_holder));
+        }
         Ok(Response::new(ReleaseAnswer { was_held }))
     }
 
@@ -391,7 +401,7 @@ impl Member for Api {
         let state = service.state.lock().await;
         Ok(Response::new(StatusAnswer {
             held: service.held().await,
-            forked: state.woke.as_ref().is_some_and(|woke| woke.wired_as.is_none()),
+            forked: state.woke.as_ref().is_some_and(|woke| woke.wired_by.is_none()),
             vnet: state.vnet.clone(),
             vip: state.vip.clone(),
             real: state.real.clone(),
@@ -427,7 +437,9 @@ impl Guest for Api {
                 return Ok(Response::new(HookAnswer { done: true }));
             }
             state.turn += 1;
-            state.woke = Some(Woke { held: service.held().await, wired_as: None });
+            let held = service.held().await;
+            let by = if held { state.holder.clone() } else { String::new() };
+            state.woke = Some(Woke { held, by, wired_by: None });
             if !state.vnet.is_empty() {
                 service.hold(&state.vnet, state.peers.values()).await?;
             }
@@ -472,14 +484,14 @@ mod tests {
 
     #[test]
     fn a_caller_that_asks_again_is_told_the_same() {
-        let mut woke = Woke { held: false, wired_as: None };
-        assert_eq!(woke.answer("10.64.0.5"), Some(false));
-        assert_eq!(woke.answer("10.64.0.5"), Some(false));
+        let mut woke = Woke { held: true, by: "cut".to_owned(), wired_by: None };
+        assert_eq!(woke.answer("fork"), Some((true, "cut".to_owned())));
+        assert_eq!(woke.answer("fork"), Some((true, "cut".to_owned())));
     }
 
     #[test]
     fn what_a_machine_was_copied_from_does_not_answer_for_it() {
-        let mut woke = Woke { held: true, wired_as: Some("10.64.0.5".to_owned()) };
-        assert_eq!(woke.answer("10.64.0.9"), None);
+        let mut woke = Woke { held: true, by: "cut".to_owned(), wired_by: Some("fork".to_owned()) };
+        assert_eq!(woke.answer("fork of the fork"), None);
     }
 }

@@ -30,6 +30,7 @@ table ip cuthold {
   }
   chain out {
     type filter hook output priority -350; policy accept;
+    oifname "lo" accept
     $DROPS
   }
 }

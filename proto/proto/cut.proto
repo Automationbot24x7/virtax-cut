@@ -42,6 +42,10 @@ message HoldRequest {
   // Whose hold it is. A member held by one is refused to another, so that two
   // cuts of one environment cannot let go of each other's members.
   string holder = 2;
+  // What it is held from: the virtual net, and the other members' real
+  // addresses, for a program that does not use the virtual ones.
+  string vnet = 3;
+  repeated string reals = 4;
 }
 
 message HoldAnswer {}

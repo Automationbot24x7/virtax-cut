@@ -2,6 +2,7 @@
 name = "cut"
 version = "0.1.0"
 edition = "2024"
+license = "Apache-2.0"
 
 # Not `cut`: that is a program every system already has.
 [[bin]]

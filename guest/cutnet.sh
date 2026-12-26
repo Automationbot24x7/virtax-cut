@@ -19,6 +19,9 @@ command -v nft >/dev/null 2>&1 || apk add --no-cache nftables >/dev/null 2>&1 \
 # every member has its new maps. A member let go earlier would send to a peer that
 # does not yet know its new address, and that peer would answer with a reset.
 # The empty chain says whose hold it is; it is the caller's from now on.
+DROPS="ip daddr $VNET drop"
+for p in $PEERS; do DROPS="$DROPS
+    ip daddr ${p##*=} drop"; done
 nft -f - <<EOF
 table ip cuthold {}
 delete table ip cuthold
@@ -27,16 +30,19 @@ table ip cuthold {
   }
   chain out {
     type filter hook output priority -350; policy accept;
-    ip daddr $VNET drop
+    $DROPS
   }
 }
 EOF
 
 # What a hold drops, TCP sends again, waiting twice as long before every try, up to two minutes.
 # Try once a second at least, so that a connection is back soon after it is let go; and since a
-# connection is given up after so many tries, allow the most tries there are.
-echo 255 > /proc/sys/net/ipv4/tcp_retries2 2>/dev/null || true
-echo 1000 > /proc/sys/net/ipv4/tcp_rto_max_ms 2>/dev/null || true
+# connection is given up after so many tries, allow the most tries there are. A kernel older than
+# 6.15 cannot be told the first, and is then not told the second: it would be hours.
+if [ -e /proc/sys/net/ipv4/tcp_rto_max_ms ]; then
+  echo 255 > /proc/sys/net/ipv4/tcp_retries2 2>/dev/null || true
+  echo 1000 > /proc/sys/net/ipv4/tcp_rto_max_ms 2>/dev/null || true
+fi
 
 # A machine started from a point is given its new address a moment after it
 # starts. Wait for it, or the route below would be set against the old one.

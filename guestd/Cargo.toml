@@ -2,6 +2,7 @@
 name = "cut-guest"
 version = "0.1.0"
 edition = "2024"
+license = "Apache-2.0"
 description = "The guest service of cut: the address layer and the hold of one member of an environment"
 
 [dependencies]

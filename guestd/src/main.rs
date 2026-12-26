@@ -34,12 +34,15 @@ struct State {
     vip: String,
     real: String,
     peers: BTreeMap<String, String>,
-    /// Started from a point since it was last wired: whether it woke held.
-    woke_held: Option<bool>,
+    /// What was found when it was last started from a point.
+    woke: Option<Woke>,
     /// Wired at a new address before the word came that the machine was started from a point.
     ahead_of_hook: bool,
     /// Whose hold it is, while there is one.
     holder: String,
+    /// The hold that ended last: whose it was, and whether it was still there when it was let go.
+    /// A caller whose answer was lost on the way asks again, and is told the same.
+    ended: Option<(String, bool)>,
     /// Goes up whenever the hold is taken, let go or taken over; a lease acts only if it is
     /// still the one it was given.
     turn: u64,
@@ -65,12 +68,16 @@ type Shared = Arc<Service>;
 /// at one a second the kernel's own 15 would end every connection some 13 seconds into a hold.
 /// 255 is the most there is, a little over four minutes.
 fn quick_to_speak_again() {
+    // A kernel older than 6.15 has no tcp_rto_max_ms, and does without. It keeps its number of tries
+    // too: 255 of them with two minutes between would be hours.
+    if !Path::new("/proc/sys/net/ipv4/tcp_rto_max_ms").exists() {
+        return;
+    }
     for (name, value) in [
         // First, so that there is no moment with short waits and few tries.
         ("tcp_retries2", "255"),
         ("tcp_rto_max_ms", "1000"),
     ] {
-        // A kernel older than 6.15 has no tcp_rto_max_ms, and does without.
         if let Err(error) = std::fs::write(format!("/proc/sys/net/ipv4/{name}"), value) {
             eprintln!("cut-guest: {name} stays as it is: {error}");
         }
@@ -167,15 +174,21 @@ impl Service {
             .is_ok_and(|status| status.success())
     }
 
-    async fn hold(&self, vnet: &str) -> Result<(), Status> {
+    async fn hold<'a>(
+        &self,
+        vnet: &'a str,
+        reals: impl Iterator<Item = &'a String>,
+    ) -> Result<(), Status> {
         // Said so that saying it twice is the same as saying it once.
-        self.nft(&format!(
+        let mut script = String::from(
             "add table ip cuthold\n\
-             add chain ip cuthold out {{ type filter hook output priority -350; policy accept; }}\n\
-             flush chain ip cuthold out\n\
-             add rule ip cuthold out ip daddr {vnet} drop\n"
-        ))
-        .await
+             add chain ip cuthold out { type filter hook output priority -350; policy accept; }\n\
+             flush chain ip cuthold out\n",
+        );
+        for to in std::iter::once(vnet).chain(reals.map(String::as_str)) {
+            script.push_str(&format!("add rule ip cuthold out ip daddr {to} drop\n"));
+        }
+        self.nft(&script).await
     }
 
     async fn release(&self) -> Result<(), Status> {
@@ -211,6 +224,30 @@ impl Service {
     }
 }
 
+/// Whether a member was held before this program held it again.
+///
+/// Kept, not used up by the first call that asks: a caller whose answer was lost on the way asks
+/// again, and by then the member is held in any case. Told "held" then, it would vouch for a fork
+/// that woke free.
+struct Woke {
+    held: bool,
+    /// The address it was then wired as. A member asked to be wired as another one has been started
+    /// from a point since, and what is known here is of the machine it was copied from.
+    wired_as: Option<String>,
+}
+
+impl Woke {
+    fn answer(&mut self, real: &str) -> Option<bool> {
+        match &self.wired_as {
+            Some(before) if before != real => None,
+            _ => {
+                self.wired_as = Some(real.to_owned());
+                Some(self.held)
+            }
+        }
+    }
+}
+
 struct Api(Shared);
 
 #[tonic::async_trait]
@@ -221,18 +258,20 @@ impl Member for Api {
         let mut state = service.state.lock().await;
         // Asked before anything is held again. When this machine was started from a point, the hook
         // has held it since, and what it found when it did is the answer.
-        let was_held = match state.woke_held.take() {
-            Some(woke_held) => woke_held,
+        let was_held = match state.woke.as_mut().and_then(|woke| woke.answer(&wire.real)) {
+            Some(held) => held,
             None => {
                 state.ahead_of_hook = !state.real.is_empty() && state.real != wire.real;
-                service.held().await
+                let held = service.held().await;
+                state.woke = Some(Woke { held, wired_as: Some(wire.real.clone()) });
+                held
             }
         };
         quick_to_speak_again();
         // Held first, and still held at the end: the caller lets go when every member has its
         // new maps. One let go earlier would reach a peer that does not know its new address,
         // and that peer's kernel would answer the stranger with a reset.
-        service.hold(&wire.vnet).await?;
+        service.hold(&wire.vnet, wire.peers.values()).await?;
         state.turn += 1;
         state.holder = wire.holder;
         let (gateway, device) = service.way_out(&wire.real).await?;
@@ -288,11 +327,11 @@ impl Member for Api {
     }
 
     async fn hold(&self, request: Request<HoldRequest>) -> Result<Response<HoldAnswer>, Status> {
-        let HoldRequest { lease_ms: lease, holder } = request.into_inner();
+        let HoldRequest { lease_ms: lease, holder, vnet, reals } = request.into_inner();
         let service = &self.0;
         let mut state = service.state.lock().await;
-        if state.vnet.is_empty() {
-            return Err(Status::failed_precondition("this member has not been wired"));
+        if vnet.is_empty() {
+            return Err(Status::invalid_argument("held from what?"));
         }
         // Not when the holder is not known, after this program was started again: then there is no
         // one to ask, and the one who held will find that its hold was broken.
@@ -302,9 +341,11 @@ impl Member for Api {
                 state.holder
             )));
         }
-        service.hold(&state.vnet).await?;
+        service.hold(&vnet, reals.iter()).await?;
         state.turn += 1;
         state.holder = holder;
+        // Known from `Wire` already, unless this program was started again since.
+        state.vnet = vnet;
         if lease > 0 {
             let (turn, service) = (state.turn, Arc::clone(service));
             tokio::spawn(async move {
@@ -314,7 +355,7 @@ impl Member for Api {
                 // and the machine not started from a point, where the hold is the fork's to end.
                 if state.turn == turn && service.release().await.is_ok() {
                     state.turn += 1;
-                    state.holder.clear();
+                    state.ended = Some((std::mem::take(&mut state.holder), false));
                     state.leases_run_out += 1;
                 }
             });
@@ -329,13 +370,19 @@ impl Member for Api {
         let holder = request.into_inner().holder;
         let service = &self.0;
         let mut state = service.state.lock().await;
+        if let Some((whose, was_held)) = &state.ended
+            && !holder.is_empty()
+            && *whose == holder
+        {
+            return Ok(Response::new(ReleaseAnswer { was_held: *was_held }));
+        }
         if !holder.is_empty() && !state.holder.is_empty() && state.holder != holder {
             return Ok(Response::new(ReleaseAnswer { was_held: false }));
         }
         let was_held = service.held().await && (holder.is_empty() || state.holder == holder);
         service.release().await?;
         state.turn += 1;
-        state.holder.clear();
+        state.ended = Some((std::mem::take(&mut state.holder), was_held));
         Ok(Response::new(ReleaseAnswer { was_held }))
     }
 
@@ -344,7 +391,7 @@ impl Member for Api {
         let state = service.state.lock().await;
         Ok(Response::new(StatusAnswer {
             held: service.held().await,
-            forked: state.woke_held.is_some(),
+            forked: state.woke.as_ref().is_some_and(|woke| woke.wired_as.is_none()),
             vnet: state.vnet.clone(),
             vip: state.vip.clone(),
             real: state.real.clone(),
@@ -380,9 +427,9 @@ impl Guest for Api {
                 return Ok(Response::new(HookAnswer { done: true }));
             }
             state.turn += 1;
-            state.woke_held = Some(service.held().await);
+            state.woke = Some(Woke { held: service.held().await, wired_as: None });
             if !state.vnet.is_empty() {
-                service.hold(&state.vnet).await?;
+                service.hold(&state.vnet, state.peers.values()).await?;
             }
         }
         Ok(Response::new(HookAnswer { done: true }))
@@ -417,4 +464,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .serve_with_incoming(tokio_stream::wrappers::UnixListenerStream::new(listener))
         .await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Woke;
+
+    #[test]
+    fn a_caller_that_asks_again_is_told_the_same() {
+        let mut woke = Woke { held: false, wired_as: None };
+        assert_eq!(woke.answer("10.64.0.5"), Some(false));
+        assert_eq!(woke.answer("10.64.0.5"), Some(false));
+    }
+
+    #[test]
+    fn what_a_machine_was_copied_from_does_not_answer_for_it() {
+        let mut woke = Woke { held: true, wired_as: Some("10.64.0.5".to_owned()) };
+        assert_eq!(woke.answer("10.64.0.9"), None);
+    }
 }

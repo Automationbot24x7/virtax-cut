@@ -107,6 +107,9 @@ enum Command {
         cut: String,
         #[arg(long)]
         name: String,
+        /// Also fork points that were taken without a hold, and may be of a state that never was
+        #[arg(long)]
+        anyway: bool,
     },
     /// The members of an environment, one a line: name, machine, virtual address, real address
     Members { env: String },
@@ -152,7 +155,7 @@ enum Command {
     Destroy { env: String },
     /// Let the members of an environment talk again after a cut that was ended halfway
     ///
-    /// Needed only without the guest service: with it, a hold nobody ends runs out by itself.
+    /// Only to be quicker than its lease: a hold nobody ends runs out by itself.
     LetGo { env: String },
     /// Remove the points of a cut
     Forget { cut: String },
@@ -307,7 +310,7 @@ async fn look(
     check: &Check,
 ) -> Result<Verdict> {
     let name = format!("{}-{PROOF}-look-{}", of.name, cut.id);
-    let (fork, _, _) = env::fork(client, cut, &name)
+    let (fork, _, _) = env::fork(client, cut, &name, false)
         .await
         .with_context(|| format!("forking cut {}", cut.id))?;
     tokio::time::sleep(Duration::from_millis(run_ms)).await;
@@ -384,7 +387,8 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
             env::capture(client, env, how, gap, env::LEASE_MS, Some(PROOF)).await?;
         let talk_ms = check.talking_again(client, env).await?;
         let name = format!("{}-{PROOF}-{}-{round}", env.name, how.word());
-        let forked = env::fork(client, &cut, &name).await;
+        // Of any kind: finding out what comes of the unsound ones is what this is for.
+        let forked = env::fork(client, &cut, &name, true).await;
         let (fork, fork_start_ms, fork_wire_ms) = match forked {
             Ok(forked) => forked,
             Err(error) => {
@@ -472,12 +476,9 @@ async fn main() -> Result<()> {
                 times.release_ms
             );
         }
-        Command::Fork { cut, name } => {
-            if env::load_env(&client, &name).await.is_ok() {
-                bail!("there is an environment {name} already");
-            }
+        Command::Fork { cut, name, anyway } => {
             let cut = env::load_cut(&client, &cut).await?;
-            let (env, started, wired) = env::fork(&client, &cut, &name).await?;
+            let (env, started, wired) = env::fork(&client, &cut, &name, anyway).await?;
             println!(
                 "environment {name}: {} machines from cut {} of {} (taken by {}), started in {started} ms, addresses set in {wired} ms",
                 env.members.len(),

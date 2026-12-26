@@ -33,6 +33,8 @@ pub const L_VIA: &str = "cut-via";
 pub const L_FOR: &str = "cut-for";
 /// When a cut was taken, in milliseconds since 1970: what puts the cuts of an environment in order.
 pub const L_AT: &str = "cut-at";
+/// How many members the environment of a machine has.
+pub const L_SIZE: &str = "cut-size";
 /// How many points the cut has.
 pub const L_OF: &str = "cut-of";
 /// Put on the points last, once every member was found to have been held to the end. A cut without
@@ -81,6 +83,9 @@ impl Via {
 /// How long a member stays held when nobody lets it go: longer than any cut takes, short enough
 /// that a caller that died does not leave an environment silent.
 pub const LEASE_MS: u32 = 60_000;
+
+/// How much of it must be left when the last member has been captured.
+const LEFT_FOR_A_FORK_MS: u64 = 10_000;
 
 #[derive(Clone, Debug)]
 pub struct Env {
@@ -135,6 +140,12 @@ impl How {
             Self::Burst => "burst",
             Self::Pause => "pause",
         }
+    }
+
+    /// Whether points taken this way are one moment by how they are taken. The others can only be
+    /// so by luck, and are here to be compared with.
+    pub fn is_one_moment(word: &str) -> bool {
+        [Self::Cut, Self::Pause].iter().any(|how| how.word() == word)
     }
 }
 
@@ -191,6 +202,12 @@ pub async fn load_env(client: &Client, name: &str) -> Result<Env> {
             off.phase
         );
     }
+    // Nobody holds or captures a member that is gone, and a cut of the others would look whole.
+    if let Some(size) = first.labels.get(L_SIZE) {
+        if *size != mine.len().to_string() {
+            bail!("{name} has {} of its {size} machines", mine.len());
+        }
+    }
     let vnet = first
         .labels
         .get(L_VNET)
@@ -207,6 +224,17 @@ pub async fn load_env(client: &Client, name: &str) -> Result<Env> {
         vnet,
         members,
     })
+}
+
+/// Refuses a name an environment has already.
+///
+/// An environment is its machines' label and nothing else, so a second one of the same name would be
+/// one with the first: and when it fails to start, cleaning up after it would end them both.
+async fn not_taken(client: &Client, name: &str) -> Result<()> {
+    if list_envs(client).await?.iter().any(|(known, _)| known == name) {
+        bail!("there is an environment called {name} already");
+    }
+    Ok(())
 }
 
 /// The names of the environments in the cluster, with how many machines each has.
@@ -340,6 +368,7 @@ async fn image_disk(client: &Client, image: &str) -> Result<virtax::DiskId> {
 /// program that talks over a network is.
 pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path) -> Result<Env> {
     let addresses = spec.addresses()?;
+    not_taken(client, &spec.name).await?;
     room_for(client, spec.members.len(), "the environment").await?;
     // One disk for each image, however many members use it; made one after the other, so that
     // two members with the same image do not both make it.
@@ -363,6 +392,7 @@ pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path
                 .create_oci(&boot.id, Size::new(member.cpus, Bytes::mib(member.memory_mib)))
                 .name(format!("{}-{}", spec.name, member.name))
                 .label(L_ENV, spec.name.as_str())
+                .label(L_SIZE, spec.members.len().to_string().as_str())
                 .label(L_VIA, via.word())
                 .label(L_VNET, spec.vnet.as_str())
                 .label(L_MEMBER, member.name.as_str())
@@ -474,7 +504,7 @@ pub async fn wire_all(client: &Client, env: &Env, woke_held: bool) -> Result<()>
 }
 
 /// Lets every member of an environment go, whoever holds it: for one left silent by a caller that
-/// died, where there is no guest service whose lease would end it.
+/// died, when its lease has long to run still or it was given none.
 pub async fn let_go(client: &Client, env: &Env) -> Result<()> {
     try_join_all(env.members.iter().map(|member| release(client, env.via, member, ""))).await?;
     Ok(())
@@ -494,28 +524,53 @@ async fn hold(
     lease_ms: u32,
     holder: &str,
 ) -> Result<()> {
-    if env.via == Via::Service {
-        let request = HoldRequest { lease_ms, holder: holder.to_owned() };
-        let _: HoldAnswer = vx::call(client, &member.machine, "Hold", &request, false).await?;
-        return Ok(());
-    }
-    let script = format!(
-        // `create` fails when the table is there: then the member is held already.
-        "nft -f - <<EOF\n\
-         create table ip cuthold\n\
-         add chain ip cuthold by_{holder}\n\
-         add chain ip cuthold out {{ type filter hook output priority -350; policy accept; }}\n\
-         add rule ip cuthold out ip daddr {} drop\nEOF",
-        env.vnet
-    );
-    vx::sh(client, &member.machine, &script).await.with_context(|| {
+    // The others' real addresses as well as the virtual net: a program that found out a real one
+    // could speak past the hold with it, and nothing would tell.
+    let reals: Vec<String> = env
+        .members
+        .iter()
+        .filter(|other| other.name != member.name)
+        .map(|other| other.real.clone())
+        .collect();
+    let held = if env.via == Via::Service {
+        let request =
+            HoldRequest { lease_ms, holder: holder.to_owned(), vnet: env.vnet.clone(), reals };
+        vx::call::<_, HoldAnswer>(client, &member.machine, "Hold", &request, false).await.map(|_| ())
+    } else {
+        let mut script = format!(
+            // `create` fails when the table is there: then the member is held already.
+            "set -e; nft -f - <<EOF\n\
+             create table ip cuthold\n\
+             add chain ip cuthold by_{holder}\n\
+             add chain ip cuthold out {{ type filter hook output priority -350; policy accept; }}\n",
+        );
+        for to in std::iter::once(&env.vnet).chain(&reals) {
+            script.push_str(&format!("add rule ip cuthold out ip daddr {to} drop\n"));
+        }
+        script.push_str("EOF\n");
+        if lease_ms > 0 {
+            // The lease: a process that ends this hold, if it is still this one.
+            script.push_str(&format!(
+                "( sleep {}; {} | nft -f - ) >/dev/null 2>&1 </dev/null &\n",
+                lease_ms.div_ceil(1000),
+                end_of(holder)
+            ));
+        }
+        vx::sh(client, &member.machine, &script).await.map(|_| ())
+    };
+    held.with_context(|| {
         format!(
             "holding {}: another cut of it is being taken, or one was ended halfway \
-             (then: vx-cut let-go {})",
+             (then wait for its lease to run out, or: vx-cut let-go {})",
             member.name, env.name
         )
-    })?;
-    Ok(())
+    })
+}
+
+/// A command that says, for nft, to end the hold of one holder and no other's: both lines or
+/// neither, and the first fails when the hold is not that holder's.
+fn end_of(holder: &str) -> String {
+    format!("printf 'delete chain ip cuthold by_{holder}\\ndelete table ip cuthold\\n'")
 }
 
 /// Lets a member's packets to the other members leave it again.
@@ -528,13 +583,15 @@ async fn hold(
 /// spoken while the others were being captured. Another's hold is left as it is; with no holder
 /// given, any is ended.
 async fn release(client: &Client, via: Via, member: &Member, holder: &str) -> Result<bool> {
-    let mine = if holder.is_empty() {
-        "nft list table ip cuthold".to_owned()
+    let (end, look) = if holder.is_empty() {
+        ("printf 'delete table ip cuthold\\n'".to_owned(), "table ip cuthold".to_owned())
     } else {
-        format!("nft list chain ip cuthold by_{holder}")
+        (end_of(holder), format!("chain ip cuthold by_{holder}"))
     };
+    // When it cannot be ended and is still there, that is an error, to be tried again.
     let script = format!(
-        "if {mine} >/dev/null 2>&1; then nft delete table ip cuthold && echo held; else echo no; fi"
+        "if {end} | nft -f - 2>/dev/null; then echo held; \
+         elif nft list {look} >/dev/null 2>&1; then exit 1; else echo no; fi"
     );
     let mut tries = 0;
     loop {
@@ -596,7 +653,7 @@ pub async fn cuts_of(client: &Client, env: &str) -> Result<Vec<Cut>> {
     for id in ids {
         cuts.push(load_cut(client, &id).await?);
     }
-    cuts.retain(|cut| cut.done);
+    cuts.retain(|cut| cut.done && How::is_one_moment(&cut.how));
     cuts.sort_by_key(|cut| cut.at);
     Ok(cuts)
 }
@@ -706,12 +763,8 @@ pub async fn capture(
     let times = match sealed {
         Ok(times) => times,
         Err(error) => {
-            // Points that cannot be vouched for are worse than none: someone would fork them.
-            join_all(points.iter().map(|of| async move {
-                client.point(&of.point).ready().await.ok();
-                client.point(&of.point).remove().await
-            }))
-            .await;
+            // Of no use to anyone. Without their last label they would not be forked either.
+            discard(client, &id).await;
             return Err(error);
         }
     };
@@ -726,6 +779,19 @@ pub async fn capture(
         points,
     };
     Ok((cut, times))
+}
+
+/// Removes every point with the label of a cut that failed: also one whose capture was asked for and
+/// whose answer never came, which is in no list but the cluster's.
+async fn discard(client: &Client, id: &str) {
+    let Ok(points) = client.points().list().await else { return };
+    let mine = points.iter().filter(|point| point.labels.get(L_CUT).map(String::as_str) == Some(id));
+    join_all(mine.map(|point| async move {
+        let of = client.point(&point.id);
+        tokio::time::timeout(Duration::from_secs(30), of.ready()).await.ok();
+        of.remove().await.ok()
+    }))
+    .await;
 }
 
 /// Marks the points of a cut as a whole that can be forked.
@@ -815,6 +881,7 @@ impl Taking<'_> {
         let let_go = || join_all(env.members.iter().map(|member| release(client, env.via, member, holder)));
         let mut times = CaptureTimes::default();
         let at = Instant::now();
+        let held_at = at;
         // Every hold is waited for, so that when one fails the others can be undone: a cut that could
         // not start must not leave half the environment silent. Members held by another are left so.
         let held =
@@ -841,6 +908,7 @@ impl Taking<'_> {
             self.each(points).await
         };
         times.capture_ms = ms(at);
+        let spent = ms(held_at);
         let at = Instant::now();
         // Let go whether or not every capture worked: a failed cut must not leave the environment
         // unable to talk.
@@ -860,6 +928,16 @@ impl Taking<'_> {
                  moment and were removed: the captures took longer than a hold lasts \
                  ({lease_ms} ms), or something else let go",
                 slipped.join(", ")
+            );
+        }
+        // What is left of the lease goes on in a fork, until the fork is told that it is one. Held
+        // to the end here, a member could still lose its hold there and speak too early.
+        let left = u64::from(lease_ms).saturating_sub(spent);
+        let needed = LEFT_FOR_A_FORK_MS.min(u64::from(lease_ms) / 2);
+        if lease_ms > 0 && left < needed {
+            bail!(
+                "the captures left {left} ms of the hold, and a fork needs {needed} ms to take it \
+                 over: the points were removed; hold for longer with --lease-ms"
             );
         }
         Ok(times)
@@ -886,6 +964,7 @@ async fn fork_one(
         .create_from_point(&of.point, &boot.id)
         .name(format!("{name}-{}", of.member))
         .label(L_ENV, name)
+        .label(L_SIZE, cut.points.len().to_string().as_str())
         .label(L_VNET, cut.vnet.as_str())
         .label(L_MEMBER, of.member.as_str())
         .label(L_VIP, of.vip.as_str())
@@ -910,7 +989,23 @@ async fn fork_one(
 ///
 /// Every member gets a new real address, since virtax gives no address twice in a cluster. The
 /// virtual addresses are the cut's, so what the members had open to each other carries on.
-pub async fn fork(client: &Client, cut: &Cut, name: &str) -> Result<(Env, u64, u64)> {
+///
+/// Points that are not one moment by how they were taken are refused, unless `torn_too`: that is for
+/// showing what comes of them.
+pub async fn fork(
+    client: &Client,
+    cut: &Cut,
+    name: &str,
+    torn_too: bool,
+) -> Result<(Env, u64, u64)> {
+    if !torn_too && !How::is_one_moment(&cut.how) {
+        bail!(
+            "the points of {} were taken without holding the environment ({}), so they may be of a \
+             state that never was: --anyway forks them all the same",
+            cut.id,
+            cut.how
+        );
+    }
     if !cut.done {
         bail!(
             "cut {} was never finished, so nothing says its points are one moment: \
@@ -919,6 +1014,7 @@ pub async fn fork(client: &Client, cut: &Cut, name: &str) -> Result<(Env, u64, u
             cut.id
         );
     }
+    not_taken(client, name).await?;
     room_for(client, cut.points.len(), "a fork").await?;
     let at = Instant::now();
     let network = client.networks().create().name(name).await?;

@@ -2,6 +2,7 @@
 name = "cut-proto"
 version = "0.1.0"
 edition = "2024"
+license = "Apache-2.0"
 description = "The messages between cut and its guest service, and the part of virtax's guest protocol the service implements"
 
 [dependencies]

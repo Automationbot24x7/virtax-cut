@@ -270,7 +270,7 @@ impl Check {
                         audit.transfers,
                         audit.off_by,
                         audit.torn.len(),
-                        audit.errors.len() + audit.reconnected.len()
+                        audit.errors.len() + audit.reconnected.len() + audit.idle.len()
                     ),
                     audit: serde_json::to_value(&audit)?,
                 })
@@ -381,6 +381,11 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
     if swept > 0 {
         println!("removed {swept} things an earlier run left behind");
     }
+    if matches!(check, Check::Ledger) {
+        // An audit without --resume leaves the transfers stopped, and a still ledger is sound
+        // however it is captured.
+        ledger::run(client, env, true).await?;
+    }
     let mut all = Vec::new();
     for round in 1..=rounds {
         let gap = Duration::from_millis(gap_ms);
@@ -402,7 +407,11 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
         let verdict = check.of(client, env, &fork).await;
         env::destroy(client, &fork).await?;
         env::forget(client, &cut).await?;
-        let (verdict, fork_talk_ms) = (verdict?, fork_talk_ms?);
+        let (mut verdict, fork_talk_ms) = (verdict?, fork_talk_ms?);
+        if matches!(check, Check::Ledger) && verdict.ok && fork_talk_ms.is_none() {
+            verdict.ok = false;
+            verdict.said.push_str("  a connection of the fork stayed silent");
+        }
         let talk = match (talk_ms, fork_talk_ms) {
             (Some(original), Some(fork)) => format!("talking after {original:>4}/{fork:<4} ms  "),
             _ => String::new(),
@@ -541,11 +550,13 @@ async fn main() -> Result<()> {
         }
         Command::Ledger(Ledger::Audit { env, resume }) => {
             let env = env::load_env(&client, &env).await?;
-            let audit = ledger::audit(&client, &env).await?;
-            println!("{}", serde_json::to_string_pretty(&audit)?);
+            let audit = ledger::audit(&client, &env).await;
+            // Also when the audit could not be made: it has stopped the transfers by then.
             if resume {
                 ledger::run(&client, &env, true).await?;
             }
+            let audit = audit?;
+            println!("{}", serde_json::to_string_pretty(&audit)?);
             if !audit.ok {
                 std::process::exit(1);
             }

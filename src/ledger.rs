@@ -59,11 +59,14 @@ pub struct Audit {
     pub reconnected: Vec<String>,
     /// What the nodes themselves reported: resets, gaps, lines they could not read.
     pub errors: Vec<String>,
+    /// Connections that never carried a transfer. Books nobody wrote in add up, and say nothing.
+    pub idle: Vec<String>,
     /// Transfers sent, over all connections.
     pub transfers: u64,
 }
 
-/// Brings up a ledger of `nodes` machines as the environment `name`.
+/// Brings up a ledger of `nodes` machines as the environment `name`, and waits until every
+/// connection has carried a transfer.
 pub async fn up(client: &Client, name: &str, nodes: u32, via: Via) -> Result<Env> {
     if !(2..=200).contains(&nodes) {
         bail!("a ledger has 2 to 200 nodes");
@@ -97,7 +100,36 @@ pub async fn up(client: &Client, name: &str, nodes: u32, via: Via) -> Result<Env
         vx::put(client, at, "/cut/go", b"", 0o644).await
     }))
     .await?;
-    Ok(env)
+    let at = std::time::Instant::now();
+    loop {
+        // A node that has not started has no state to read yet.
+        let state = read(client, &env).await;
+        if state.as_ref().is_ok_and(|nodes| idle(nodes).is_empty()) {
+            return Ok(env);
+        }
+        if at.elapsed() > Duration::from_secs(60) {
+            let why = match state {
+                Ok(nodes) => format!("no transfer has crossed {}", idle(&nodes).join(", ")),
+                Err(error) => format!("{error:#}"),
+            };
+            bail!("{name} is up, but its nodes do not all talk after a minute: {why}");
+        }
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+}
+
+/// The connections over which no transfer has been sent and acknowledged.
+fn idle(nodes: &[Node]) -> Vec<String> {
+    let mut idle = Vec::new();
+    for sender in nodes {
+        for peer in nodes.iter().filter(|peer| peer.node != sender.node) {
+            let sent = sender.out.get(&peer.node.to_string());
+            if sent.is_none_or(|sent| sent.acked == 0) {
+                idle.push(format!("n{}->n{}", sender.node, peer.node));
+            }
+        }
+    }
+    idle
 }
 
 /// Tells every node to send transfers, or to stop sending them.
@@ -243,9 +275,11 @@ fn judge(nodes: &[Node], is_settled: bool) -> Result<Audit> {
                 .map(move |error| format!("n{}: {error}", node.node))
         })
         .collect();
+    let idle = idle(nodes);
     Ok(Audit {
         ok: is_settled
             && off_by == 0
+            && idle.is_empty()
             && torn.is_empty()
             && reconnected.is_empty()
             && errors.is_empty(),
@@ -254,6 +288,7 @@ fn judge(nodes: &[Node], is_settled: bool) -> Result<Audit> {
         torn,
         reconnected,
         errors,
+        idle,
         transfers,
     })
 }
@@ -294,6 +329,14 @@ mod tests {
         let audit = judge(&nodes, true).unwrap();
         assert!(audit.ok, "{audit:?}");
         assert_eq!(audit.transfers, 6 * 500);
+    }
+
+    #[test]
+    fn books_nobody_wrote_in_prove_nothing() {
+        let audit = judge(&sound(0), true).unwrap();
+        assert_eq!(audit.off_by, 0);
+        assert_eq!(audit.idle.len(), 6);
+        assert!(!audit.ok);
     }
 
     /// What a torn cut looks like: the receiver's point holds transfers the sender's point

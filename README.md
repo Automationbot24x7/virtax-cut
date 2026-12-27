@@ -48,7 +48,8 @@ Built for the virtax holiday hackathon. Everything in this repository was writte
 a TCP connection open to every other node, and sends transfers over it all the time. Money only
 moves, so once the transfers in flight have landed, the balances must add up to what they started
 with and each sender's total must equal its receiver's. `vx-cut ledger prove` captures the running
-ledger, forks it, lets the fork run, audits its books, and repeats.
+ledger, forks it, lets the fork run, audits its books, and repeats. A fork passes only if money moved
+over every connection before the capture and again in the fork: still books always add up.
 
 Three nodes, six connections, several hundred transfers a second, virtax 0.1.16, through the guest
 service. Each row is a set of capture-fork-audit rounds; the files are in [evidence](evidence).
@@ -360,7 +361,7 @@ Each of these cost time, and may save someone else's.
   and other numbers for the rest.
 
 Tests: `cargo test --workspace` (the audit's judgement, the environment file, the search, what a fork
-says of how it woke; 17 tests) and, on a cluster, `tests/cluster.sh`.
+says of how it woke; 18 tests) and, on a cluster, `tests/cluster.sh`.
 
 ## Licence
 

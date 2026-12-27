@@ -130,8 +130,8 @@ between two captures, captures that outlast the hold or nearly do, two cuts of o
 once, someone else letting go halfway through one, a member that tries another's real address while
 held, a fork given the original's name, and points taken without a hold but labelled as a cut's. Each
 is refused, and the original's books are sound afterwards. It also opens connections all through the
-moment a hold begins, some of them half open just then, and none may be lost, in the original or in
-the fork. All 26 checks pass, with the guest service and without it
+moment a hold begins, some of them half open just then, and closes others during it with their last
+words still to send. None of it may be lost, in the original or in the fork. All 28 checks pass, with the guest service and without it
 ([evidence](evidence)/cluster-*.log).
 
 ## What a cut costs the environment
@@ -202,10 +202,12 @@ the kernel tells the sender of a packet dropped there, and takes a connection wh
 could not answer for as lost. Any that was half open when the hold began was gone a second later. So a
 held packet is sent instead, to an address of the member's own loopback net where a rule drops it on
 arrival. The sender sees what a silent network looks like, and TCP and UDP both know how to live with
-that. `tests/cluster.sh` has the case, and the version before this one fails it.
+that. For the same reason a member has a second route to the others that leads nowhere and is used only
+when there is no other: a machine started from a point is without its routes for a moment, and whoever
+sends just then would be told so. `tests/cluster.sh` has these cases.
 
 **What a hold covers.** The virtual addresses, and the other members' real ones, for a program that
-found out one of those. It does not cover IPv6, multicast, or a service outside the environment that
+found out one of those. It does not cover IPv6, multicast, packets a member forwards for others, or a service outside the environment that
 two members both write to and read from: a message that goes round that way can tear a cut, and
 nothing would tell. Such a service belongs in the environment.
 
@@ -232,8 +234,9 @@ second (`tcp_rto_max_ms`), and the number of tries raised to match. After holds 
 original's connections were all talking again within 0.9 s in 12 of 12 rounds. The same program
 without the cap took 2.3 to 3.4 s in 3 of 8, and was as quick in the others: without it, it is a
 matter of when the next try happens to be due (`evidence/long-hold-*.json`).
-Connections that are just being opened have a number of tries of their own, raised too: with the
-kernel's 6 and the cap, they were given up 7 s into a hold.
+Two kinds of connection have a number of tries of their own, raised too. With the kernel's own and the
+cap, one that was being opened was given up 7 s into a hold, and one its program had closed with bytes
+still to send lost those bytes after 2 s.
 This is for all of a member's TCP: it gives up on a dead peer after some four minutes, not fifteen,
 and on one that never answered after two.
 A guest kernel older than 6.15 does not have the cap; it is left as it is.
@@ -348,7 +351,8 @@ Each of these cost time, and may save someone else's.
 - `src/ledger.rs`: the ledger environment and its audit.
 - `src/vx.rs`: commands, files and guest service calls in a machine, over the virtax Rust SDK.
 - `guestd/`: the guest service and its image. `proto/`: what it speaks.
-- `guest/cutnet.sh`: the address layer without the guest service. `guest/ledger.py`: a ledger node.
+- `guest/cutnet.sh`, `guest/tcp.sh`: the address layer without the guest service.
+  `guest/ledger.py`: a ledger node.
 - `examples/etcd/`: the etcd environment, its writer and its check.
 - `src/bisect.rs`: the search for the first bad cut.
 - `evidence/`: the recorded rounds behind the tables above, and `summary.py`, which works the tables

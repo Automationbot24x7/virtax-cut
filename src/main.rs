@@ -16,6 +16,7 @@ use virtax::Client;
 use env::{How, Via};
 
 pub const CUTNET_SH: &[u8] = include_bytes!("../guest/cutnet.sh");
+pub const TCP_SH: &str = include_str!("../guest/tcp.sh");
 pub const LEDGER_PY: &[u8] = include_bytes!("../guest/ledger.py");
 /// What a proof run calls its forks and labels its cuts with, so that it can find them again.
 const PROOF: &str = "proof";

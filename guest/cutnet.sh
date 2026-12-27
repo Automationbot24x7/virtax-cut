@@ -49,18 +49,8 @@ table ip cuthold {
 }
 EOF
 
-# What a hold swallows, TCP sends again, waiting twice as long before every try, up to two minutes.
-# Try once a second at least, so that a connection is back soon after it is let go; and since a
-# connection is given up after so many tries, allow the most tries there are: 255 for an open one,
-# 127 for one being opened. The answer to a new one is not sent once a second but still waits twice
-# as long every time, and 7 tries of it are four minutes too. A kernel older than 6.15 cannot be told
-# the first, and is then not told the others: it would be hours.
-if [ -e /proc/sys/net/ipv4/tcp_rto_max_ms ]; then
-  echo 255 > /proc/sys/net/ipv4/tcp_retries2 2>/dev/null || true
-  echo 127 > /proc/sys/net/ipv4/tcp_syn_retries 2>/dev/null || true
-  echo 7 > /proc/sys/net/ipv4/tcp_synack_retries 2>/dev/null || true
-  echo 1000 > /proc/sys/net/ipv4/tcp_rto_max_ms 2>/dev/null || true
-fi
+# For a member whose program was started without it; see there.
+. /cut/tcp.sh
 
 # A machine started from a point is given its new address a moment after it
 # starts. Wait for it, or the route below would be set against the old one.
@@ -73,6 +63,10 @@ GW=$(ip -4 route show default | awk '{print $3; exit}')
 DEV=$(ip -4 route show default | awk '{for (i = 1; i < NF; i++) if ($i == "dev") {print $(i + 1); exit}}')
 ip addr add "$VSELF/32" dev lo 2>/dev/null || true
 ip route replace "$VNET" via "$GW" dev "$DEV" onlink src "$VSELF"
+# When a machine starts from a point its routes go before it gets new ones, and in that moment
+# whoever sends is told there is no way: again a connection being opened is lost for it. This route
+# stays, counts only when there is no other, and leads nowhere: what takes it is lost in silence.
+ip route replace "$VNET" dev lo metric 4096 src "$VSELF"
 
 V2R=""; R2V=""
 for p in $PEERS; do

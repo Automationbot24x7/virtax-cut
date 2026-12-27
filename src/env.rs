@@ -414,10 +414,18 @@ pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path
                 Some((program, rest)) => (Some(program), rest),
                 None => (None, &[][..]),
             };
+            let first = format!("{}\nexec \"$@\"", crate::TCP_SH);
+            let mut args: Vec<&str> = rest.iter().chain(&member.args).map(String::as_str).collect();
             if let Some(program) = program {
-                create = create.command([program.as_str()]);
+                if via == Via::Exec {
+                    // With no guest service to do it, TCP is set up on the way to the program: what
+                    // that listens on must be made after.
+                    create = create.command(["sh"]);
+                    args.splice(0..0, ["-c", first.as_str(), "sh", program.as_str()]);
+                } else {
+                    create = create.command([program.as_str()]);
+                }
             }
-            let args: Vec<&str> = rest.iter().chain(&member.args).map(String::as_str).collect();
             if !args.is_empty() {
                 create = create.args(args);
             }
@@ -459,6 +467,10 @@ pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path
         if via == Via::Exec {
             try_join_all(env.members.iter().map(|member| {
                 vx::put(client, &member.machine, "/cut/cutnet.sh", crate::CUTNET_SH, 0o755)
+            }))
+            .await?;
+            try_join_all(env.members.iter().map(|member| {
+                vx::put(client, &member.machine, "/cut/tcp.sh", crate::TCP_SH.as_bytes(), 0o644)
             }))
             .await?;
         }
@@ -554,8 +566,12 @@ async fn hold(
     } else {
         let mut script = format!(
             // `create` fails when the table is there: then the member is held already. Held packets
-            // go to the address `cutnet.sh` drops them at; it says why.
+            // go to an address where they are dropped on arrival; `cutnet.sh` says why.
             "set -e; nft -f - <<EOF\n\
+             add table ip cutsink\n\
+             add chain ip cutsink in {{ type filter hook prerouting priority -400; policy accept; }}\n\
+             flush chain ip cutsink in\n\
+             add rule ip cutsink in ip daddr 127.99.117.116 drop\n\
              create table ip cuthold\n\
              add chain ip cuthold by_{holder}\n\
              add chain ip cuthold out {{ type route hook output priority -350; policy accept; }}\n\

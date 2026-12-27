@@ -70,10 +70,11 @@ const SINK: &str = "127.99.117.116";
 ///
 /// A connection is given up after a number of tries, not a time, so that number goes up with it:
 /// at one a second the kernel's own 15 would end every connection some 13 seconds into a hold.
-/// 255 is the most there is, a little over four minutes. A connection that is being opened has a
-/// number of its own, 6, and would be given up 7 seconds into a hold: 127 is the most for that.
-/// The answer to a new connection is not sent once a second but still waits twice as long every
-/// time, so 7 tries of it are four minutes too.
+/// 255 is the most there is, a little over four minutes. So does the number for a connection its
+/// program has closed with bytes still to send: its last words would be lost 2 seconds into a hold.
+/// One that is being opened has a number of its own too, 6, and would be given up after 7 seconds:
+/// 127 is the most for that. The answer to a new connection does not follow the cap in this kernel
+/// (6.18): it waits twice as long every time, so 7 tries of it are four minutes as well.
 fn quick_to_speak_again() {
     // A kernel older than 6.15 has no tcp_rto_max_ms, and does without. It keeps its number of tries
     // too: 255 of them with two minutes between would be hours.
@@ -83,6 +84,7 @@ fn quick_to_speak_again() {
     for (name, value) in [
         // First, so that there is no moment with short waits and few tries.
         ("tcp_retries2", "255"),
+        ("tcp_orphan_retries", "255"),
         ("tcp_syn_retries", "127"),
         ("tcp_synack_retries", "7"),
         ("tcp_rto_max_ms", "1000"),
@@ -316,6 +318,13 @@ impl Member for Api {
                 "route", "replace", &wire.vnet, "via", &gateway, "dev", &device, "onlink", "src",
                 &wire.vip,
             ])
+            .await?;
+        // When a machine starts from a point its routes go before it gets new ones, and in that
+        // moment whoever sends is told there is no way: a connection being opened is lost for it.
+        // This route stays, counts only when there is no other, and leads nowhere: what takes it is
+        // lost in silence, as in a hold.
+        service
+            .ip(&["route", "replace", &wire.vnet, "dev", "lo", "metric", "4096", "src", &wire.vip])
             .await?;
         let pairs = |from_virtual: bool| {
             wire.peers

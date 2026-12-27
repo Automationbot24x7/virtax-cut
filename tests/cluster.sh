@@ -33,8 +33,11 @@ nft_in() {
 }
 # What became of the connections of knock.py in a machine: waits until it has written that down.
 knocked() {
-  for _ in $(seq 1 60); do said=$(inside "$1" "cat $2 2>/dev/null") && break; sleep 1; done
-  [ "$(printf '%s' "$said" | jq .ok 2>/dev/null)" = true ] && ok "$3" || bad "$3" "$said"
+  for _ in $(seq 1 60); do
+    said=$(inside "$1" "cat $2 2>/dev/null") && [ "$(printf '%s' "$said" | jq .ok 2>/dev/null)" = true ] && break
+    sleep 1
+  done
+  [ "$(printf '%s' "$said" | jq .ok 2>/dev/null)" = true ] && ok "$3" || bad "$3" "${said:-nothing}"
 }
 clean() {
   for e in "$env-a" "$env-b" "$env"; do "$cut" destroy "$e" >/dev/null 2>&1; done
@@ -132,16 +135,20 @@ sound "$env-a" "its fork is sound"
 
 # Connections that are just being opened when the hold begins, in every stage of it. For some the
 # last step of the handshake is lost first, so that n1 has them half open; the others start while the
-# hold does. None may be lost, not in the original and not in a fork.
+# hold does. And some that are open say their last words during the hold and are closed at once: from
+# then on only the kernel can see to it that those arrive. None of this may be lost, not in the
+# original and not in a fork.
 for m in "$n1" "$n2"; do
   inside "$m" "echo $(base64 "$(dirname "$0")/knock.py" | tr -d '\n') | base64 -d > /tmp/knock.py"
 done
 vip=$("$cut" members "$env" | awk '$1 == "n1" { print $3 }')
 inside "$n1" "nohup python3 /tmp/knock.py serve >/dev/null 2>&1 &"
 sleep 1
-nft_in "$n2" "table ip knock { chain out { type filter hook output priority -360; ip daddr $vip tcp dport 9999 tcp flags & syn == 0 drop; }; }"
-inside "$n2" "nohup python3 /tmp/knock.py $vip 0.5 90 /tmp/half-open.json >/dev/null 2>&1 &"
+inside "$n2" "nohup python3 /tmp/knock.py $vip leave 10 >/dev/null 2>&1 &"
 sleep 1
+nft_in "$n2" "table ip knock { chain out { type filter hook output priority -360; ip daddr $vip tcp dport 9999 tcp flags & syn == 0 drop; }; }"
+inside "$n2" "nohup python3 /tmp/knock.py $vip 4 90 /tmp/half-open.json >/dev/null 2>&1 &"
+sleep 4
 inside "$n2" "nohup python3 /tmp/knock.py $vip 6 90 /tmp/opening.json >/dev/null 2>&1 &"
 "$cut" capture "$env" --gap-ms 15000 >/tmp/cut-trial-first 2>&1 &
 first=$!
@@ -150,10 +157,12 @@ nft_in "$n2" "delete table ip knock"
 wait "$first" || bad "the cut failed" "$(cat /tmp/cut-trial-first)"
 knocked "$n2" /tmp/half-open.json "connections half open when a hold begins are not lost"
 knocked "$n2" /tmp/opening.json "nor are those opened while it does"
+knocked "$n1" /tmp/left.json "nor the last words of those closed during it"
 opening=$(awk '{ print $2; exit }' /tmp/cut-trial-first)
 "$cut" fork "$opening" --name "$env-a" >/dev/null
 knocked "$(machine "$env-a" n2)" /tmp/half-open.json "in a fork the half-open ones are not lost either"
 knocked "$(machine "$env-a" n2)" /tmp/opening.json "nor are the others"
+knocked "$(machine "$env-a" n1)" /tmp/left.json "nor the last words"
 "$cut" destroy "$env-a" >/dev/null; "$cut" forget "$opening" >/dev/null
 
 # Points taken without a hold, and then passed off as a cut's.

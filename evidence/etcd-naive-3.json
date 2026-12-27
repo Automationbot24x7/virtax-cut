@@ -5,38 +5,17 @@
     "gap_ms": 0,
     "capture": {
       "hold_ms": 0,
-      "capture_ms": 2745,
+      "capture_ms": 3861,
       "release_ms": 0
     },
-    "fork_start_ms": 8761,
-    "fork_wire_ms": 860,
+    "fork_start_ms": 8989,
+    "fork_wire_ms": 928,
     "talk_ms": null,
     "fork_talk_ms": null,
-    "ok": true,
+    "ok": false,
     "audit": {
-      "ahead": 0,
-      "errors": 1,
-      "leaders": 1,
-      "lost": 0,
-      "members": 3,
-      "ok": true,
-      "original": {
-        "errors": 0,
-        "reconnects": 0
-      },
-      "parent_terms": [
-        2
-      ],
-      "reconnects": 0,
-      "said": [
-        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
-      ],
-      "seamless": false,
-      "stuck": 1,
-      "terms": [
-        2
-      ],
-      "writes": 1904
+      "ok": false,
+      "why": "the writer gave no state"
     }
   },
   {
@@ -45,21 +24,21 @@
     "gap_ms": 0,
     "capture": {
       "hold_ms": 0,
-      "capture_ms": 1865,
+      "capture_ms": 1782,
       "release_ms": 0
     },
-    "fork_start_ms": 6351,
-    "fork_wire_ms": 676,
+    "fork_start_ms": 10057,
+    "fork_wire_ms": 763,
     "talk_ms": null,
     "fork_talk_ms": null,
-    "ok": false,
+    "ok": true,
     "audit": {
       "ahead": 0,
       "errors": 1,
       "leaders": 1,
-      "lost": 2,
+      "lost": 0,
       "members": 3,
-      "ok": false,
+      "ok": true,
       "original": {
         "errors": 0,
         "reconnects": 0
@@ -69,14 +48,14 @@
       ],
       "reconnects": 0,
       "said": [
-        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
+        "TimeoutError: timed out"
       ],
       "seamless": false,
-      "stuck": 3,
+      "stuck": 1,
       "terms": [
         2
       ],
-      "writes": 3540
+      "writes": 3210
     }
   },
   {
@@ -85,289 +64,11 @@
     "gap_ms": 0,
     "capture": {
       "hold_ms": 0,
-      "capture_ms": 1539,
+      "capture_ms": 1813,
       "release_ms": 0
     },
-    "fork_start_ms": 6491,
-    "fork_wire_ms": 694,
-    "talk_ms": null,
-    "fork_talk_ms": null,
-    "ok": false,
-    "audit": {
-      "ahead": 0,
-      "errors": 1,
-      "leaders": 1,
-      "lost": 1,
-      "members": 3,
-      "ok": false,
-      "original": {
-        "errors": 0,
-        "reconnects": 0
-      },
-      "parent_terms": [
-        2
-      ],
-      "reconnects": 0,
-      "said": [
-        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
-      ],
-      "seamless": false,
-      "stuck": 3,
-      "terms": [
-        3
-      ],
-      "writes": 5499
-    }
-  },
-  {
-    "round": 4,
-    "mode": "naive",
-    "gap_ms": 0,
-    "capture": {
-      "hold_ms": 0,
-      "capture_ms": 1869,
-      "release_ms": 0
-    },
-    "fork_start_ms": 7007,
-    "fork_wire_ms": 1065,
-    "talk_ms": null,
-    "fork_talk_ms": null,
-    "ok": false,
-    "audit": {
-      "ahead": 0,
-      "errors": 0,
-      "leaders": 1,
-      "lost": 4,
-      "members": 3,
-      "ok": false,
-      "original": {
-        "errors": 0,
-        "reconnects": 0
-      },
-      "parent_terms": [
-        2
-      ],
-      "reconnects": 0,
-      "said": [],
-      "seamless": false,
-      "stuck": 3,
-      "terms": [
-        2
-      ],
-      "writes": 7391
-    }
-  },
-  {
-    "round": 5,
-    "mode": "naive",
-    "gap_ms": 0,
-    "capture": {
-      "hold_ms": 0,
-      "capture_ms": 1807,
-      "release_ms": 0
-    },
-    "fork_start_ms": 7198,
-    "fork_wire_ms": 692,
-    "talk_ms": null,
-    "fork_talk_ms": null,
-    "ok": false,
-    "audit": {
-      "ahead": 0,
-      "errors": 1,
-      "leaders": 1,
-      "lost": 2,
-      "members": 3,
-      "ok": false,
-      "original": {
-        "errors": 0,
-        "reconnects": 0
-      },
-      "parent_terms": [
-        2
-      ],
-      "reconnects": 0,
-      "said": [
-        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
-      ],
-      "seamless": false,
-      "stuck": 3,
-      "terms": [
-        2
-      ],
-      "writes": 9242
-    }
-  },
-  {
-    "round": 6,
-    "mode": "naive",
-    "gap_ms": 0,
-    "capture": {
-      "hold_ms": 0,
-      "capture_ms": 1620,
-      "release_ms": 0
-    },
-    "fork_start_ms": 7391,
-    "fork_wire_ms": 872,
-    "talk_ms": null,
-    "fork_talk_ms": null,
-    "ok": false,
-    "audit": {
-      "ahead": 0,
-      "errors": 1,
-      "leaders": 1,
-      "lost": 1,
-      "members": 3,
-      "ok": false,
-      "original": {
-        "errors": 0,
-        "reconnects": 0
-      },
-      "parent_terms": [
-        2
-      ],
-      "reconnects": 0,
-      "said": [
-        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
-      ],
-      "seamless": false,
-      "stuck": 2,
-      "terms": [
-        2
-      ],
-      "writes": 11063
-    }
-  },
-  {
-    "round": 7,
-    "mode": "naive",
-    "gap_ms": 0,
-    "capture": {
-      "hold_ms": 0,
-      "capture_ms": 1685,
-      "release_ms": 0
-    },
-    "fork_start_ms": 7637,
-    "fork_wire_ms": 832,
-    "talk_ms": null,
-    "fork_talk_ms": null,
-    "ok": false,
-    "audit": {
-      "ahead": 0,
-      "errors": 1,
-      "leaders": 1,
-      "lost": 1,
-      "members": 3,
-      "ok": false,
-      "original": {
-        "errors": 0,
-        "reconnects": 0
-      },
-      "parent_terms": [
-        2
-      ],
-      "reconnects": 0,
-      "said": [
-        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
-      ],
-      "seamless": false,
-      "stuck": 3,
-      "terms": [
-        2
-      ],
-      "writes": 13002
-    }
-  },
-  {
-    "round": 8,
-    "mode": "naive",
-    "gap_ms": 0,
-    "capture": {
-      "hold_ms": 0,
-      "capture_ms": 1486,
-      "release_ms": 0
-    },
-    "fork_start_ms": 7075,
-    "fork_wire_ms": 655,
-    "talk_ms": null,
-    "fork_talk_ms": null,
-    "ok": true,
-    "audit": {
-      "ahead": 0,
-      "errors": 1,
-      "leaders": 1,
-      "lost": 0,
-      "members": 3,
-      "ok": true,
-      "original": {
-        "errors": 0,
-        "reconnects": 0
-      },
-      "parent_terms": [
-        2
-      ],
-      "reconnects": 0,
-      "said": [
-        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
-      ],
-      "seamless": false,
-      "stuck": 2,
-      "terms": [
-        2
-      ],
-      "writes": 14926
-    }
-  },
-  {
-    "round": 9,
-    "mode": "naive",
-    "gap_ms": 0,
-    "capture": {
-      "hold_ms": 0,
-      "capture_ms": 3966,
-      "release_ms": 0
-    },
-    "fork_start_ms": 6889,
-    "fork_wire_ms": 751,
-    "talk_ms": null,
-    "fork_talk_ms": null,
-    "ok": true,
-    "audit": {
-      "ahead": 0,
-      "errors": 2,
-      "leaders": 1,
-      "lost": 0,
-      "members": 3,
-      "ok": true,
-      "original": {
-        "errors": 0,
-        "reconnects": 0
-      },
-      "parent_terms": [
-        2
-      ],
-      "reconnects": 0,
-      "said": [
-        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
-      ],
-      "seamless": false,
-      "stuck": 2,
-      "terms": [
-        2
-      ],
-      "writes": 16812
-    }
-  },
-  {
-    "round": 10,
-    "mode": "naive",
-    "gap_ms": 0,
-    "capture": {
-      "hold_ms": 0,
-      "capture_ms": 1741,
-      "release_ms": 0
-    },
-    "fork_start_ms": 7795,
-    "fork_wire_ms": 1095,
+    "fork_start_ms": 8643,
+    "fork_wire_ms": 827,
     "talk_ms": null,
     "fork_talk_ms": null,
     "ok": true,
@@ -392,20 +93,98 @@
       "terms": [
         2
       ],
-      "writes": 18602
+      "writes": 4686
     }
   },
   {
-    "round": 11,
+    "round": 4,
     "mode": "naive",
     "gap_ms": 0,
     "capture": {
       "hold_ms": 0,
-      "capture_ms": 1586,
+      "capture_ms": 1482,
       "release_ms": 0
     },
-    "fork_start_ms": 7667,
-    "fork_wire_ms": 826,
+    "fork_start_ms": 10332,
+    "fork_wire_ms": 1018,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": true,
+    "audit": {
+      "ahead": 0,
+      "errors": 0,
+      "leaders": 1,
+      "lost": 0,
+      "members": 3,
+      "ok": true,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [],
+      "seamless": true,
+      "stuck": 0,
+      "terms": [
+        2
+      ],
+      "writes": 5006
+    }
+  },
+  {
+    "round": 5,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 2097,
+      "release_ms": 0
+    },
+    "fork_start_ms": 9743,
+    "fork_wire_ms": 978,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": true,
+    "audit": {
+      "ahead": 0,
+      "errors": 1,
+      "leaders": 1,
+      "lost": 0,
+      "members": 3,
+      "ok": true,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "TimeoutError: timed out"
+      ],
+      "seamless": false,
+      "stuck": 1,
+      "terms": [
+        2
+      ],
+      "writes": 5333
+    }
+  },
+  {
+    "round": 6,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 2127,
+      "release_ms": 0
+    },
+    "fork_start_ms": 9002,
+    "fork_wire_ms": 979,
     "talk_ms": null,
     "fork_talk_ms": null,
     "ok": true,
@@ -430,26 +209,138 @@
       "terms": [
         2
       ],
-      "writes": 19223
+      "writes": 6595
     }
   },
   {
-    "round": 12,
+    "round": 7,
     "mode": "naive",
     "gap_ms": 0,
     "capture": {
       "hold_ms": 0,
-      "capture_ms": 1753,
+      "capture_ms": 1592,
       "release_ms": 0
     },
-    "fork_start_ms": 8415,
-    "fork_wire_ms": 985,
+    "fork_start_ms": 9247,
+    "fork_wire_ms": 860,
     "talk_ms": null,
     "fork_talk_ms": null,
     "ok": true,
     "audit": {
       "ahead": 0,
-      "errors": 1,
+      "errors": 0,
+      "leaders": 1,
+      "lost": 0,
+      "members": 3,
+      "ok": true,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [],
+      "seamless": false,
+      "stuck": 1,
+      "terms": [
+        2
+      ],
+      "writes": 7884
+    }
+  },
+  {
+    "round": 8,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 1682,
+      "release_ms": 0
+    },
+    "fork_start_ms": 9205,
+    "fork_wire_ms": 838,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": true,
+    "audit": {
+      "ahead": 0,
+      "errors": 0,
+      "leaders": 1,
+      "lost": 0,
+      "members": 3,
+      "ok": true,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [],
+      "seamless": false,
+      "stuck": 1,
+      "terms": [
+        2
+      ],
+      "writes": 9437
+    }
+  },
+  {
+    "round": 9,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 3716,
+      "release_ms": 0
+    },
+    "fork_start_ms": 9110,
+    "fork_wire_ms": 835,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "errors": 0,
+      "leaders": 0,
+      "lost": 10882,
+      "members": 0,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [],
+      "seamless": false,
+      "stuck": 1,
+      "terms": [],
+      "writes": 10879
+    }
+  },
+  {
+    "round": 10,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 1952,
+      "release_ms": 0
+    },
+    "fork_start_ms": 9310,
+    "fork_wire_ms": 825,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": true,
+    "audit": {
+      "ahead": 0,
+      "errors": 2,
       "leaders": 1,
       "lost": 0,
       "members": 3,
@@ -463,14 +354,14 @@
       ],
       "reconnects": 0,
       "said": [
-        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
+        "TimeoutError: timed out"
       ],
       "seamless": false,
       "stuck": 2,
       "terms": [
         2
       ],
-      "writes": 21098
+      "writes": 11988
     }
   }
 ]

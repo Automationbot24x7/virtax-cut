@@ -1,0 +1,46 @@
+ledger long: 3 nodes up in 28 s, reached by exec
+tcp_rto_max_ms 120000
+  cut #1   capture 15020 ms  fork  754+7088 ms  talking after 12172/7360 ms   24088 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 11489 ms  fork  639+7736 ms  talking after 3628/12161 ms   76142 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 11119 ms  fork  537+7804 ms  talking after 4263/11377 ms  114481 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #4   capture 10387 ms  fork  560+6419 ms  talking after 4050/12450 ms  156015 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 4000 ms between captures: 4 of 4 forks consistent
+rounds written to long-hold-1-uncapped.json
+removed long
+ledger long: 3 nodes up in 25 s, reached by exec
+tcp_rto_max_ms 1000
+  cut #1   capture 11983 ms  fork  680+7599 ms  talking after  971/965  ms   16000 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 10576 ms  fork  603+7194 ms  talking after  863/1051 ms   40442 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 10297 ms  fork  562+6761 ms  talking after  925/921  ms   63477 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #4   capture 10786 ms  fork  996+7340 ms  talking after  473/775  ms   87257 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 4000 ms between captures: 4 of 4 forks consistent
+rounds written to long-hold-2-capped.json
+removed long
+ledger long: 3 nodes up in 27 s, reached by exec
+tcp_rto_max_ms 1000
+  cut #1   capture 11967 ms  fork  639+7654 ms  talking after 1065/715  ms   15894 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 10634 ms  fork  599+7780 ms  talking after  750/920  ms   41167 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 10586 ms  fork  664+7019 ms  talking after  598/802  ms   64443 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #4   capture 10350 ms  fork  617+7013 ms  talking after  940/875  ms   87851 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 4000 ms between captures: 4 of 4 forks consistent
+rounds written to long-hold-3-capped.json
+removed long
+ledger long: 3 nodes up in 26 s, reached by exec
+tcp_rto_max_ms 120000
+  cut #1   capture 11822 ms  fork  696+8111 ms  talking after 2221/9466 ms   24254 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 10683 ms  fork  686+9022 ms  talking after 3543/9927 ms   59003 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 10348 ms  fork  624+8957 ms  talking after 4291/11144 ms   96575 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #4   capture 10309 ms  fork  827+7975 ms  talking after 4271/12049 ms  135253 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 4000 ms between captures: 4 of 4 forks consistent
+rounds written to long-hold-4-uncapped.json
+removed long
+ledger long: 3 nodes up in 21 s, reached by service
+tcp_rto_max_ms 1000
+  cut #1   capture 12239 ms  fork 8034+832  ms  talking after 1107/1196 ms   16412 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 10913 ms  fork 8277+797  ms  talking after  674/1000 ms   40685 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 10454 ms  fork 7700+957  ms  talking after  883/1213 ms   63642 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #4   capture 10400 ms  fork 7826+724  ms  talking after  939/1339 ms   88087 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 4000 ms between captures: 4 of 4 forks consistent
+rounds written to long-hold-5-capped-service.json
+removed long
+RUN15-DONE

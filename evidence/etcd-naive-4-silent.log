@@ -1,0 +1,7 @@
+The three forks of etcd-naive-4 that did not answer: what vx-cut said when it was asked for their members.
+==== etcd-proof-naive-5 12:37:31 {"ok":false,"why":"the writer gave no state"}
+==== etcd-proof-naive-6 12:38:11 {"writes":6105,"lost":6108,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"r
+==== etcd-proof-naive-9 12:40:14 {"writes":9443,"lost":9446,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"r
+Error: the machine mch_2385245d7f402e493543 of etcd-proof-naive-5 is stopped, and a cut needs every member running
+Error: the machine mch_8d65703c8b3378f127f3 of etcd-proof-naive-9 is stopped, and a cut needs every member running
+Error: the machine mch_f09b18942f378d317057 of etcd-proof-naive-6 is stopped, and a cut needs every member running

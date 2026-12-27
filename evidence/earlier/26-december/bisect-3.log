@@ -1,0 +1,20 @@
+ledger ledger: 3 nodes up in 20 s, reached by service
+cut a318eb1e13 at 07:45:20 UTC, in 6940 ms; 1 kept
+cut a4f5c66664 at 07:45:28 UTC, in 4791 ms; 2 kept
+cut a6d29888fa at 07:45:36 UTC, in 3396 ms; 3 kept
+cut a8af7b6b77 at 07:45:44 UTC, in 3243 ms; 4 kept
+cut aa8c679eff at 07:45:52 UTC, in 3648 ms; 5 kept
+cut ac69162a96 at 07:46:00 UTC, in 3042 ms; 6 kept
+cut ae45fff91c at 07:46:08 UTC, in 4073 ms; 7 kept
+n2 adds one more than it is sent from 07:46:19 UTC on
+cut b022d8003f at 07:46:16 UTC, in 2896 ms; 8 kept
+cut b1ffbf1415 at 07:46:24 UTC, in 3680 ms; 9 kept
+9 cuts of ledger, from 07:45:20 to 07:46:24 UTC
+  cut   1 of 9 a318eb1e13 07:45:20    3313 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   9 of 9 b1ffbf1415 07:46:24   54151 transfers  off by     4070  torn 0  errors 0  BAD
+  cut   5 of 9 aa8c679eff 07:45:52   25665 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   7 of 9 ae45fff91c 07:46:08   40039 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   8 of 9 b022d8003f 07:46:16   46289 transfers  off by        0  torn 0  errors 0  GOOD
+it went wrong between 07:46:16 and 07:46:24 UTC, found with 5 forks
+  last good: vx-cut fork b022d8003f --name NAME
+  first bad: vx-cut fork b1ffbf1415 --name NAME

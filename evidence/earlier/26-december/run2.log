@@ -1,0 +1,146 @@
+NAME  IMAGE                       HOOKS
+cut   10.0.2.15:5000/cut-guest:9  after-start-from-point
+ledger warm: 3 nodes up in 23 s, reached by service
+  cut #1   capture 20565 ms  fork 15416+5661 ms   12670 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 8134 ms  fork 7019+951  ms  talking after  537/952  ms   35711 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 4648 ms  fork 6619+883  ms  talking after  575/1053 ms   50869 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 0 ms between captures: 3 of 3 forks consistent
+rounds written to /tmp/warm.json
+removed warm
+WARMED
+ledger ledger: 3 nodes up in 19 s, reached by service
+  cut #1   capture 17082 ms  fork 8170+948  ms  talking after  681/1392 ms   16242 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 5938 ms  fork 7556+741  ms  talking after  399/1214 ms   39767 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 6634 ms  fork 7689+977  ms  talking after  569/1217 ms   54647 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #4   capture 5213 ms  fork 6565+856  ms  talking after  593/1118 ms   69511 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #5   capture 5067 ms  fork 6542+914  ms  talking after  284/1354 ms   83760 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #6   capture 5145 ms  fork 6890+882  ms  talking after  675/1160 ms   98695 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #7   capture 6281 ms  fork 8072+824  ms  talking after  573/1119 ms  115191 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #8   capture 3954 ms  fork 7320+728  ms  talking after  420/1146 ms  130371 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #9   capture 14156 ms  fork 6543+663  ms  talking after 1634/1261 ms  153140 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #10  capture 5115 ms  fork 6522+895  ms  talking after  496/1232 ms  169815 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 200 ms between captures: 10 of 10 forks consistent
+rounds written to ledger-3-cut-200.json
+live: [true,0,178189]
+removed ledger
+ledger ledger: 8 nodes up in 59 s, reached by service
+  cut #1   capture 52037 ms  fork 17279+15584 ms   21885 transfers  off by  -247222  torn 1  errors 3  BROKEN
+  cut #2   capture 21968 ms  fork 17971+6714 ms  286025 transfers  off by -2002996  torn 1  errors 4  BROKEN
+  cut #3   capture 20205 ms  fork 17509+14365 ms  496602 transfers  off by -2002996  torn 1  errors 4  BROKEN
+  cut #4   capture 20854 ms  fork 16367+16108 ms  682183 transfers  off by -2002996  torn 1  errors 4  BROKEN
+  cut #5   capture 15732 ms  fork 18018+10393 ms  882324 transfers  off by -2002996  torn 1  errors 4  BROKEN
+cut with 0 ms between captures: 0 of 5 forks consistent
+rounds written to ledger-8-cut-0.json
+live: [false,-2002996,996340]
+removed ledger
+ledger ledger: 8 nodes up in 54 s, reached by service
+naive #1   capture 32937 ms  fork 16554+17010 ms   85777 transfers  off by -25810808  torn 45  errors 29  BROKEN
+naive #2   capture 11645 ms  fork 13547+15290 ms  240350 transfers  off by -24626156  torn 43  errors 17  BROKEN
+naive #3   capture 10697 ms  fork 13747+17916 ms  370560 transfers  off by -24208300  torn 40  errors 24  BROKEN
+naive with 0 ms between captures: 0 of 3 forks consistent
+rounds written to ledger-8-naive-0.json
+live: [true,0,410894]
+removed ledger
+etcd: 4 members up in 34 s, reached by service
+  cut #1   capture 14322 ms  fork 11654+919  ms  {"writes":1116,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+  cut #2   capture 8375 ms  fork 10460+884  ms  {"writes":2180,"lost":0,"ahead":0,"stuck":0,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #3   capture 5265 ms  fork 10071+864  ms  {"writes":2529,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+  cut #4   capture 8102 ms  fork 11731+478  ms  {"writes":3614,"lost":0,"ahead":0,"stuck":0,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #5   capture 3289 ms  fork 9233+966  ms  {"writes":3806,"lost":0,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #6   capture 5733 ms  fork 9538+872  ms  {"writes":4871,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #7   capture 6729 ms  fork 8606+781  ms  {"writes":5984,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #8   capture 3760 ms  fork 9764+929  ms  {"writes":6930,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #9   capture 10283 ms  fork 10462+1053 ms  {"writes":7843,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+  cut #10  capture 4130 ms  fork 9143+823  ms  {"writes":8923,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #11  capture 3565 ms  fork 8064+896  ms  {"writes":10002,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reconn  CONSISTENT
+  cut #12  capture 5350 ms  fork 8547+746  ms  {"writes":11076,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+cut with 0 ms between captures: 12 of 12 forks consistent
+rounds written to /home/ubuntu/results/v7/etcd-cut-1.json
+removed etcd
+etcd: 4 members up in 36 s, reached by service
+naive #1   capture 17477 ms  fork 12024+1462 ms  {"writes":1186,"lost":160,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"recon  BROKEN
+naive #2   capture 9092 ms  fork 10627+1230 ms  {"writes":2413,"lost":46,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconn  BROKEN
+naive #3   capture 7380 ms  fork 10478+848  ms  {"writes":3439,"lost":31,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconn  BROKEN
+naive #4   capture 5397 ms  fork 9642+1025 ms  {"writes":4384,"lost":45,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconn  BROKEN
+naive #5   capture 7098 ms  fork 10408+1108 ms  {"writes":5449,"lost":70,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconn  BROKEN
+naive #6   capture 2621 ms  fork 10249+1129 ms  {"writes":6457,"lost":7,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconne  BROKEN
+naive #7   capture 4785 ms  fork 9644+1276 ms  {"writes":7593,"lost":53,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconn  BROKEN
+naive #8   capture 2760 ms  fork 9812+1036 ms  {"writes":8597,"lost":7,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconne  BROKEN
+naive #9   capture 12146 ms  fork 10966+1097 ms  {"writes":9875,"lost":29,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reconn  BROKEN
+naive #10  capture 4490 ms  fork 9999+890  ms  {"writes":10736,"lost":30,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"recon  BROKEN
+naive with 0 ms between captures: 0 of 10 forks consistent
+rounds written to /home/ubuntu/results/v7/etcd-naive-1.json
+removed etcd
+etcd: 4 members up in 34 s, reached by service
+  cut #1   capture 12685 ms  fork 10586+515  ms  {"writes":661,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconnec  CONSISTENT
+  cut #2   capture 7627 ms  fork 13226+891  ms  {"writes":1352,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+  cut #3   capture 4969 ms  fork 10041+1019 ms  {"writes":2202,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+  cut #4   capture 5199 ms  fork 11229+967  ms  {"writes":3061,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+  cut #5   capture 5888 ms  fork 10675+1105 ms  {"writes":3950,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+  cut #6   capture 3595 ms  fork 9666+1201 ms  {"writes":4795,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+  cut #7   capture 5431 ms  fork 10578+1161 ms  {"writes":5621,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+  cut #8   capture 3396 ms  fork 10377+1294 ms  {"writes":6385,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+  cut #9   capture 12399 ms  fork 8604+863  ms  {"writes":7440,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #10  capture 4886 ms  fork 11208+1110 ms  {"writes":8109,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+  cut #11  capture 4227 ms  fork 9426+939  ms  {"writes":8979,"lost":0,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #12  capture 3794 ms  fork 10623+845  ms  {"writes":9889,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+cut with 0 ms between captures: 12 of 12 forks consistent
+rounds written to /home/ubuntu/results/v7/etcd-cut-2.json
+removed etcd
+etcd: 4 members up in 38 s, reached by service
+naive #1   capture 15224 ms  fork 10469+926  ms  {"writes":1130,"lost":87,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconn  BROKEN
+naive #2   capture 3321 ms  fork 11356+1031 ms  {"writes":2159,"lost":5,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconne  BROKEN
+naive #3   capture 5476 ms  fork 12261+1570 ms  {"writes":2913,"lost":31,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconn  BROKEN
+naive #4   capture 7126 ms  fork 11411+1360 ms  {"writes":3737,"lost":16,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconn  BROKEN
+naive #5   capture 7758 ms  fork 10233+1046 ms  {"writes":4745,"lost":94,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconn  BROKEN
+naive #6   capture 3491 ms  fork 9528+980  ms  {"writes":5680,"lost":10,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reconn  BROKEN
+naive #7   capture 4875 ms  fork 9775+941  ms  {"writes":6700,"lost":55,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconn  BROKEN
+naive #8   capture 5408 ms  fork 9782+1048 ms  {"writes":7802,"lost":52,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconn  BROKEN
+naive #9   capture 11153 ms  fork 11184+1489 ms  {"writes":8821,"lost":13,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconn  BROKEN
+naive #10  capture 2941 ms  fork 10349+1108 ms  {"writes":9876,"lost":1,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconne  BROKEN
+naive with 0 ms between captures: 0 of 10 forks consistent
+rounds written to /home/ubuntu/results/v7/etcd-naive-2.json
+removed etcd
+etcd: 4 members up in 39 s, reached by service
+  cut #1   capture 10507 ms  fork 14981+831  ms  {"writes":1048,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #2   capture 7012 ms  fork 11230+777  ms  {"writes":1949,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #3   capture 6657 ms  fork 12179+1065 ms  {"writes":2732,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+  cut #4   capture 5142 ms  fork 11005+1015 ms  {"writes":3565,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+  cut #5   capture 4004 ms  fork 10943+1082 ms  {"writes":4601,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+  cut #6   capture 3393 ms  fork 10033+995  ms  {"writes":5708,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+  cut #7   capture 5549 ms  fork 10893+1215 ms  {"writes":6648,"lost":0,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+  cut #8   capture 4648 ms  fork 9945+1089 ms  {"writes":7742,"lost":0,"ahead":0,"stuck":0,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #9   capture 11839 ms  fork 11060+1015 ms  {"writes":7998,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #10  capture 5538 ms  fork 9884+1080 ms  {"writes":8926,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #11  capture 4239 ms  fork 9645+1089 ms  {"writes":9845,"lost":0,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+  cut #12  capture 3437 ms  fork 9204+874  ms  {"writes":10851,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+cut with 0 ms between captures: 12 of 12 forks consistent
+rounds written to /home/ubuntu/results/v7/etcd-cut-3.json
+removed etcd
+etcd: 4 members up in 32 s, reached by service
+naive #1   capture 19685 ms  fork 13909+1220 ms  {"writes":1054,"lost":83,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconn  BROKEN
+naive #2   capture 9787 ms  fork 11520+978  ms  {"writes":2315,"lost":54,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconn  BROKEN
+naive #3   capture 6788 ms  fork 11572+1120 ms  {"writes":3389,"lost":81,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconn  BROKEN
+naive #4   capture 3845 ms  fork 9912+924  ms  {"writes":4219,"lost":8,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconne  BROKEN
+naive #5   capture 2967 ms  fork 12920+1350 ms  {"writes":5045,"lost":2,"ahead":0,"stuck":2,"reconnects":0,"errors":1,"original":{"reconne  BROKEN
+naive #6   capture 6067 ms  fork 10179+1100 ms  {"writes":5913,"lost":16,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconn  BROKEN
+naive #7   capture 4628 ms  fork 11129+1267 ms  {"writes":6684,"lost":4,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconne  BROKEN
+naive #8   capture 4094 ms  fork 13931+1300 ms  {"writes":7544,"lost":1,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconne  BROKEN
+naive #9   capture 15281 ms  fork 12178+997  ms  {"writes":8554,"lost":5,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconne  BROKEN
+naive #10  capture 3509 ms  fork 10611+1269 ms  {"writes":9415,"lost":4,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconne  BROKEN
+naive with 0 ms between captures: 0 of 10 forks consistent
+rounds written to /home/ubuntu/results/v7/etcd-naive-3.json
+removed etcd
+== bisect 1, bug put in about 42 s after the first cut
+n2 adds one more than it is sent from 07:41:36 UTC on
+it went wrong between 07:41:34 and 07:41:42 UTC, found with 5 forks
+removed ledger
+== bisect 2, bug put in about 18 s after the first cut
+n2 adds one more than it is sent from 07:43:51 UTC on
+Error: the oldest cut is bad already: what went wrong is older than the cuts
+removed ledger
+== bisect 3, bug put in about 58 s after the first cut
+n2 adds one more than it is sent from 07:46:19 UTC on
+it went wrong between 07:46:16 and 07:46:24 UTC, found with 5 forks
+removed ledger
+SECOND-PART-DONE

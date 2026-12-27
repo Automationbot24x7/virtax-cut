@@ -1,0 +1,14 @@
+ledger ledger: 3 nodes up in 21 s, reached by service
+cut 89fbb13310 at 07:43:32 UTC, in 6412 ms; 1 kept
+cut 8bd88601b2 at 07:43:40 UTC, in 2600 ms; 2 kept
+n2 adds one more than it is sent from 07:43:51 UTC on
+cut 8db55ec566 at 07:43:48 UTC, in 2880 ms; 3 kept
+cut 8f9223fc2e at 07:43:56 UTC, in 3200 ms; 4 kept
+cut 916eec6d0d at 07:44:04 UTC, in 3227 ms; 5 kept
+cut 934bcfd827 at 07:44:12 UTC, in 2989 ms; 6 kept
+cut 9528a64263 at 07:44:20 UTC, in 5485 ms; 7 kept
+cut 97289a6587 at 07:44:29 UTC, in 3851 ms; 8 kept
+cut 9904fedf61 at 07:44:37 UTC, in 4355 ms; 9 kept
+9 cuts of ledger, from 07:43:32 to 07:44:37 UTC
+  cut   1 of 9 89fbb13310 07:43:32     933 transfers  off by        0  torn 0  errors 3  BAD
+Error: the oldest cut is bad already: what went wrong is older than the cuts

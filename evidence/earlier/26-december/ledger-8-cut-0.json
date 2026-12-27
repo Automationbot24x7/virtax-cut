@@ -1,0 +1,161 @@
+[
+  {
+    "round": 1,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 987,
+      "capture_ms": 47114,
+      "release_ms": 3936
+    },
+    "fork_start_ms": 17279,
+    "fork_wire_ms": 15584,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "errors": [
+        "n5: out to 4: BrokenPipeError(32, 'Broken pipe')",
+        "n5: acks from 4: ConnectionResetError(104, 'Connection reset by peer')"
+      ],
+      "off_by": -247222,
+      "ok": false,
+      "reconnected": [
+        "n4: accepted 6 and opened 7 connections, of 7 each"
+      ],
+      "settled": false,
+      "torn": [
+        "n5->n4: sent 495 worth 247222, received 0 worth 0"
+      ],
+      "transfers": 21885
+    }
+  },
+  {
+    "round": 2,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 1428,
+      "capture_ms": 18368,
+      "release_ms": 2172
+    },
+    "fork_start_ms": 17971,
+    "fork_wire_ms": 6714,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "errors": [
+        "n1: in from ?: ConnectionError('closed by the peer')",
+        "n5: out to 4: ConnectionResetError(104, 'Connection reset by peer')",
+        "n5: acks from 4: ConnectionError('closed by the peer')"
+      ],
+      "off_by": -2002996,
+      "ok": false,
+      "reconnected": [
+        "n4: accepted 6 and opened 7 connections, of 7 each"
+      ],
+      "settled": false,
+      "torn": [
+        "n5->n4: sent 3964 worth 2002996, received 0 worth 0"
+      ],
+      "transfers": 286025
+    }
+  },
+  {
+    "round": 3,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 484,
+      "capture_ms": 14199,
+      "release_ms": 5522
+    },
+    "fork_start_ms": 17509,
+    "fork_wire_ms": 14365,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "errors": [
+        "n1: in from ?: ConnectionError('closed by the peer')",
+        "n5: out to 4: ConnectionResetError(104, 'Connection reset by peer')",
+        "n5: acks from 4: ConnectionError('closed by the peer')"
+      ],
+      "off_by": -2002996,
+      "ok": false,
+      "reconnected": [
+        "n4: accepted 6 and opened 7 connections, of 7 each"
+      ],
+      "settled": false,
+      "torn": [
+        "n5->n4: sent 3964 worth 2002996, received 0 worth 0"
+      ],
+      "transfers": 496602
+    }
+  },
+  {
+    "round": 4,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 570,
+      "capture_ms": 15413,
+      "release_ms": 4871
+    },
+    "fork_start_ms": 16367,
+    "fork_wire_ms": 16108,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "errors": [
+        "n1: in from ?: ConnectionError('closed by the peer')",
+        "n5: out to 4: ConnectionResetError(104, 'Connection reset by peer')",
+        "n5: acks from 4: ConnectionError('closed by the peer')"
+      ],
+      "off_by": -2002996,
+      "ok": false,
+      "reconnected": [
+        "n4: accepted 6 and opened 7 connections, of 7 each"
+      ],
+      "settled": false,
+      "torn": [
+        "n5->n4: sent 3964 worth 2002996, received 0 worth 0"
+      ],
+      "transfers": 682183
+    }
+  },
+  {
+    "round": 5,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 552,
+      "capture_ms": 12236,
+      "release_ms": 2944
+    },
+    "fork_start_ms": 18018,
+    "fork_wire_ms": 10393,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "errors": [
+        "n1: in from ?: ConnectionError('closed by the peer')",
+        "n5: out to 4: ConnectionResetError(104, 'Connection reset by peer')",
+        "n5: acks from 4: ConnectionError('closed by the peer')"
+      ],
+      "off_by": -2002996,
+      "ok": false,
+      "reconnected": [
+        "n4: accepted 6 and opened 7 connections, of 7 each"
+      ],
+      "settled": false,
+      "torn": [
+        "n5->n4: sent 3964 worth 2002996, received 0 worth 0"
+      ],
+      "transfers": 882324
+    }
+  }
+]

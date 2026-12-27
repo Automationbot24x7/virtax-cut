@@ -1,0 +1,410 @@
+[
+  {
+    "round": 1,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 15224,
+      "release_ms": 0
+    },
+    "fork_start_ms": 10469,
+    "fork_wire_ms": 926,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "errors": 3,
+      "leaders": 1,
+      "lost": 87,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "TimeoutError: timed out"
+      ],
+      "seamless": false,
+      "stuck": 3,
+      "terms": [
+        2
+      ],
+      "writes": 1130
+    }
+  },
+  {
+    "round": 2,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 3321,
+      "release_ms": 0
+    },
+    "fork_start_ms": 11356,
+    "fork_wire_ms": 1031,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "errors": 3,
+      "leaders": 1,
+      "lost": 5,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'",
+        "TimeoutError: timed out"
+      ],
+      "seamless": false,
+      "stuck": 3,
+      "terms": [
+        2
+      ],
+      "writes": 2159
+    }
+  },
+  {
+    "round": 3,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 5476,
+      "release_ms": 0
+    },
+    "fork_start_ms": 12261,
+    "fork_wire_ms": 1570,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "errors": 2,
+      "leaders": 1,
+      "lost": 31,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "TimeoutError: timed out"
+      ],
+      "seamless": false,
+      "stuck": 3,
+      "terms": [
+        2
+      ],
+      "writes": 2913
+    }
+  },
+  {
+    "round": 4,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 7126,
+      "release_ms": 0
+    },
+    "fork_start_ms": 11411,
+    "fork_wire_ms": 1360,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "errors": 3,
+      "leaders": 1,
+      "lost": 16,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'",
+        "TimeoutError: timed out"
+      ],
+      "seamless": false,
+      "stuck": 3,
+      "terms": [
+        2
+      ],
+      "writes": 3737
+    }
+  },
+  {
+    "round": 5,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 7758,
+      "release_ms": 0
+    },
+    "fork_start_ms": 10233,
+    "fork_wire_ms": 1046,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "errors": 3,
+      "leaders": 1,
+      "lost": 94,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'",
+        "TimeoutError: timed out"
+      ],
+      "seamless": false,
+      "stuck": 3,
+      "terms": [
+        2
+      ],
+      "writes": 4745
+    }
+  },
+  {
+    "round": 6,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 3491,
+      "release_ms": 0
+    },
+    "fork_start_ms": 9528,
+    "fork_wire_ms": 980,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "errors": 1,
+      "leaders": 1,
+      "lost": 10,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
+      ],
+      "seamless": false,
+      "stuck": 2,
+      "terms": [
+        2
+      ],
+      "writes": 5680
+    }
+  },
+  {
+    "round": 7,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 4875,
+      "release_ms": 0
+    },
+    "fork_start_ms": 9775,
+    "fork_wire_ms": 941,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "errors": 3,
+      "leaders": 1,
+      "lost": 55,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "TimeoutError: timed out"
+      ],
+      "seamless": false,
+      "stuck": 3,
+      "terms": [
+        2
+      ],
+      "writes": 6700
+    }
+  },
+  {
+    "round": 8,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 5408,
+      "release_ms": 0
+    },
+    "fork_start_ms": 9782,
+    "fork_wire_ms": 1048,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "errors": 2,
+      "leaders": 1,
+      "lost": 52,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'",
+        "TimeoutError: timed out"
+      ],
+      "seamless": false,
+      "stuck": 3,
+      "terms": [
+        2,
+        3
+      ],
+      "writes": 7802
+    }
+  },
+  {
+    "round": 9,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 11153,
+      "release_ms": 0
+    },
+    "fork_start_ms": 11184,
+    "fork_wire_ms": 1489,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "errors": 2,
+      "leaders": 1,
+      "lost": 13,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'",
+        "TimeoutError: timed out"
+      ],
+      "seamless": false,
+      "stuck": 3,
+      "terms": [
+        2,
+        3
+      ],
+      "writes": 8821
+    }
+  },
+  {
+    "round": 10,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 2941,
+      "release_ms": 0
+    },
+    "fork_start_ms": 10349,
+    "fork_wire_ms": 1108,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "errors": 3,
+      "leaders": 1,
+      "lost": 1,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'",
+        "TimeoutError: timed out"
+      ],
+      "seamless": false,
+      "stuck": 3,
+      "terms": [
+        3
+      ],
+      "writes": 9876
+    }
+  }
+]

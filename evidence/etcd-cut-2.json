@@ -4,12 +4,12 @@
     "mode": "cut",
     "gap_ms": 0,
     "capture": {
-      "hold_ms": 324,
-      "capture_ms": 2530,
-      "release_ms": 1592
+      "hold_ms": 532,
+      "capture_ms": 4236,
+      "release_ms": 1860
     },
-    "fork_start_ms": 7919,
-    "fork_wire_ms": 792,
+    "fork_start_ms": 9411,
+    "fork_wire_ms": 820,
     "talk_ms": null,
     "fork_talk_ms": null,
     "ok": true,
@@ -29,12 +29,12 @@
       ],
       "reconnects": 0,
       "said": [],
-      "seamless": false,
-      "stuck": 2,
+      "seamless": true,
+      "stuck": 0,
       "terms": [
         2
       ],
-      "writes": 2013
+      "writes": 1474
     }
   },
   {
@@ -42,12 +42,12 @@
     "mode": "cut",
     "gap_ms": 0,
     "capture": {
-      "hold_ms": 234,
-      "capture_ms": 1161,
-      "release_ms": 1235
+      "hold_ms": 469,
+      "capture_ms": 1292,
+      "release_ms": 1659
     },
-    "fork_start_ms": 7026,
-    "fork_wire_ms": 854,
+    "fork_start_ms": 8882,
+    "fork_wire_ms": 815,
     "talk_ms": null,
     "fork_talk_ms": null,
     "ok": true,
@@ -68,11 +68,11 @@
       "reconnects": 0,
       "said": [],
       "seamless": false,
-      "stuck": 2,
+      "stuck": 1,
       "terms": [
         2
       ],
-      "writes": 3751
+      "writes": 1779
     }
   },
   {
@@ -80,12 +80,12 @@
     "mode": "cut",
     "gap_ms": 0,
     "capture": {
-      "hold_ms": 205,
-      "capture_ms": 1010,
-      "release_ms": 1205
+      "hold_ms": 347,
+      "capture_ms": 1157,
+      "release_ms": 1590
     },
-    "fork_start_ms": 7409,
-    "fork_wire_ms": 761,
+    "fork_start_ms": 9128,
+    "fork_wire_ms": 726,
     "talk_ms": null,
     "fork_talk_ms": null,
     "ok": true,
@@ -105,12 +105,12 @@
       ],
       "reconnects": 0,
       "said": [],
-      "seamless": false,
-      "stuck": 2,
+      "seamless": true,
+      "stuck": 0,
       "terms": [
         2
       ],
-      "writes": 5337
+      "writes": 3042
     }
   },
   {
@@ -118,87 +118,11 @@
     "mode": "cut",
     "gap_ms": 0,
     "capture": {
-      "hold_ms": 179,
-      "capture_ms": 1021,
-      "release_ms": 1293
+      "hold_ms": 164,
+      "capture_ms": 1402,
+      "release_ms": 1602
     },
-    "fork_start_ms": 7556,
-    "fork_wire_ms": 781,
-    "talk_ms": null,
-    "fork_talk_ms": null,
-    "ok": true,
-    "audit": {
-      "ahead": 0,
-      "errors": 0,
-      "leaders": 1,
-      "lost": 0,
-      "members": 3,
-      "ok": true,
-      "original": {
-        "errors": 0,
-        "reconnects": 0
-      },
-      "parent_terms": [
-        2
-      ],
-      "reconnects": 0,
-      "said": [],
-      "seamless": false,
-      "stuck": 2,
-      "terms": [
-        2
-      ],
-      "writes": 6912
-    }
-  },
-  {
-    "round": 5,
-    "mode": "cut",
-    "gap_ms": 0,
-    "capture": {
-      "hold_ms": 159,
-      "capture_ms": 990,
-      "release_ms": 1086
-    },
-    "fork_start_ms": 7207,
-    "fork_wire_ms": 657,
-    "talk_ms": null,
-    "fork_talk_ms": null,
-    "ok": true,
-    "audit": {
-      "ahead": 0,
-      "errors": 0,
-      "leaders": 1,
-      "lost": 0,
-      "members": 3,
-      "ok": true,
-      "original": {
-        "errors": 0,
-        "reconnects": 0
-      },
-      "parent_terms": [
-        2
-      ],
-      "reconnects": 0,
-      "said": [],
-      "seamless": false,
-      "stuck": 2,
-      "terms": [
-        2
-      ],
-      "writes": 8526
-    }
-  },
-  {
-    "round": 6,
-    "mode": "cut",
-    "gap_ms": 0,
-    "capture": {
-      "hold_ms": 263,
-      "capture_ms": 988,
-      "release_ms": 1206
-    },
-    "fork_start_ms": 7473,
+    "fork_start_ms": 8538,
     "fork_wire_ms": 799,
     "talk_ms": null,
     "fork_talk_ms": null,
@@ -219,12 +143,88 @@
       ],
       "reconnects": 0,
       "said": [],
-      "seamless": false,
-      "stuck": 2,
+      "seamless": true,
+      "stuck": 0,
       "terms": [
         2
       ],
-      "writes": 10234
+      "writes": 3353
+    }
+  },
+  {
+    "round": 5,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 133,
+      "capture_ms": 1111,
+      "release_ms": 2057
+    },
+    "fork_start_ms": 10287,
+    "fork_wire_ms": 1002,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": true,
+    "audit": {
+      "ahead": 0,
+      "errors": 0,
+      "leaders": 1,
+      "lost": 0,
+      "members": 3,
+      "ok": true,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [],
+      "seamless": true,
+      "stuck": 0,
+      "terms": [
+        2
+      ],
+      "writes": 3646
+    }
+  },
+  {
+    "round": 6,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 316,
+      "capture_ms": 1263,
+      "release_ms": 2259
+    },
+    "fork_start_ms": 11575,
+    "fork_wire_ms": 1887,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": true,
+    "audit": {
+      "ahead": 0,
+      "errors": 0,
+      "leaders": 1,
+      "lost": 0,
+      "members": 3,
+      "ok": true,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [],
+      "seamless": true,
+      "stuck": 0,
+      "terms": [
+        2
+      ],
+      "writes": 3922
     }
   },
   {
@@ -232,12 +232,12 @@
     "mode": "cut",
     "gap_ms": 0,
     "capture": {
-      "hold_ms": 220,
-      "capture_ms": 1282,
-      "release_ms": 1150
+      "hold_ms": 286,
+      "capture_ms": 1214,
+      "release_ms": 1731
     },
-    "fork_start_ms": 6510,
-    "fork_wire_ms": 621,
+    "fork_start_ms": 10210,
+    "fork_wire_ms": 996,
     "talk_ms": null,
     "fork_talk_ms": null,
     "ok": true,
@@ -264,7 +264,7 @@
       "terms": [
         2
       ],
-      "writes": 11865
+      "writes": 4238
     }
   },
   {
@@ -272,12 +272,12 @@
     "mode": "cut",
     "gap_ms": 0,
     "capture": {
-      "hold_ms": 169,
-      "capture_ms": 1291,
-      "release_ms": 810
+      "hold_ms": 288,
+      "capture_ms": 1228,
+      "release_ms": 1807
     },
-    "fork_start_ms": 7806,
-    "fork_wire_ms": 598,
+    "fork_start_ms": 9894,
+    "fork_wire_ms": 879,
     "talk_ms": null,
     "fork_talk_ms": null,
     "ok": true,
@@ -297,12 +297,12 @@
       ],
       "reconnects": 0,
       "said": [],
-      "seamless": false,
-      "stuck": 2,
+      "seamless": true,
+      "stuck": 0,
       "terms": [
         2
       ],
-      "writes": 13484
+      "writes": 5366
     }
   },
   {
@@ -310,12 +310,12 @@
     "mode": "cut",
     "gap_ms": 0,
     "capture": {
-      "hold_ms": 402,
-      "capture_ms": 3096,
-      "release_ms": 1289
+      "hold_ms": 595,
+      "capture_ms": 2791,
+      "release_ms": 1197
     },
-    "fork_start_ms": 7837,
-    "fork_wire_ms": 655,
+    "fork_start_ms": 8061,
+    "fork_wire_ms": 871,
     "talk_ms": null,
     "fork_talk_ms": null,
     "ok": true,
@@ -335,12 +335,12 @@
       ],
       "reconnects": 0,
       "said": [],
-      "seamless": false,
-      "stuck": 2,
+      "seamless": true,
+      "stuck": 0,
       "terms": [
         2
       ],
-      "writes": 15234
+      "writes": 5738
     }
   },
   {
@@ -348,12 +348,12 @@
     "mode": "cut",
     "gap_ms": 0,
     "capture": {
-      "hold_ms": 192,
-      "capture_ms": 1094,
-      "release_ms": 1019
+      "hold_ms": 261,
+      "capture_ms": 1685,
+      "release_ms": 1226
     },
-    "fork_start_ms": 7228,
-    "fork_wire_ms": 751,
+    "fork_start_ms": 8771,
+    "fork_wire_ms": 884,
     "talk_ms": null,
     "fork_talk_ms": null,
     "ok": true,
@@ -374,11 +374,11 @@
       "reconnects": 0,
       "said": [],
       "seamless": false,
-      "stuck": 2,
+      "stuck": 0,
       "terms": [
-        2
+        3
       ],
-      "writes": 16856
+      "writes": 6016
     }
   },
   {
@@ -386,18 +386,18 @@
     "mode": "cut",
     "gap_ms": 0,
     "capture": {
-      "hold_ms": 208,
-      "capture_ms": 964,
-      "release_ms": 1336
+      "hold_ms": 363,
+      "capture_ms": 1717,
+      "release_ms": 1576
     },
-    "fork_start_ms": 6560,
-    "fork_wire_ms": 622,
+    "fork_start_ms": 9360,
+    "fork_wire_ms": 728,
     "talk_ms": null,
     "fork_talk_ms": null,
     "ok": true,
     "audit": {
       "ahead": 0,
-      "errors": 0,
+      "errors": 1,
       "leaders": 1,
       "lost": 0,
       "members": 3,
@@ -410,13 +410,15 @@
         2
       ],
       "reconnects": 0,
-      "said": [],
+      "said": [
+        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
+      ],
       "seamless": false,
-      "stuck": 2,
+      "stuck": 1,
       "terms": [
         2
       ],
-      "writes": 18704
+      "writes": 7011
     }
   },
   {
@@ -424,12 +426,12 @@
     "mode": "cut",
     "gap_ms": 0,
     "capture": {
-      "hold_ms": 252,
-      "capture_ms": 1234,
-      "release_ms": 1183
+      "hold_ms": 360,
+      "capture_ms": 1394,
+      "release_ms": 1493
     },
-    "fork_start_ms": 7545,
-    "fork_wire_ms": 685,
+    "fork_start_ms": 9868,
+    "fork_wire_ms": 1182,
     "talk_ms": null,
     "fork_talk_ms": null,
     "ok": true,
@@ -449,12 +451,12 @@
       ],
       "reconnects": 0,
       "said": [],
-      "seamless": false,
-      "stuck": 2,
+      "seamless": true,
+      "stuck": 0,
       "terms": [
         2
       ],
-      "writes": 20360
+      "writes": 8135
     }
   }
 ]

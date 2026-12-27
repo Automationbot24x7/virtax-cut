@@ -1,0 +1,60 @@
+etcd: 4 members up in 32 s, reached by service
+naive #1   capture 5640 ms  fork 12389+1475 ms  {"writes":972,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconnec  CONSISTENT
+naive #2   capture 2690 ms  fork 11104+878  ms  {"writes":2031,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+naive #3   capture 2150 ms  fork 10646+861  ms  {"writes":3001,"lost":0,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconne  CONSISTENT
+naive #4   capture 3345 ms  fork 9211+882  ms  {"writes":3999,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconne  CONSISTENT
+naive #5   capture 4073 ms  fork 9873+923  ms  {"ok":false,"why":"the writer gave no state"}  BROKEN
+naive #6   capture 4390 ms  fork 10695+820  ms  {"writes":6105,"lost":6108,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reco  BROKEN
+naive #7   capture 3512 ms  fork 10244+1115 ms  {"writes":7224,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+naive #8   capture 3270 ms  fork 10804+965  ms  {"writes":8366,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":1,"original":{"reconne  CONSISTENT
+naive #9   capture 6818 ms  fork 8925+823  ms  {"writes":9443,"lost":9446,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reco  BROKEN
+naive #10  capture 3027 ms  fork 10399+970  ms  {"writes":10327,"lost":1,"ahead":0,"stuck":1,"reconnects":0,"errors":1,"original":{"reconn  BROKEN
+naive #11  capture 2091 ms  fork 9481+943  ms  {"writes":11566,"lost":0,"ahead":0,"stuck":0,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+naive #12  capture 2626 ms  fork 8817+744  ms  {"writes":11891,"lost":0,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconn  CONSISTENT
+naive with 0 ms between captures: 8 of 12 forks consistent
+removed etcd
+etcd: 4 members up in 27 s, reached by service
+naive #1   capture 4420 ms  fork 8179+730  ms  {"writes":1595,"lost":3,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconne  BROKEN
+naive #2   capture 2514 ms  fork 9420+897  ms  {"writes":2755,"lost":1,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconne  BROKEN
+naive #3   capture 2873 ms  fork 9029+827  ms  {"writes":3834,"lost":14,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconn  BROKEN
+naive #4   capture 2029 ms  fork 8317+714  ms  {"writes":5168,"lost":0,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+naive #5   capture 3104 ms  fork 9922+1280 ms  {"writes":6646,"lost":7,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconne  BROKEN
+naive #6   capture 3276 ms  fork 9642+848  ms  {"writes":8209,"lost":16,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconn  BROKEN
+naive #7   capture 3925 ms  fork 8963+804  ms  {"writes":9517,"lost":31,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconn  BROKEN
+naive #8   capture 2657 ms  fork 8511+792  ms  {"writes":10836,"lost":26,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"recon  BROKEN
+naive #9   capture 6291 ms  fork 8334+755  ms  {"writes":12071,"lost":3,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconn  BROKEN
+naive #10  capture 2915 ms  fork 8019+755  ms  {"writes":13377,"lost":3,"ahead":0,"stuck":1,"reconnects":0,"errors":0,"original":{"reconn  BROKEN
+naive #11  capture 2472 ms  fork 11304+998  ms  {"writes":14680,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconn  CONSISTENT
+naive #12  capture 2379 ms  fork 9764+1168 ms  {"writes":16061,"lost":2,"ahead":0,"stuck":1,"reconnects":0,"errors":1,"original":{"reconn  BROKEN
+naive with 0 ms between captures: 2 of 12 forks consistent
+removed etcd
+etcd: 4 members up in 24 s, reached by service
+naive #1   capture 5054 ms  fork 10166+749  ms  {"writes":1522,"lost":2,"ahead":0,"stuck":3,"reconnects":0,"errors":3,"original":{"reconne  BROKEN
+naive #2   capture 2036 ms  fork 9187+807  ms  {"writes":2608,"lost":0,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+naive #3   capture 2785 ms  fork 9700+921  ms  {"writes":3978,"lost":1,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reconne  BROKEN
+naive #4   capture 2508 ms  fork 9560+980  ms  {"writes":5172,"lost":0,"ahead":0,"stuck":2,"reconnects":0,"errors":2,"original":{"reconne  CONSISTENT
+naive #5   capture 3077 ms  fork 8450+882  ms  {"writes":6390,"lost":15,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconn  BROKEN
+naive #6   capture 3806 ms  fork 10337+1093 ms  {"writes":7403,"lost":3,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconne  BROKEN
+naive #7   capture 3846 ms  fork 9361+752  ms  {"writes":8669,"lost":29,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconn  BROKEN
+naive #8   capture 2352 ms  fork 8297+669  ms  {"writes":10168,"lost":3,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconn  BROKEN
+naive #9   capture 6686 ms  fork 9535+698  ms  {"writes":11672,"lost":5,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reconn  BROKEN
+naive #10  capture 3133 ms  fork 8168+789  ms  {"writes":13207,"lost":16,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"recon  BROKEN
+naive #11  capture 3016 ms  fork 8218+692  ms  {"writes":14833,"lost":40,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"recon  BROKEN
+naive #12  capture 2037 ms  fork 7068+674  ms  {"writes":16418,"lost":6,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconn  BROKEN
+naive with 0 ms between captures: 2 of 12 forks consistent
+removed etcd
+etcd: 4 members up in 22 s, reached by service
+naive #1   capture 5986 ms  fork 8794+795  ms  {"writes":1627,"lost":48,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reconn  BROKEN
+naive #2   capture 2448 ms  fork 8490+774  ms  {"writes":2935,"lost":6,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconne  BROKEN
+naive #3   capture 3512 ms  fork 9564+799  ms  {"writes":4027,"lost":30,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconn  BROKEN
+naive #4   capture 3345 ms  fork 10073+1031 ms  {"writes":5072,"lost":9,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconne  BROKEN
+naive #5   capture 3570 ms  fork 8727+688  ms  {"writes":6067,"lost":8,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"reconne  BROKEN
+naive #6   capture 2917 ms  fork 9124+837  ms  {"writes":7773,"lost":15,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconn  BROKEN
+naive #7   capture 2231 ms  fork 8004+754  ms  {"writes":9291,"lost":6,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconne  BROKEN
+naive #8   capture 2587 ms  fork 7645+710  ms  {"writes":10717,"lost":10,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"recon  BROKEN
+naive #9   capture 6742 ms  fork 7162+605  ms  {"writes":12137,"lost":73,"ahead":0,"stuck":3,"reconnects":0,"errors":1,"original":{"recon  BROKEN
+naive #10  capture 2344 ms  fork 8245+896  ms  {"writes":13490,"lost":6,"ahead":0,"stuck":3,"reconnects":0,"errors":2,"original":{"reconn  BROKEN
+naive #11  capture 2305 ms  fork 8316+852  ms  {"writes":14880,"lost":2,"ahead":0,"stuck":2,"reconnects":0,"errors":0,"original":{"reconn  BROKEN
+naive #12  capture 2058 ms  fork 7096+773  ms  {"writes":16395,"lost":3,"ahead":0,"stuck":3,"reconnects":0,"errors":0,"original":{"reconn  BROKEN
+naive with 0 ms between captures: 0 of 12 forks consistent
+removed etcd

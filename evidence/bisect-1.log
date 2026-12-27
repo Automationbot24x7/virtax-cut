@@ -1,20 +1,20 @@
-ledger ledger: 3 nodes up in 19 s, reached by service
-cut 6a79d470ca at 10:50:26 UTC, in 17576 ms; 1 kept
-cut 6e98a312ea at 10:50:43 UTC, in 4185 ms; 2 kept
-cut 7075266e14 at 10:50:51 UTC, in 3661 ms; 3 kept
-cut 7252024550 at 10:50:59 UTC, in 2501 ms; 4 kept
-n2 adds one more than it is sent from 10:51:09 UTC on
-cut 742ed6a1b6 at 10:51:07 UTC, in 2647 ms; 5 kept
-cut 760baed3af at 10:51:15 UTC, in 2209 ms; 6 kept
-cut 77e88ea38a at 10:51:23 UTC, in 3868 ms; 7 kept
-cut 79c55356de at 10:51:31 UTC, in 3481 ms; 8 kept
-cut 7ba21ff13c at 10:51:39 UTC, in 3855 ms; 9 kept
-9 cuts of ledger, from 10:50:26 to 10:51:39 UTC
-  cut   1 of 9 6a79d470ca 10:50:26    4616 transfers  off by        0  torn 0  errors 0  GOOD
-  cut   9 of 9 7ba21ff13c 10:51:39   66889 transfers  off by    11443  torn 0  errors 0  BAD
-  cut   5 of 9 742ed6a1b6 10:51:07   36803 transfers  off by        0  torn 0  errors 0  GOOD
-  cut   7 of 9 77e88ea38a 10:51:23   54394 transfers  off by     7137  torn 0  errors 0  BAD
-  cut   6 of 9 760baed3af 10:51:15   45525 transfers  off by     4331  torn 0  errors 0  BAD
-it went wrong between 10:51:07 and 10:51:15 UTC, found with 5 forks
-  last good: vx-cut fork 742ed6a1b6 --name NAME
-  first bad: vx-cut fork 760baed3af --name NAME
+ledger ledger: 3 nodes up in 16 s, reached by service
+cut 212784d5fd at 10:57:37 UTC, in 3597 ms; 1 kept
+cut 23046889a5 at 10:57:45 UTC, in 2139 ms; 2 kept
+cut 24e13cd3f7 at 10:57:53 UTC, in 2018 ms; 3 kept
+cut 26be2053ca at 10:58:01 UTC, in 2022 ms; 4 kept
+cut 289ae87868 at 10:58:09 UTC, in 2092 ms; 5 kept
+n2 adds one more than it is sent from 10:58:19 UTC on
+cut 2a77cae10f at 10:58:17 UTC, in 2263 ms; 6 kept
+cut 2c54885439 at 10:58:25 UTC, in 1931 ms; 7 kept
+cut 2e317e2775 at 10:58:33 UTC, in 1849 ms; 8 kept
+cut 300e637ef0 at 10:58:41 UTC, in 2018 ms; 9 kept
+9 cuts of ledger, from 10:57:37 to 10:58:41 UTC
+  cut   1 of 9 212784d5fd 10:57:37    5606 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   9 of 9 300e637ef0 10:58:41   72361 transfers  off by    10503  torn 0  errors 0  BAD
+  cut   5 of 9 289ae87868 10:58:09   38027 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   7 of 9 2c54885439 10:58:25   54181 transfers  off by     4198  torn 0  errors 0  BAD
+  cut   6 of 9 2a77cae10f 10:58:17   46486 transfers  off by        0  torn 0  errors 0  GOOD
+it went wrong between 10:58:17 and 10:58:25 UTC, found with 5 forks
+  last good: vx-cut fork 2a77cae10f --name NAME
+  first bad: vx-cut fork 2c54885439 --name NAME

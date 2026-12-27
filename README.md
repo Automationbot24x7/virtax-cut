@@ -59,23 +59,30 @@ service. Each row is a set of capture-fork-audit rounds; the files are in [evide
 | 3 | `cut` | 30 of 30 | 0 |
 | 3 | `cut`, 200 ms between one machine's capture and the next | 10 of 10 | 0 |
 | 8 | `cut` (56 connections) | 5 of 5 | 0 |
-| 3 | one after the other, each point waited for (what a script does) | 0 of 15 | 7,675,569 missing |
-| 8 | one after the other, each point waited for | 0 of 3 | 28,834,088 missing |
+| 3 | one after the other, each point waited for (what a script does) | 0 of 15 | 7,802,316 missing |
+| 8 | one after the other, each point waited for | 0 of 3 | 20,247,248 missing |
 | 3 | pause every machine, capture, resume | 10 of 10 | 0 |
-| 3 | one after the other, not waited for (33 ms for all three) | 10 of 10 | 0 |
+| 3 | one after the other, not waited for (26 ms for all three) | 8 of 10 | 3,658,152 missing |
+
+An earlier version did not pass this. The one of 26 December failed all five rounds with eight nodes:
+the first hold broke a connection in the original that was half open just then, and the books were
+wrong from there on, in the original as well as in its forks. What was wrong, and what is done now, is
+under [How it works](#how-it-works); those rounds are in
+[evidence/earlier/26-december](evidence/earlier/26-december).
 
 In every fork with sound books, every connection was one opened before the capture: no node
-reconnected, and no node saw a reset. The live ledger was audited after every set but the
-last and its books were sound each time.
+reconnected, and no node saw a reset. The live ledger was audited after every set and its books were
+sound each time.
 
 Pausing works too, and is the honest rival: it needs nothing in the machines. It gives points that
 fit together, but not forks that keep their connections; those are `cut`'s address layer, which
 these forks have as well.
 
-The last row is luck. The capture call answers before the machine has been stopped and its memory
-taken, so three calls sent back to back stop all three machines at nearly the same instant. Nothing
-promises it: with 100 ms or 300 ms between the calls ([evidence/earlier](evidence/earlier)) it was 0
-of 4 both times. `cut` does not depend on timing, because of how its points are taken.
+The last row is luck, and luck runs out. The capture call answers before the machine has been stopped
+and its memory taken, so three calls sent back to back stop all three machines at nearly the same
+instant. Nothing promises it: other sets gave 10 of 10 and 7 of 10, and with 100 ms or 300 ms between
+the calls it was 0 of 4 both times ([evidence/earlier](evidence/earlier)). `cut` does not depend on
+timing, because of how its points are taken.
 
 ### A real system: etcd
 
@@ -86,20 +93,21 @@ The check script asks the fork's own cluster for every key.
 | How the points were taken | Sound | Lost acknowledged writes | Fork did not answer |
 |---|---|---|---|
 | `cut` | 36 of 36 | none | none |
-| one after the other, each point waited for | 13 of 30 | 7 forks, 1 to 4 writes each | 10 forks |
+| one after the other, each point waited for | 37 of 78 | 34 forks, 1 to 73 writes each | 7 forks |
 
 Sound means: no acknowledged write is missing, the cluster holds no write that was never sent, all
 three members answer and agree on one leader. In all 36 `cut` forks the writer still had the three
 connections it had before the capture, and 34 were still in the original's raft term.
 
-A torn etcd is harder to see than a torn ledger: etcd repairs much of it, which is why 13 plain
-forks passed, and how many do varies a lot from one set to the next (5 of 6, 2 of 12, 6 of 12). The
-10 forks that did not answer were all in one set. Why is not known: eight more forks made to find
-out all kept running.
+A torn etcd is harder to see than a torn ledger: etcd repairs much of it, which is why 37 plain
+forks passed, and how many do varies a lot from one set to the next, from 9 of 10 to 0 of 12. In
+three of the 7 forks that did not answer, the state of the machines was looked at: one of them had
+stopped each time ([evidence](evidence/etcd-naive-4-silent.log)). Why was not caught. It happened to no
+fork made by `cut`.
 
-What the table does not show: in 34 of the 36 `cut` forks, one to three of the requests that were on
+What the table does not show: in 10 of the 36 `cut` forks, one or two of the requests that were on
 their way at the capture were still waiting for an answer after 15 s. A fork's members are held for
-about 7 s on the test server, etcd closes a connection to a peer that has said nothing for 5 s, and
+about 10 s on the test server, etcd closes a connection to a peer that has said nothing for 5 s, and
 what was on its way over that connection is not sent again. A client has to be ready to send such a
 request again, as with any etcd. How long a fork is held is the test server's doing: see the next
 section.
@@ -107,16 +115,16 @@ section.
 ### Finding when it went wrong
 
 `vx-cut ledger fault` gives a node a bug: it adds one more than it was sent. With nine cuts taken
-eight seconds apart and the bug put in at 10:51:09:
+eight seconds apart and the bug put in at 10:58:19:
 
 ```
-9 cuts of ledger, from 10:50:26 to 10:51:39 UTC
-  cut   1 of 9 6a79d470ca 10:50:26    4616 transfers  off by        0  torn 0  errors 0  GOOD
-  cut   9 of 9 7ba21ff13c 10:51:39   66889 transfers  off by    11443  torn 0  errors 0  BAD
-  cut   5 of 9 742ed6a1b6 10:51:07   36803 transfers  off by        0  torn 0  errors 0  GOOD
-  cut   7 of 9 77e88ea38a 10:51:23   54394 transfers  off by     7137  torn 0  errors 0  BAD
-  cut   6 of 9 760baed3af 10:51:15   45525 transfers  off by     4331  torn 0  errors 0  BAD
-it went wrong between 10:51:07 and 10:51:15 UTC, found with 5 forks
+9 cuts of ledger, from 10:57:37 to 10:58:41 UTC
+  cut   1 of 9 212784d5fd 10:57:37    5606 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   9 of 9 300e637ef0 10:58:41   72361 transfers  off by    10503  torn 0  errors 0  BAD
+  cut   5 of 9 289ae87868 10:58:09   38027 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   7 of 9 2c54885439 10:58:25   54181 transfers  off by     4198  torn 0  errors 0  BAD
+  cut   6 of 9 2a77cae10f 10:58:17   46486 transfers  off by        0  torn 0  errors 0  GOOD
+it went wrong between 10:58:17 and 10:58:25 UTC, found with 5 forks
 ```
 
 Tried three times, with the bug put in early, halfway and late, the answer was each time the eight
@@ -132,8 +140,8 @@ once, someone else letting go halfway through one, a member that tries another's
 held, a fork given the original's name, and points taken without a hold but labelled as a cut's. Each
 is refused, and the original's books are sound afterwards. It also opens connections all through the
 moment a hold begins, some of them half open just then, and closes others during it with their last
-words still to send. None of it may be lost, in the original or in the fork. All 28 checks pass, with the guest service and without it
-([evidence](evidence)/cluster-*.log).
+words still to send. None of it may be lost, in the original or in the fork. All 28 checks pass, with
+the guest service and without it ([evidence](evidence)/cluster-*.log).
 
 ## What a cut costs the environment
 
@@ -146,25 +154,28 @@ On the test server, medians over the 30 ledger rounds:
 
 | | |
 |---|---|
-| Holding three members | 55 ms |
-| Capturing them, each point waited for | 0.8 s |
-| Letting them go | 0.9 s |
-| Until every connection of the original has carried something again | 0.4 s |
-| Fork: machines started, guest service told | 4.7 s |
-| Fork: new address maps on every member, then let go | 0.6 s |
-| Until every connection of the fork has carried something again | 0.8 s |
+| Holding three members | 78 ms |
+| Capturing them, each point waited for | 0.9 s |
+| Letting them go | 1.1 s |
+| Until every connection of the original has carried something again | 0.9 s |
+| Fork: machines started, guest service told | 6.5 s |
+| Fork: new address maps on every member, then let go | 0.7 s |
+| Until every connection of the fork has carried something again | 1.1 s |
 
-So the original is silent for about 2 s, and a fork for 5 to 7 s after it is asked for. Any timeout in
+So the original is silent for 2 to 3 s, and a fork for 7 to 9 s after it is asked for. Any timeout in
 the environment that is shorter fires, as it would on a network that went quiet for as long. etcd
 closes a peer connection after 5 s without a word and elects a leader after 1 s by default, which
 is why the example raises its election timeout and why some requests in its forks waited.
 
-The first cut of an environment takes longer, since all of its memory is new to virtax: up to 18 s
-for the first of nine, and 2 to 4 s for those after it. An original whose timeouts are shorter than
-that will notice the first.
+The first cut of an environment takes longer, since all of its memory is new to virtax: 3 to 4 s for
+the first of nine and about 2 s for those after it, and once 18 s for a first one on an earlier day.
+An original whose timeouts are shorter than that will notice the first.
+
+More members take longer, on two processors above all. With eight, the original was held for 7 to 12 s
+(24 s the first time), and a fork was let go 25 to 30 s after it was asked for.
 
 These numbers are from a small rented VM in which virtax runs inside another VM: three levels of
-virtualisation, two processors shared by up to sixteen machines. How much of a fork's 5 s is the
+virtualisation, two processors shared by up to sixteen machines. How much of a fork's 7 s is the
 server and how much is `cut` was measured, three machines at once with the ledger running beside
 them ([evidence/fork-time](evidence/fork-time)):
 
@@ -198,7 +209,7 @@ message crosses it, so there are none to record.) Then every member is let go. T
 running throughout; only what they say to each other waits.
 
 **A hold is a quiet network, not a broken one.** The obvious way to keep a packet in is to drop it
-where it leaves. This project did, until a run with eight machines lost a connection in the original:
+where it leaves. This project did, until the run with eight machines lost a connection in the original:
 the kernel tells the sender of a packet dropped there, and takes a connection whose handshake it
 could not answer for as lost. Any that was half open when the hold began was gone a second later. So a
 held packet is sent instead, to an address of the member's own loopback net where a rule drops it on
@@ -208,9 +219,9 @@ when there is no other: a machine started from a point is without its routes for
 sends just then would be told so. `tests/cluster.sh` has these cases.
 
 **What a hold covers.** The virtual addresses, and the other members' real ones, for a program that
-found out one of those. It does not cover IPv6, multicast, packets a member forwards for others, or a service outside the environment that
-two members both write to and read from: a message that goes round that way can tear a cut, and
-nothing would tell. Such a service belongs in the environment.
+found out one of those. It does not cover IPv6, multicast, packets a member forwards for others, or a
+service outside the environment that two members both write to and read from: a message that goes
+round that way can tear a cut, and nothing would tell. Such a service belongs in the environment.
 
 **A hold has an end.** A member told to hold is given a lease (60 s unless said). If nobody lets
 it go, because the caller died, it lets itself go. That alone would be a trap: a capture that
@@ -231,10 +242,10 @@ are points taken without a hold (`--mode naive`), unless `vx-cut fork` is told `
 
 **Back soon after a hold.** TCP sends again what a hold dropped, but waits twice as long before every
 try, so after a long hold the next one can be many seconds off. Members have that wait capped at a
-second (`tcp_rto_max_ms`), and the number of tries raised to match. After holds of 10 to 14 s, the
-original's connections were all talking again within 0.9 s in 12 of 12 rounds. The same program
-without the cap took 2.3 to 3.4 s in 3 of 8, and was as quick in the others: without it, it is a
-matter of when the next try happens to be due (`evidence/long-hold-*.json`).
+second (`tcp_rto_max_ms`), and the number of tries raised to match. After holds of 10 to 12 s,
+every connection of the original was talking again within 1.2 s, and every one of the fork within
+1.4 s, in 12 of 12 rounds. The same program without the cap took 2 to 12 s in the original and 7 to
+12 s in the fork, in all of 8 rounds (`evidence/long-hold-*.json`).
 Two kinds of connection have a number of tries of their own, raised too. With the kernel's own and the
 cap, one that was being opened was given up 7 s into a hold, and one its program had closed with bytes
 still to send lost those bytes after 2 s.
@@ -357,8 +368,11 @@ Each of these cost time, and may save someone else's.
 - `examples/etcd/`: the etcd environment, its writer and its check.
 - `src/bisect.rs`: the search for the first bad cut.
 - `evidence/`: the recorded rounds behind the tables above, and `summary.py`, which works the tables
-  out from them. `evidence/earlier/` has those of earlier versions, with the same outcome for `cut`
-  and other numbers for the rest.
+  out from them. The ledger, the long holds and `cluster-*.log` are of commit `be3f0d2`; etcd and
+  bisect were run on the one before it, which differs only in how strictly the ledger judges itself.
+  `evidence/earlier/` has the rounds of earlier versions. In those of 26 December `cut` failed with
+  eight nodes (see above), and one bisect of three stopped at its first cut, whose fork had broken
+  connections; in the others `cut` passed every round. The numbers for the rest differ.
 
 Tests: `cargo test --workspace` (the audit's judgement, the environment file, the search, what a fork
 says of how it woke; 18 tests) and, on a cluster, `tests/cluster.sh`.

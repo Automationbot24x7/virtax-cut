@@ -4,23 +4,24 @@
     "mode": "cut",
     "gap_ms": 4000,
     "capture": {
-      "hold_ms": 46,
-      "capture_ms": 10694,
-      "release_ms": 854
+      "hold_ms": 82,
+      "capture_ms": 10916,
+      "release_ms": 1241
     },
-    "fork_start_ms": 5012,
-    "fork_wire_ms": 656,
-    "talk_ms": 592,
-    "fork_talk_ms": 1056,
+    "fork_start_ms": 8034,
+    "fork_wire_ms": 832,
+    "talk_ms": 1107,
+    "fork_talk_ms": 1196,
     "ok": true,
     "audit": {
       "errors": [],
+      "idle": [],
       "off_by": 0,
       "ok": true,
       "reconnected": [],
       "settled": true,
       "torn": [],
-      "transfers": 19600
+      "transfers": 16412
     }
   },
   {
@@ -28,23 +29,24 @@
     "mode": "cut",
     "gap_ms": 4000,
     "capture": {
-      "hold_ms": 81,
-      "capture_ms": 9790,
-      "release_ms": 773
+      "hold_ms": 85,
+      "capture_ms": 9725,
+      "release_ms": 1103
     },
-    "fork_start_ms": 5720,
-    "fork_wire_ms": 723,
-    "talk_ms": 383,
-    "fork_talk_ms": 964,
+    "fork_start_ms": 8277,
+    "fork_wire_ms": 797,
+    "talk_ms": 674,
+    "fork_talk_ms": 1000,
     "ok": true,
     "audit": {
       "errors": [],
+      "idle": [],
       "off_by": 0,
       "ok": true,
       "reconnected": [],
       "settled": true,
       "torn": [],
-      "transfers": 42686
+      "transfers": 40685
     }
   },
   {
@@ -52,23 +54,24 @@
     "mode": "cut",
     "gap_ms": 4000,
     "capture": {
-      "hold_ms": 57,
-      "capture_ms": 9027,
-      "release_ms": 874
+      "hold_ms": 117,
+      "capture_ms": 9299,
+      "release_ms": 1038
     },
-    "fork_start_ms": 4996,
-    "fork_wire_ms": 614,
-    "talk_ms": 824,
-    "fork_talk_ms": 912,
+    "fork_start_ms": 7700,
+    "fork_wire_ms": 957,
+    "talk_ms": 883,
+    "fork_talk_ms": 1213,
     "ok": true,
     "audit": {
       "errors": [],
+      "idle": [],
       "off_by": 0,
       "ok": true,
       "reconnected": [],
       "settled": true,
       "torn": [],
-      "transfers": 65373
+      "transfers": 63642
     }
   },
   {
@@ -76,23 +79,24 @@
     "mode": "cut",
     "gap_ms": 4000,
     "capture": {
-      "hold_ms": 40,
-      "capture_ms": 11974,
-      "release_ms": 629
+      "hold_ms": 93,
+      "capture_ms": 9447,
+      "release_ms": 860
     },
-    "fork_start_ms": 5326,
-    "fork_wire_ms": 714,
-    "talk_ms": 504,
-    "fork_talk_ms": 1018,
+    "fork_start_ms": 7826,
+    "fork_wire_ms": 724,
+    "talk_ms": 939,
+    "fork_talk_ms": 1339,
     "ok": true,
     "audit": {
       "errors": [],
+      "idle": [],
       "off_by": 0,
       "ok": true,
       "reconnected": [],
       "settled": true,
       "torn": [],
-      "transfers": 88297
+      "transfers": 88087
     }
   }
 ]

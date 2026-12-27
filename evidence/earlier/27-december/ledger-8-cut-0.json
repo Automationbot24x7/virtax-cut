@@ -1,0 +1,122 @@
+[
+  {
+    "round": 1,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 992,
+      "capture_ms": 5698,
+      "release_ms": 7479
+    },
+    "fork_start_ms": 18734,
+    "fork_wire_ms": 14318,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 46397
+    }
+  },
+  {
+    "round": 2,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 1120,
+      "capture_ms": 2204,
+      "release_ms": 5324
+    },
+    "fork_start_ms": 13070,
+    "fork_wire_ms": 17100,
+    "talk_ms": 3881,
+    "fork_talk_ms": 5272,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 163671
+    }
+  },
+  {
+    "round": 3,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 903,
+      "capture_ms": 2767,
+      "release_ms": 4887
+    },
+    "fork_start_ms": 12369,
+    "fork_wire_ms": 14833,
+    "talk_ms": 3038,
+    "fork_talk_ms": 5691,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 244474
+    }
+  },
+  {
+    "round": 4,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 543,
+      "capture_ms": 2513,
+      "release_ms": 5034
+    },
+    "fork_start_ms": 12253,
+    "fork_wire_ms": 12642,
+    "talk_ms": 3245,
+    "fork_talk_ms": 4616,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 328081
+    }
+  },
+  {
+    "round": 5,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 483,
+      "capture_ms": 2272,
+      "release_ms": 5209
+    },
+    "fork_start_ms": 12354,
+    "fork_wire_ms": 12997,
+    "talk_ms": 2907,
+    "fork_talk_ms": 5683,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 434228
+    }
+  }
+]

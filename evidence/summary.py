@@ -25,7 +25,7 @@ for name in ("3-cut-0", "3-cut-200", "8-cut-0", "3-naive-0", "8-naive-0", "3-pau
           f"sound but reconnected {again}  captures {span:.0f} ms")
 
 for mode in ("cut", "naive"):
-    sets = [good(rounds(f"etcd-{mode}-{n}.json")) for n in (1, 2, 3)]
+    sets = [good(rounds(f.name)) for f in sorted(HERE.glob(f"etcd-{mode}-*.json"))]
     rs = rounds(f"etcd-{mode}-*.json")
     # A cluster that did not answer has no members in its status. Its reads failed, so what it lost
     # is not known, and the check counts every write as missing.

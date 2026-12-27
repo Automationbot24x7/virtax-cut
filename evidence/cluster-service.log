@@ -1,6 +1,6 @@
 ledger trial: 2 nodes up in 13 s, reached by service
-  n1 mch_21f8ab8622c35ebc613f at 10.64.0.2 as 10.200.0.1
-  n2 mch_487b5c0d888ad2fc9e4f at 10.64.0.3 as 10.200.0.2
+  n1 mch_f19c9df2dd5077d796be at 10.64.0.2 as 10.200.0.1
+  n2 mch_d3e7359a2dccee8b0147 at 10.64.0.3 as 10.200.0.2
 ok    a fork's books are sound
 ok    and a fork of the fork's
 ok    a fork with the original's own name is refused
@@ -16,11 +16,17 @@ ok    a cut that outlasts its lease is refused
 ok    and its points are gone
 ok    and one that leaves too little of it for a fork
 ok    a second cut at the same time is refused
-ok    a held member cannot go round the hold by a real address
 ok    and the first is not disturbed
+ok    a held member cannot go round the hold by a real address
 ok    its fork is sound
+ok    connections half open when a hold begins are not lost
+ok    nor are those opened while it does
+ok    nor the last words of those closed during it
+ok    in a fork the half-open ones are not lost either
+ok    nor are the others
+ok    nor the last words
 ok    points taken without a hold are not forked unasked
 ok    nor with a false label: they are found out when they wake
 ok    and that fork is gone
 ok    after all this the original's books are sound
-22 passed, 0 failed (reached by service)
+28 passed, 0 failed (reached by service)

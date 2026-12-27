@@ -19,29 +19,46 @@ command -v nft >/dev/null 2>&1 || apk add --no-cache nftables >/dev/null 2>&1 \
 # every member has its new maps. A member let go earlier would send to a peer that
 # does not yet know its new address, and that peer would answer with a reset.
 # The empty chain says whose hold it is; it is the caller's from now on.
-DROPS="ip daddr $VNET drop"
-for p in $PEERS; do DROPS="$DROPS
-    ip daddr ${p##*=} drop"; done
+#
+# A held packet is not dropped on its way out. The kernel tells the sender of a packet that is, and
+# takes a connection it could not answer for as lost: one that was just being opened would be gone a
+# second into a hold. The packet is sent to an address of this machine where nothing takes it.
+SINK=127.99.117.116
+HELD="ip daddr $VNET ip daddr set $SINK notrack"
+for p in $PEERS; do HELD="$HELD
+    ip daddr ${p##*=} ip daddr set $SINK notrack"; done
 nft -f - <<EOF
+table ip cutsink {}
+delete table ip cutsink
+table ip cutsink {
+  chain in {
+    type filter hook prerouting priority -400; policy accept;
+    ip daddr $SINK drop
+  }
+}
 table ip cuthold {}
 delete table ip cuthold
 table ip cuthold {
   chain by_$HOLDER {
   }
   chain out {
-    type filter hook output priority -350; policy accept;
+    type route hook output priority -350; policy accept;
     oifname "lo" accept
-    $DROPS
+    $HELD
   }
 }
 EOF
 
-# What a hold drops, TCP sends again, waiting twice as long before every try, up to two minutes.
+# What a hold swallows, TCP sends again, waiting twice as long before every try, up to two minutes.
 # Try once a second at least, so that a connection is back soon after it is let go; and since a
-# connection is given up after so many tries, allow the most tries there are. A kernel older than
-# 6.15 cannot be told the first, and is then not told the second: it would be hours.
+# connection is given up after so many tries, allow the most tries there are: 255 for an open one,
+# 127 for one being opened. The answer to a new one is not sent once a second but still waits twice
+# as long every time, and 7 tries of it are four minutes too. A kernel older than 6.15 cannot be told
+# the first, and is then not told the others: it would be hours.
 if [ -e /proc/sys/net/ipv4/tcp_rto_max_ms ]; then
   echo 255 > /proc/sys/net/ipv4/tcp_retries2 2>/dev/null || true
+  echo 127 > /proc/sys/net/ipv4/tcp_syn_retries 2>/dev/null || true
+  echo 7 > /proc/sys/net/ipv4/tcp_synack_retries 2>/dev/null || true
   echo 1000 > /proc/sys/net/ipv4/tcp_rto_max_ms 2>/dev/null || true
 fi
 

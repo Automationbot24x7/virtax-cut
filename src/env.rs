@@ -553,15 +553,18 @@ async fn hold(
         vx::call::<_, HoldAnswer>(client, &member.machine, "Hold", &request, false).await.map(|_| ())
     } else {
         let mut script = format!(
-            // `create` fails when the table is there: then the member is held already.
+            // `create` fails when the table is there: then the member is held already. Held packets
+            // go to the address `cutnet.sh` drops them at; it says why.
             "set -e; nft -f - <<EOF\n\
              create table ip cuthold\n\
              add chain ip cuthold by_{holder}\n\
-             add chain ip cuthold out {{ type filter hook output priority -350; policy accept; }}\n\
+             add chain ip cuthold out {{ type route hook output priority -350; policy accept; }}\n\
              add rule ip cuthold out oifname \"lo\" accept\n",
         );
         for to in std::iter::once(&env.vnet).chain(&reals) {
-            script.push_str(&format!("add rule ip cuthold out ip daddr {to} drop\n"));
+            script.push_str(&format!(
+                "add rule ip cuthold out ip daddr {to} ip daddr set 127.99.117.116 notrack\n"
+            ));
         }
         script.push_str("EOF\n");
         if lease_ms > 0 {

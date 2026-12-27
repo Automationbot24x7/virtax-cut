@@ -59,15 +59,21 @@ struct Service {
 
 type Shared = Arc<Service>;
 
+/// Where held packets go: an address of the machine's own loopback net that nothing else uses.
+const SINK: &str = "127.99.117.116";
+
 /// Makes TCP in this machine quick to speak again after a silence.
 ///
-/// What a hold drops, TCP sends again, and it waits twice as long before every try, up to two
+/// What a hold swallows, TCP sends again, and it waits twice as long before every try, up to two
 /// minutes: after a hold of some seconds the next try can be as many seconds away. With these a
 /// connection tries at least once a second, so it is back within a second of being let go.
 ///
 /// A connection is given up after a number of tries, not a time, so that number goes up with it:
 /// at one a second the kernel's own 15 would end every connection some 13 seconds into a hold.
-/// 255 is the most there is, a little over four minutes.
+/// 255 is the most there is, a little over four minutes. A connection that is being opened has a
+/// number of its own, 6, and would be given up 7 seconds into a hold: 127 is the most for that.
+/// The answer to a new connection is not sent once a second but still waits twice as long every
+/// time, so 7 tries of it are four minutes too.
 fn quick_to_speak_again() {
     // A kernel older than 6.15 has no tcp_rto_max_ms, and does without. It keeps its number of tries
     // too: 255 of them with two minutes between would be hours.
@@ -77,6 +83,8 @@ fn quick_to_speak_again() {
     for (name, value) in [
         // First, so that there is no moment with short waits and few tries.
         ("tcp_retries2", "255"),
+        ("tcp_syn_retries", "127"),
+        ("tcp_synack_retries", "7"),
         ("tcp_rto_max_ms", "1000"),
     ] {
         if let Err(error) = std::fs::write(format!("/proc/sys/net/ipv4/{name}"), value) {
@@ -164,7 +172,7 @@ impl Service {
     }
 
     /// Whether the kernel holds this member now. The kernel is asked, not this program's memory:
-    /// it is the kernel that drops the packets.
+    /// it is the kernel that keeps the packets in.
     async fn held(&self) -> bool {
         self.tool("usr/sbin/nft")
             .args(["list", "table", "ip", "cuthold"])
@@ -175,6 +183,14 @@ impl Service {
             .is_ok_and(|status| status.success())
     }
 
+    /// Keeps this member's packets to the others in.
+    ///
+    /// They are not dropped on their way out. The kernel tells the sender of a packet that is, and
+    /// takes a connection it could not answer for as lost: one that was just being opened would be
+    /// gone a second into a hold. They are sent to an address of this machine where nothing takes
+    /// them, which to the sender looks like a network that says nothing.
+    ///
+    /// What drops them there stays when the hold goes: a packet on its way then must not arrive.
     async fn hold<'a>(
         &self,
         vnet: &'a str,
@@ -182,13 +198,21 @@ impl Service {
     ) -> Result<(), Status> {
         // Said so that saying it twice is the same as saying it once.
         let mut script = String::from(
+            "add table ip cutsink\n\
+             add chain ip cutsink in { type filter hook prerouting priority -400; policy accept; }\n\
+             flush chain ip cutsink in\n",
+        );
+        script.push_str(&format!("add rule ip cutsink in ip daddr {SINK} drop\n"));
+        script.push_str(
             "add table ip cuthold\n\
-             add chain ip cuthold out { type filter hook output priority -350; policy accept; }\n\
+             add chain ip cuthold out { type route hook output priority -350; policy accept; }\n\
              flush chain ip cuthold out\n\
              add rule ip cuthold out oifname \"lo\" accept\n",
         );
         for to in std::iter::once(vnet).chain(reals.map(String::as_str)) {
-            script.push_str(&format!("add rule ip cuthold out ip daddr {to} drop\n"));
+            script.push_str(&format!(
+                "add rule ip cuthold out ip daddr {to} ip daddr set {SINK} notrack\n"
+            ));
         }
         self.nft(&script).await
     }

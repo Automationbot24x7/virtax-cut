@@ -24,6 +24,18 @@ sound() {
 }
 cuts() { "$cut" ls | awk -v of="$1," '$1 == "cut" && $6 == of { print substr($2, 1, length($2) - 1) }'; }
 unfinished() { "$cut" ls | awk '/not finished/ { print substr($2, 1, length($2) - 1) }'; }
+machine() { "$cut" members "$1" | awk -v name="$2" '$1 == name { print $2 }'; }
+inside() { vx machine exec "$1" --no-terminal -- sh -c "$2"; }
+# nft in a machine: its own, or the guest service's.
+nft_in() {
+  inside "$1" "s=/virtax/services/cut; if command -v nft >/dev/null; then nft '$2'; else
+    \$s/lib/ld-musl-*.so.1 --library-path \$s/lib:\$s/usr/lib \$s/usr/sbin/nft '$2'; fi"
+}
+# What became of the connections of knock.py in a machine: waits until it has written that down.
+knocked() {
+  for _ in $(seq 1 60); do said=$(inside "$1" "cat $2 2>/dev/null") && break; sleep 1; done
+  [ "$(printf '%s' "$said" | jq .ok 2>/dev/null)" = true ] && ok "$3" || bad "$3" "$said"
+}
 clean() {
   for e in "$env-a" "$env-b" "$env"; do "$cut" destroy "$e" >/dev/null 2>&1; done
   for c in $(cuts "$env") $(cuts "$env-a"); do "$cut" forget "$c" >/dev/null 2>&1; done
@@ -98,17 +110,51 @@ refused "of the hold, and a fork needs" "and one that leaves too little of it fo
 first=$!
 sleep 2
 refused "holding the environment" "a second cut at the same time is refused" "$cut" capture "$env"
-# Meanwhile a member tries the other's real address, past the virtual one.
-n1=$("$cut" members "$env" | awk '$1 == "n1" { print $2 }')
+# Meanwhile a member tries the other's real address, past the virtual one. The other listens until
+# after the hold, when the same must arrive, or this would prove nothing.
+n1=$(machine "$env" n1) n2=$(machine "$env" n2)
 real=$("$cut" members "$env" | awk '$1 == "n2" { print $4 }')
-refused "not permitted" "a held member cannot go round the hold by a real address" \
-  vx machine exec "$n1" --no-terminal -- python3 -c \
-  "import socket; socket.socket(socket.AF_INET, socket.SOCK_DGRAM).sendto(b'x', ('$real', 9))"
+say() { inside "$n1" "python3 -c \"import socket; socket.socket(socket.AF_INET, socket.SOCK_DGRAM).sendto(b'$1', ('$real', 9998))\""; }
+inside "$n2" "nohup python3 -c \"import socket
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind(('0.0.0.0', 9998)); s.settimeout(40)
+open('/tmp/heard', 'wb').write(s.recv(9))\" >/dev/null 2>&1 &"
+sleep 1
+say held
 if wait "$first"; then ok "and the first is not disturbed"; else bad "the first cut failed" "$(cat /tmp/cut-trial-first)"; fi
+say free; sleep 1
+heard=$(inside "$n2" "cat /tmp/heard")
+[ "$heard" = free ] && ok "a held member cannot go round the hold by a real address" \
+  || bad "a held member was heard at a real address, or nothing was" "$heard"
 both=$(awk '{ print $2; exit }' /tmp/cut-trial-first)
 "$cut" fork "$both" --name "$env-a" >/dev/null && sleep 2
 sound "$env-a" "its fork is sound"
 "$cut" destroy "$env-a" >/dev/null; "$cut" forget "$both" >/dev/null
+
+# Connections that are just being opened when the hold begins, in every stage of it. For some the
+# last step of the handshake is lost first, so that n1 has them half open; the others start while the
+# hold does. None may be lost, not in the original and not in a fork.
+for m in "$n1" "$n2"; do
+  inside "$m" "echo $(base64 "$(dirname "$0")/knock.py" | tr -d '\n') | base64 -d > /tmp/knock.py"
+done
+vip=$("$cut" members "$env" | awk '$1 == "n1" { print $3 }')
+inside "$n1" "nohup python3 /tmp/knock.py serve >/dev/null 2>&1 &"
+sleep 1
+nft_in "$n2" "table ip knock { chain out { type filter hook output priority -360; ip daddr $vip tcp dport 9999 tcp flags & syn == 0 drop; }; }"
+inside "$n2" "nohup python3 /tmp/knock.py $vip 0.5 90 /tmp/half-open.json >/dev/null 2>&1 &"
+sleep 1
+inside "$n2" "nohup python3 /tmp/knock.py $vip 6 90 /tmp/opening.json >/dev/null 2>&1 &"
+"$cut" capture "$env" --gap-ms 15000 >/tmp/cut-trial-first 2>&1 &
+first=$!
+sleep 4
+nft_in "$n2" "delete table ip knock"
+wait "$first" || bad "the cut failed" "$(cat /tmp/cut-trial-first)"
+knocked "$n2" /tmp/half-open.json "connections half open when a hold begins are not lost"
+knocked "$n2" /tmp/opening.json "nor are those opened while it does"
+opening=$(awk '{ print $2; exit }' /tmp/cut-trial-first)
+"$cut" fork "$opening" --name "$env-a" >/dev/null
+knocked "$(machine "$env-a" n2)" /tmp/half-open.json "in a fork the half-open ones are not lost either"
+knocked "$(machine "$env-a" n2)" /tmp/opening.json "nor are the others"
+"$cut" destroy "$env-a" >/dev/null; "$cut" forget "$opening" >/dev/null
 
 # Points taken without a hold, and then passed off as a cut's.
 forged=$("$cut" capture "$env" --mode naive | awk '{ print $2 }')

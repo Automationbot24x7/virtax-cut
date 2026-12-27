@@ -24,7 +24,8 @@ leader in the same raft term. (Between its members etcd may connect anew: it giv
 has not heard for 5 s, and on the slow test server a fork is held for longer.) The etcd image is the
 stock one: no shell, no nftables, nothing of `cut` in it.
 
-Built for the virtax holiday hackathon. Everything in this repository was written during it.
+Built for the virtax holiday hackathon. Everything in this repository was written during it, but for
+`guest.proto` and the text of the licence.
 
 ## What is new
 
@@ -127,9 +128,11 @@ This only works on cuts that are sound: on torn ones every fork is bad, bug or n
 [tests/cluster.sh](tests/cluster.sh) breaks things on purpose on a real cluster: the caller killed
 between two captures, captures that outlast the hold or nearly do, two cuts of one environment at
 once, someone else letting go halfway through one, a member that tries another's real address while
-held, a fork given the original's name, and
-points taken without a hold but labelled as a cut's. Each is refused, and the original's books are
-sound afterwards. All 22 checks pass, with the guest service and without it ([evidence](evidence)/cluster-*.log).
+held, a fork given the original's name, and points taken without a hold but labelled as a cut's. Each
+is refused, and the original's books are sound afterwards. It also opens connections all through the
+moment a hold begins, some of them half open just then, and none may be lost, in the original or in
+the fork. All 26 checks pass, with the guest service and without it
+([evidence](evidence)/cluster-*.log).
 
 ## What a cut costs the environment
 
@@ -185,13 +188,21 @@ source to the member's own real address; on the way in, another rewrites them ba
 keeps no state: it is two maps. A connection is between two virtual addresses, so when a fork gets
 new real addresses, only the maps change, and the connection never notices.
 
-**Hold, capture, let go.** Before the captures, every member is told to drop its own packets to
-the other members on their way out. From then on no member can cause a change in another. What it
+**Hold, capture, let go.** Before the captures, every member is told to keep its own packets to
+the other members in. From then on no member can cause a change in another. What it
 had sent before, the other may or may not have received: TCP sends it again. So the points can be
 taken in any order, over any length of time, and no point holds a message another has not sent.
 (This is the consistent cut of Chandy and Lamport, made by silence rather than by markers: no
-message crosses it, so there are none to record.) Then every member is let go. The machines keep running throughout; only what they say to each
-other waits.
+message crosses it, so there are none to record.) Then every member is let go. The machines keep
+running throughout; only what they say to each other waits.
+
+**A hold is a quiet network, not a broken one.** The obvious way to keep a packet in is to drop it
+where it leaves. This project did, until a run with eight machines lost a connection in the original:
+the kernel tells the sender of a packet dropped there, and takes a connection whose handshake it
+could not answer for as lost. Any that was half open when the hold began was gone a second later. So a
+held packet is sent instead, to an address of the member's own loopback net where a rule drops it on
+arrival. The sender sees what a silent network looks like, and TCP and UDP both know how to live with
+that. `tests/cluster.sh` has the case, and the version before this one fails it.
 
 **What a hold covers.** The virtual addresses, and the other members' real ones, for a program that
 found out one of those. It does not cover IPv6, multicast, or a service outside the environment that
@@ -221,7 +232,10 @@ second (`tcp_rto_max_ms`), and the number of tries raised to match. After holds 
 original's connections were all talking again within 0.9 s in 12 of 12 rounds. The same program
 without the cap took 2.3 to 3.4 s in 3 of 8, and was as quick in the others: without it, it is a
 matter of when the next try happens to be due (`evidence/long-hold-*.json`).
-This is for all of a member's TCP: it gives up on a dead peer after some four minutes, not fifteen.
+Connections that are just being opened have a number of tries of their own, raised too: with the
+kernel's 6 and the cap, they were given up 7 s into a hold.
+This is for all of a member's TCP: it gives up on a dead peer after some four minutes, not fifteen,
+and on one that never answered after two.
 A guest kernel older than 6.15 does not have the cap; it is left as it is.
 
 **Forks wake held.** The hold is nftables state in the member's kernel, so it is in the points. A
@@ -323,8 +337,7 @@ Each of these cost time, and may save someone else's.
 - A member has one net and only its boot disk is forked.
 - IPv4 only, and members must use the virtual addresses to talk to each other.
 - Packets are dropped, not kept, while an environment is held. TCP sends them again within about a
-  second of the hold's end. For UDP they are gone, and the program that sent one is told so
-  ("operation not permitted"), which a network would not do.
+  second of the hold's end. For UDP they are gone, as on any network that loses some.
 - A hold does not cover IPv6, multicast or services outside the environment (see above).
 - Connections to the world outside the environment are not held, and are dead in a fork.
 
@@ -338,8 +351,9 @@ Each of these cost time, and may save someone else's.
 - `guest/cutnet.sh`: the address layer without the guest service. `guest/ledger.py`: a ledger node.
 - `examples/etcd/`: the etcd environment, its writer and its check.
 - `src/bisect.rs`: the search for the first bad cut.
-- `evidence/`: the recorded rounds behind the tables above. `evidence/earlier/` has those of earlier
-  versions, with the same outcome for `cut` and other numbers for the rest.
+- `evidence/`: the recorded rounds behind the tables above, and `summary.py`, which works the tables
+  out from them. `evidence/earlier/` has those of earlier versions, with the same outcome for `cut`
+  and other numbers for the rest.
 
 Tests: `cargo test --workspace` (the audit's judgement, the environment file, the search, what a fork
 says of how it woke; 17 tests) and, on a cluster, `tests/cluster.sh`.

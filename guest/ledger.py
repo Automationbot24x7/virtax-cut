@@ -118,8 +118,9 @@ def send(peer):
     """One outgoing connection: take each transfer off the balance, then tell the peer."""
     while True:
         try:
-            conn = socket.create_connection((PREFIX + peer, PORT), timeout=5)
-            conn.settimeout(None)
+            # With no limit of its own: a try given up during a hold can still arrive after it, and
+            # the peer would take it for a connection that broke.
+            conn = socket.create_connection((PREFIX + peer, PORT))
             conn.sendall(b"%d\n" % ME)
             break
         except OSError:

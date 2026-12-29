@@ -4,6 +4,7 @@ mod bisect;
 mod env;
 mod ledger;
 mod spec;
+mod timing;
 mod vx;
 
 use std::time::{Duration, Instant};
@@ -392,6 +393,7 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
         let (cut, capture) =
             env::capture(client, env, how, gap, env::LEASE_MS, Some(PROOF)).await?;
         let talk_ms = check.talking_again(client, env).await?;
+        timing::mark("original-probed", "-");
         let name = format!("{}-{PROOF}-{}-{round}", env.name, how.word());
         // Of any kind: finding out what comes of the unsound ones is what this is for.
         let forked = env::fork(client, &cut, &name, true).await;
@@ -403,6 +405,7 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
             }
         };
         let fork_talk_ms = check.talking_again(client, &fork).await;
+        timing::mark("fork-probed", "-");
         tokio::time::sleep(Duration::from_millis(run_ms)).await;
         let verdict = check.of(client, env, &fork).await;
         env::destroy(client, &fork).await?;
@@ -456,6 +459,7 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    timing::mark("start", "-");
     let cli = Cli::parse();
     let client = Client::from_env().await?;
     match cli.command {

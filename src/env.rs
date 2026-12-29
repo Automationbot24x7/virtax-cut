@@ -20,6 +20,7 @@ use cut_proto::member::{
 };
 
 use crate::spec::Spec;
+use crate::timing::mark;
 use crate::vx;
 
 pub const L_ENV: &str = "cut-env";
@@ -339,7 +340,9 @@ async fn wire(
                 .collect(),
             holder: holder.to_owned(),
         };
+        mark("wire-call", &member.name);
         let answer: WireAnswer = vx::call(client, &member.machine, "Wire", &request, true).await?;
+        mark("wired", &member.name);
         return Ok(answer.was_held && answer.holder == of_cut);
     }
     // Whether the member was held by the cut when this began is said first.
@@ -637,7 +640,9 @@ async fn release(client: &Client, via: Via, member: &Member, holder: &str) -> Re
     };
     let mut tries = 0;
     loop {
+        mark("release-wait", &member.name);
         client.machine(&member.machine).until(Phase::Running).await?;
+        mark("release-call", &member.name);
         let done = match via {
             Via::Exec => vx::sh(client, &member.machine, &script)
                 .await
@@ -653,7 +658,10 @@ async fn release(client: &Client, via: Via, member: &Member, holder: &str) -> Re
             .map(|answer| answer.was_held),
         };
         match done {
-            Ok(was_held) => return Ok(was_held),
+            Ok(was_held) => {
+                mark("released", &member.name);
+                return Ok(was_held);
+            }
             Err(error) if tries >= 50 => {
                 return Err(error.context(format!("letting {} go", member.name)));
             }
@@ -734,11 +742,33 @@ async fn capture_one(
     // Wait for the point to be ready, not only asked for: the call that asks for a capture answers
     // before the machine has been stopped and marked, and a hold let go in between would not be in
     // the point. Only a burst does not wait, since not waiting is what it is.
+    mark("request", &member.name);
+    let requested = asked.await?;
+    mark("requested", &member.name);
+    // The two operations of Capture::wait, timed separately.
     let point = if how == How::Burst {
-        asked.await?
+        requested
+    } else if std::env::var_os("CUT_PROBE_DISK").is_some() {
+        // Observe the frozen boot disk independently. The capture still waits
+        // for Point::ready, exactly as it does without the probe.
+        let observe = async {
+            if let Some(id) = requested.disk("boot") {
+                let ready = client.disk(id).ready().await;
+                if ready.is_ok_and(|d| d.frozen && matches!(d.state, virtax::DiskState::Ready)) {
+                    mark("frozen", &member.name);
+                }
+            }
+            std::future::pending::<()>().await;
+        };
+        let handle = client.point(&requested.id);
+        tokio::select! {
+            point = handle.ready() => point?,
+            () = observe => unreachable!(),
+        }
     } else {
-        asked.wait().await?
+        client.point(&requested.id).ready().await?
     };
+    mark("capture-return", &member.name);
     Ok(CutPoint {
         member: member.name.clone(),
         vip: member.vip.clone(),
@@ -788,6 +818,7 @@ pub async fn capture(
     lease_ms: u32,
     purpose: Option<&str>,
 ) -> Result<(Cut, CaptureTimes)> {
+    mark("capture", "-");
     room_for(client, env.members.len(), "a cut").await?;
     let id = new_id();
     let when = now_ms();
@@ -798,6 +829,7 @@ pub async fn capture(
         How::Naive | How::Burst => taking.in_turn(&mut points).await,
         How::Pause => taking.paused(&mut points).await,
     };
+    mark("seal", "-");
     let sealed = match taken {
         Ok(times) => seal(client, &points).await.map(|()| times),
         Err(error) => Err(error),
@@ -820,6 +852,7 @@ pub async fn capture(
         done: true,
         points,
     };
+    mark("sealed", "-");
     Ok((cut, times))
 }
 
@@ -933,6 +966,7 @@ impl Taking<'_> {
         let mut times = CaptureTimes::default();
         let at = Instant::now();
         let held_at = at;
+        mark("hold", "-");
         // Every hold is waited for, so that when one fails the others can be undone: a cut that could
         // not start must not leave half the environment silent. Members held by another are left so.
         let held =
@@ -943,6 +977,7 @@ impl Taking<'_> {
             return Err(error.context("holding the environment"));
         }
         times.hold_ms = ms(at);
+        mark("held", "-");
         let at = Instant::now();
         // Held, the members can be captured in any order and over any length of time. One by one
         // with the gap when a gap is asked for, to show exactly that; all at once otherwise.
@@ -959,6 +994,7 @@ impl Taking<'_> {
             self.each(points).await
         };
         times.capture_ms = ms(at);
+        mark("captured", "-");
         let spent = ms(held_at);
         let at = Instant::now();
         // Let go whether or not every capture worked: a failed cut must not leave the environment
@@ -1001,7 +1037,9 @@ async fn fork_one(
     name: &str,
     network: &NetworkId,
 ) -> Result<Member> {
+    mark("ready-call", &of.member);
     let point = client.point(&of.point).ready().await?;
+    mark("point-ready", &of.member);
     let net = point
         .shape
         .nets()
@@ -1009,6 +1047,7 @@ async fn fork_one(
         .map(|net| net.name.clone())
         .ok_or_else(|| anyhow!("the point {} has no net", point.id))?;
     let boot = client.point(&of.point).boot_disk().await?;
+    mark("disk-ready", &of.member);
     let arrival = client
         .machines()
         .create_from_point(&of.point, &boot.id)
@@ -1022,6 +1061,7 @@ async fn fork_one(
         .net(Net::new(net, network))
         .wait()
         .await?;
+    mark("arrival", &of.member);
     let Arrival::Arrived(machine) = arrival else {
         bail!("the fork of {} did not start: {arrival:?}", of.member);
     };
@@ -1064,10 +1104,13 @@ pub async fn fork(
             cut.id
         );
     }
+    mark("fork", "-");
     not_taken(client, name).await?;
     room_for(client, cut.points.len(), "a fork").await?;
     let at = Instant::now();
+    mark("network", "-");
     let network = client.networks().create().name(name).await?;
+    mark("network-ready", "-");
     // All of them to their end: one still starting when the others are removed would be left behind.
     let started =
         join_all(cut.points.iter().map(|of| fork_one(client, cut, of, name, &network.id))).await;
@@ -1091,6 +1134,7 @@ pub async fn fork(
         destroy(client, &env).await.ok();
         return Err(error);
     }
+    mark("fork-open", "-");
     Ok((env, started_ms, ms(at)))
 }
 

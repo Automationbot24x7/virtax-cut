@@ -19,22 +19,23 @@ const START: i64 = 1_000_000;
 const WAIT: &str = "mkdir -p /cut/run && mount -t tmpfs -o size=4m tmpfs /cut/run; \
      while [ ! -f /cut/go ]; do sleep 0.1; done; exec python -u /cut/ledger.py";
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 struct Sent {
     n: u64,
     total: i64,
     acked: u64,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 struct Received {
     n: u64,
     total: i64,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 struct Node {
     node: u32,
+    control: String,
     balance: i64,
     out: BTreeMap<String, Sent>,
     #[serde(rename = "in")]
@@ -42,7 +43,7 @@ struct Node {
     errors: Vec<String>,
     accepted: usize,
     connected: usize,
-    #[serde(default)]
+    #[serde(default, skip_serializing)]
     probe: Probe,
 }
 
@@ -98,6 +99,8 @@ pub async fn gaps(client: &Client, env: &Env, mark: &str) -> Result<BTreeMap<Str
 /// What an audit of a ledger found.
 #[derive(Clone, Debug, Serialize)]
 pub struct Audit {
+    /// Raw counters let a reader recompute every balance and link delta.
+    books: Vec<Node>,
     /// Every check passed.
     pub ok: bool,
     /// The transfers in flight landed before the audit gave up waiting.
@@ -298,9 +301,13 @@ fn settled(nodes: &[Node]) -> bool {
 ///
 /// The nodes are left stopped: [`run`] starts them again.
 pub async fn audit(client: &Client, env: &Env) -> Result<Audit> {
-    run(client, env, false).await?;
+    let stop = format!("stop-{}", env::new_id()?);
+    try_join_all(env.members.iter().map(|member| {
+        vx::put(client, &member.machine, "/cut/ctl", stop.as_bytes(), 0o644)
+    })).await?;
+    let stopped = |nodes: &[Node]| nodes.iter().all(|n| n.control == stop);
     let mut nodes = read(client, env).await?;
-    let mut is_settled = settled(&nodes);
+    let mut is_settled = stopped(&nodes) && settled(&nodes);
     // A torn environment never settles, so the wait has an end; a sound one settles in well under it.
     for _ in 0..40 {
         if is_settled {
@@ -308,8 +315,9 @@ pub async fn audit(client: &Client, env: &Env) -> Result<Audit> {
         }
         tokio::time::sleep(Duration::from_millis(150)).await;
         nodes = read(client, env).await?;
-        is_settled = settled(&nodes);
+        is_settled = stopped(&nodes) && settled(&nodes);
     }
+    if !stopped(&nodes) { bail!("not every ledger member acknowledged this stop request"); }
     judge(&nodes, is_settled)
 }
 
@@ -362,8 +370,16 @@ fn judge(nodes: &[Node], is_settled: bool) -> Result<Audit> {
     if acked(nodes).is_none() {
         errors.push("incomplete or invalid directed graph of acknowledgements".to_owned());
     }
+    for node in nodes {
+        let expected = START + node.inn.values().map(|s| s.total).sum::<i64>()
+            - node.out.values().map(|s| s.total).sum::<i64>();
+        if node.balance != expected {
+            errors.push(format!("n{}: balance {}, local books imply {expected}", node.node, node.balance));
+        }
+    }
     let idle = idle(nodes);
     Ok(Audit {
+        books: nodes.to_vec(),
         ok: is_settled
             && off_by == 0
             && idle.is_empty()
@@ -392,6 +408,7 @@ mod tests {
                 let others = (1..=3u32).filter(|other| *other != node);
                 Node {
                     node,
+                    control: "stop-test".into(),
                     // What it sent to two peers it got back from the same two.
                     balance: START,
                     out: others
@@ -464,6 +481,23 @@ mod tests {
         only.accepted = 0;
         only.connected = 0;
         assert!(!judge(&[only], true).is_ok_and(|audit| audit.ok));
+    }
+
+    #[test]
+    fn equal_and_opposite_balance_errors_do_not_cancel() {
+        let mut nodes = sound(500);
+        nodes[0].balance += 1;
+        nodes[1].balance -= 1;
+        assert!(!judge(&nodes, true).unwrap().ok);
+    }
+
+    #[test]
+    fn stale_running_books_cannot_answer_a_stop_request() {
+        let mut raw: serde_json::Value = serde_json::json!({
+            "node":1,"balance":1000000,"out":{},"in":{},"accepted":0,"connected":0,"errors":[]
+        });
+        // A snapshot without a stop receipt is not evidence of settlement.
+        assert!(serde_json::from_value::<Node>(raw.take()).is_err());
     }
 
     #[test]

@@ -34,6 +34,7 @@ lock = threading.Lock()
 last = {}
 state = {
     "node": ME,
+    "control": "",
     "balance": START,
     "out": {},  # peer -> {"n", "total", "acked"}: what this node sent
     "in": {},  # peer -> {"n", "total"}: what this node received
@@ -51,12 +52,12 @@ def fail(what):
             state["errors"].append(what[:160])
 
 
-def running():
+def control():
     try:
         with open(CTL) as f:
-            return f.read().strip() == "run"
+            return f.read().strip()
     except OSError:
-        return False
+        return ""
 
 
 def dump():
@@ -68,7 +69,11 @@ def dump():
                 mark = f.read().strip()
         except OSError:
             mark = ""
+        command = control()
         with lock:
+            # A published stop receipt and the last admitted debit share
+            # this lock. Already admitted sends still have to settle.
+            state["control"] = command
             if mark and mark != state["probe"]["id"]:
                 state["probe"] = {"id": mark, "links": {}}
                 last.clear()
@@ -156,15 +161,17 @@ def send(peer):
         mine = state["out"].setdefault(peer, {"n": 0, "total": 0, "acked": 0})
     threading.Thread(target=acks, args=(conn, peer, mine), daemon=True).start()
     while True:
-        if not running():
-            time.sleep(0.02)
-            continue
         amount = rnd.randint(1, 1000)
         with lock:
-            mine["n"] += 1
-            mine["total"] += amount
-            state["balance"] -= amount
-            seq = mine["n"]
+            sending = state["control"] == "run"
+            if sending:
+                mine["n"] += 1
+                mine["total"] += amount
+                state["balance"] -= amount
+                seq = mine["n"]
+        if not sending:
+            time.sleep(0.02)
+            continue
         try:
             conn.sendall(b"%d %d\n" % (seq, amount))
         except Exception as e:

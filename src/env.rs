@@ -757,7 +757,7 @@ fn cut_ids_are_full_network_epochs() {
     assert_ne!(a, b);
 }
 
-fn new_id() -> Result<String> {
+pub(crate) fn new_id() -> Result<String> {
     use std::io::Read;
     let mut bytes = [0; 16];
     std::fs::File::open("/dev/urandom")?.read_exact(&mut bytes)?;

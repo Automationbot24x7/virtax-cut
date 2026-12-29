@@ -62,7 +62,8 @@ export RUSTUP_TOOLCHAIN=1.100.1
 rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target x86_64-unknown-linux-musl
 export CARGO_BUILD_TARGET=x86_64-unknown-linux-musl CARGO_TARGET_DIR="$work/target" CARGO_PROFILE_DEV_DEBUG=0
 rustc --version
-(cd "$src" && cargo test --workspace --locked && python3 tests/test_proof.py && cargo build --workspace --locked)
+(cd "$src" && cargo test --workspace --locked && python3 -m unittest discover -s tests &&
+  bash tests/etcd.sh && cargo build --workspace --locked)
 export VX_CUT="$CARGO_TARGET_DIR/$CARGO_BUILD_TARGET/debug/vx-cut"
 release=https://github.com/boxd-sh/virtax/releases/download/v0.1.26
 curl -fsSL --retry 3 "$release/virtax-install-linux-x86_64" -o virtax-install
@@ -155,7 +156,7 @@ install_cluster
 vx node list
 vx cluster pool
 # Limit the proof, stop on backing-space pressure, and save only nonsecret output.
-timeout 12m "$src/scripts/prove.sh" "$out" &
+timeout 18m "$src/scripts/prove.sh" "$out" &
 test_pid=$!
 while kill -0 "$test_pid" 2>/dev/null; do
   if [[ $(free_gib) -lt 2 ]]; then

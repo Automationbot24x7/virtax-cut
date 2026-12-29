@@ -30,6 +30,22 @@ vx cluster version
 vx guest-service list
 vx cluster pool
 date -u
+echo 'One key, two contenders, two possible outcomes'
+python3 "$here/scripts/race.py" race
+python3 "$here/tools/check_race.py" race
+echo 'Replay through a partition with the source gone'
+python3 "$here/scripts/parcels.py" parcels
+python3 "$here/tools/check_parcels.py" parcels
+python3 "$here/tests/mutations.py" parcels
+show ledger up --name "$name" --nodes 3 --via channel
+origin_up=1
+show ledger prove "$name" --mode cut --rounds 3 --out channel.json
+python3 "$here/tools/check_books.py" channel.json
+python3 "$here/tools/proof.py" --channel-only .
+show ledger audit "$name" | tee channel-source.json
+show destroy "$name"
+origin_up=0
+# Same service, workload, network translation and capture gap for both sides.
 show ledger up --name "$name" --nodes 3 --via service
 origin_up=1
 show ledger prove "$name" --mode cut --rounds 2 --gap-ms 200 --out cut.json
@@ -57,6 +73,7 @@ test "$(awk '{print $4}' source.members fork.members | sort -u | wc -l)" -eq 6
 show ledger audit "$clone" | tee copy.json
 show ledger audit "$name" | tee live.json
 python3 "$here/tools/proof.py" .
+python3 "$here/tools/check_books.py" cut.json naive.json
 show destroy "$clone"
 clone_up=0
 show forget "$point"

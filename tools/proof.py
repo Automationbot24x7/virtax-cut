@@ -73,13 +73,21 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--rounds", type=int, default=2)
     parser.add_argument("--gap-ms", type=int, default=200)
+    parser.add_argument("--channel-only", action="store_true")
     args = parser.parse_args()
+    if args.channel_only:
+        rows = read(args.directory / "channel.json")
+        check_ledger(rows, "cut", 0, 3)
+        require(all(r["witness"]["via"]=="channel" for r in rows),"expected packet journals")
+        print("All three channel forks passed.")
+        return
     for mode in ("cut", "naive"):
         rows = read(args.directory / f"{mode}.json")
         check_ledger(rows, mode, args.gap_ms, args.rounds, control=mode == "naive")
         print(f"{mode}   {len(rows)} forks   balance errors",
               " ".join(f"{r['audit']['off_by']:+,}" for r in rows))
     require(audit_ok(read(args.directory / "live.json")), "original damaged")
+    require(audit_ok(read(args.directory / "copy.json")), "copy damaged")
     print("Every held fork passed. Every plain fork broke conservation. Original sound.")
 
 

@@ -108,7 +108,7 @@ enum Command {
         /// Milliseconds between one machine's capture and the next
         #[arg(long, default_value_t = 0)]
         gap_ms: u64,
-        /// Milliseconds a member stays held if nobody lets it go (guest service only)
+        /// Lease in milliseconds. Zero disables expiry. Shell leases round up to seconds.
         #[arg(long, default_value_t = env::LEASE_MS)]
         lease_ms: u32,
         /// Local test executable to run after all holds, before the journal fence
@@ -346,7 +346,6 @@ async fn look(
 
 /// Finds the first bad cut of an environment and says which one it is.
 async fn bisect(client: &Client, env: &env::Env, run_ms: u64, check: Check) -> Result<()> {
-    env::sweep(client, &env.name, PROOF).await?;
     let cuts = env::cuts_of(client, &env.name).await?;
     let Some(mut search) = bisect::Search::of(cuts.len()) else {
         bail!("{} has {} cuts, and a search needs two or more", env.name, cuts.len());
@@ -410,10 +409,6 @@ fn a_silent_original_invalidates_a_live_fork_result() {
 async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) -> Result<()> {
     let Rounds { rounds, mode, gap_ms, run_ms, out } = rounds;
     let how: How = mode.into();
-    let swept = env::sweep(client, &env.name, PROOF).await?;
-    if swept > 0 {
-        println!("removed {swept} things an earlier run left behind");
-    }
     if matches!(check, Check::Ledger) {
         // An audit without --resume leaves the transfers stopped, and a still ledger is sound
         // however it is captured.
@@ -433,7 +428,9 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
         let original_ack_gaps = if matches!(check, Check::Ledger) {
             Some(ledger::gaps(client, env, &mark).await?)
         } else { None };
-        let name = format!("{}-{PROOF}-{}-{round}", env.name, how.word());
+        // Use the public restore path, including deserialization of the stored labels.
+        let cut = env::load_cut(client, &cut.id).await?;
+        let name = format!("job-{PROOF}-{}-{round}", cut.id);
         // Of any kind: finding out what comes of the unsound ones is what this is for.
         let fork_at = Instant::now();
         let forked = env::fork(client, &cut, &name, true).await;

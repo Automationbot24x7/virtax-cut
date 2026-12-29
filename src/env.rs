@@ -40,8 +40,8 @@ pub const L_AT: &str = "cut-at";
 pub const L_SIZE: &str = "cut-size";
 /// How many points the cut has.
 pub const L_OF: &str = "cut-of";
-/// Put on the points last, once every member was found to have been held to the end. A cut without
-/// it was ended halfway, and is not forked.
+/// Published only after the whole group is ready. The seal also binds the method,
+/// so an intentionally torn control cannot pass as a held capture.
 pub const L_DONE: &str = "cut-done";
 
 const CUTNET: &str = "/cut/cutnet.sh";
@@ -119,7 +119,7 @@ pub struct Cut {
     pub env: String,
     pub vnet: String,
     pub how: String,
-    /// Every point is there, and the cut was found sound when it was taken.
+    /// Every point is present and sealed. Plain controls can still be inconsistent.
     pub done: bool,
     pub points: Vec<CutPoint>,
     pub books: Vec<Book>,
@@ -307,7 +307,7 @@ async fn read_cut(client: &Client,id:&str, verify: bool) -> Result<Cut> {
                 if label(first,key)? != label(point,key)? { bail!("inconsistent {key} in sealed points"); }
             }
             require_usable(&point.state,point.doubtful.as_deref())?;
-            if cut.via == Via::Channel { cut.books.push(channels::unpack(&point.labels)?); }
+            if cut.via == Via::Channel { cut.books.push(channels::unpack(&point.labels).context("invalid point journal")?); }
         }
         cut.points.push(CutPoint {
             member: label(point, L_MEMBER)?,
@@ -1232,7 +1232,7 @@ async fn fork_one(
 
 /// Starts a whole new environment from a cut, on a network of its own, beside whatever else runs.
 ///
-/// Every member gets a new real address, since virtax gives no address twice in a cluster. The
+/// Each live fork has its own network. Addresses may be reused after removal. The
 /// virtual addresses are the cut's, so what the members had open to each other carries on.
 ///
 /// Points that are not one moment by how they were taken are refused, unless `torn_too`: that is for
@@ -1334,36 +1334,6 @@ pub async fn end(client: &Client, name: &str) -> Result<usize> {
     let left = Env { name: name.to_owned(), via: Via::Exec, vnet: String::new(), members };
     destroy(client, &left).await?;
     Ok(count)
-}
-
-/// Removes what a proof run of an environment left behind when it was stopped halfway: its forks,
-/// which are named after the environment, and the cuts it took for itself.
-pub async fn sweep(client: &Client, env: &str, purpose: &str) -> Result<usize> {
-    let mut swept = 0;
-    let prefix = format!("{env}-{purpose}-");
-    for (name, _) in list_envs(client).await? {
-        if name.starts_with(&prefix) {
-            // What was left may be half started, and is ended whatever its phase.
-            end(client, &name).await?;
-            swept += 1;
-        }
-    }
-    let mut cuts: Vec<String> = Vec::new();
-    for point in client.points().list().await? {
-        let labelled = |key: &str, value: &str| point.labels.get(key).map(String::as_str) == Some(value);
-        if labelled(L_ENV, env) && labelled(L_FOR, purpose) {
-            if let Some(id) = point.labels.get(L_CUT) {
-                if !cuts.contains(id) {
-                    cuts.push(id.clone());
-                }
-            }
-        }
-    }
-    for id in cuts {
-        forget(client, &load_cut(client, &id).await?).await?;
-        swept += 1;
-    }
-    Ok(swept)
 }
 
 /// Removes the points of a cut.

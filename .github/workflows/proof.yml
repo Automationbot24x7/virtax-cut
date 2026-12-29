@@ -18,6 +18,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Rebuild the recorded replay and reject altered labels
+        run: |
+          python3 tools/site.py
+          git diff --exit-code -- docs/run.js
+          node tests/replay.cjs
       - name: Build and test Cut, install virtax, then compare both capture methods
         run: scripts/one-host.sh --disposable "$RUNNER_TEMP/cut-results"
       - name: Preserve the terminal session and every completed round

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cut · Replay a race on virtax</title>
+<meta name="description" content="Two UDP clients exit. A Memcached race goes both ways from the same virtax points. Inspect the recorded packets and verify their seal.">
+<link rel="stylesheet" href="style.css">
+<script defer src="run.js"></script>
+<script defer src="replay.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="./"><svg viewBox="0 0 50 42" aria-hidden="true"><path fill="currentColor" d="M2 3h10v21L2 30zm18 0h10v10l-10 6zm18 0h9v1l-9 5zM2 36l10-6v9H2zm18-11 10-6v20H20zm18-11 10-6v31H38z"/></svg>Cut</a>
+<span class="mono badge">VIRTAX 0.1.26</span>
+<nav><a href="#inspect">Evidence ↓</a><a href="https://github.com/Automationbot24x7/virtax-cut">GitHub ↗</a></nav>
+</header>
+<main>
+<section class="intro">
+<div class="mono strap">RECORDED EXPERIMENT <b>/</b> UDP + MEMCACHED</div>
+<h1>Who gets the last seat?</h1>
+<p>Red and blue each sent one claim and exited. Neither claim reached the cache. We captured the three machines, destroyed them, then forked those points twice.</p>
+</section>
+<section class="stage" aria-label="Race replay">
+<div class="choices">
+<strong>Choose the delivery order</strong>
+<div role="group" aria-label="Recorded branch">
+<button data-fork="red" aria-pressed="true"><i></i>Red first</button>
+<button data-fork="blue" aria-pressed="false"><i></i>Blue first</button>
+<button data-fork="neither" aria-pressed="false">Without journals</button>
+</div>
+</div>
+<div class="panel">
+<div class="cutid mono"><span id="which"></span><span id="source"></span></div>
+<div class="field">
+<div class="lanes">
+<div class="lane red"><b>Red</b><div class="wire"><span>add seat</span><i></i></div><em></em></div>
+<div class="lane blue"><b>Blue</b><div class="wire"><span>add seat</span><i></i></div><em></em></div>
+</div>
+<div class="cache"><div class="mono">MEMCACHED</div><div id="winner"></div>
+<div class="stats"><span>visits <strong id="visits"></strong></span><span>adds <strong id="adds"></strong></span></div></div>
+</div>
+<div class="steps" role="group" aria-label="Inspect a moment in this branch">
+<button data-step="0">Restored</button>
+<button data-step="1">First arrival</button>
+<button data-step="2" aria-pressed="true">Outcome</button>
+</div>
+</div>
+<div class="explain" aria-live="polite"><strong id="outcome"></strong><span id="explanation"></span></div>
+</section>
+<section class="receipt" id="inspect">
+<div class="mono strap">INSPECT THE RECORD</div>
+<h2>Did the replay count a write twice?</h2>
+<p>Before the cut, red also sent a counter increment. The cache applied it, but the receipt never got back. On restore the sender tries again. The relay must recognise the duplicate before it reaches Memcached.</p>
+<div class="grid">
+<article>
+<h3>Cache reply</h3>
+<div class="mono muted" id="readLabel"></div>
+<pre id="raw"></pre>
+<p class="small">Selected lines from the local TCP read. The setup write for <code>visits</code> counts in <code>cmd_set</code>. Each subsequent attempt to add the seat counts once, even if it loses.</p>
+<a id="reply">Open the full record ↗</a>
+</article>
+<article>
+<h3 id="linkTitle">Sender journals</h3>
+<div class="mono muted">AT THE CUT</div>
+<div id="links"></div>
+<p class="small" id="journal"></p>
+<div class="sealbox"><div class="mono muted">POINT GROUP · SHA-256</div><code id="digest"></code>
+<div id="verified" aria-live="polite">Checking…</div></div>
+<a id="labels">Inspect raw point labels ↗</a>
+</article>
+</div>
+</section>
+<footer><div><b>Run your own experiment</b><p class="small">This page switches between real recorded observations. The diagram shows order only. A fresh run installs virtax and checks the two forks and a separate control.</p></div>
+<a href="https://github.com/Automationbot24x7/virtax-cut/actions/workflows/proof.yml">View the workflow ↗</a></footer>
+</main></body></html>

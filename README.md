@@ -22,8 +22,8 @@ or searches a history of cuts for the first bad state.
 
 On a public GitHub fork, open **Actions → Fork a live ledger → Run workflow**.
 The [workflow](.github/workflows/proof.yml) installs a pinned test cluster and uploads
-the comparison. The hosted runner still needs verification. The measurements here come
-from a separate nested host. To try the installation yourself on a **fresh disposable**
+the comparison. The hosted runner still needs verification. The [clean install](evidence/clean/)
+passed on a separate nested VM. To try the installation yourself on a **fresh disposable**
 Ubuntu 26.04 x86-64 server with KVM, private networking and passwordless sudo, run
 `scripts/one-host.sh --disposable /tmp/cut-results` from this checkout. It installs kernel
 modules and services, mounts a sparse test volume and changes networking. Discard the VM
@@ -52,9 +52,9 @@ python3 tests/test_proof.py
 
 | Test | Cut | Sequential | Burst | Pause all |
 | --- | ---: | ---: | ---: | ---: |
-| Ledger, three machines | 9/9 | 0/4 | 2/2 | 1/1 |
+| Ledger, three machines | 11/11 | 0/6 | 2/2 | 1/1 |
 | Ledger, eight machines | 2/2 | 0/1 | — | — |
-| **All ledger rounds** | **11/11** | **0/5** | **2/2** | **1/1** |
+| **All ledger rounds** | **13/13** | **0/7** | **2/2** | **1/1** |
 | Stock etcd, counter check | 4/4 | 0/4 | — | — |
 
 The table counts successful forks over attempts. A dash means untested here.

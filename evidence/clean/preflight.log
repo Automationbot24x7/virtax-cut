@@ -1,0 +1,28 @@
+ubuntu-26.04 / 7.0.0-48-generic / 2 processors
+KVM created a VM
+MemTotal:        6061732 kB
+/dev/vda1        61G  1.9G   60G   4% /
+/dev/vda1        61G  1.9G   60G   4% /
+rustc 1.100.1 (20ddd0171 2026-11-25)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Ran 5 tests in 0.001s
+OK
+vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.
+/dev/loop0       29G  2.1M   29G   1% /var/lib/virtax
+/dev/vda1        61G  4.6G   57G   8% /
+virtax-install: target release 0.1.26 (the host module built on each worker from virtax-host-dkms_0.1.26_all.deb)
+Virtax 0.1.26 is up!
+true
+virtax-install: target release 0.1.26 (the host module built on each worker from virtax-host-dkms_0.1.26_all.deb)
+Virtax 0.1.26 is up!
+vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.
+The cluster runs build 8879778c328afbbf.
+It applies changes by rules 14.
+true
+true
+/dev/loop0       29G  884M   28G   4% /var/lib/virtax
+/dev/vda1        61G  5.7G   56G  10% /
+Proof complete. Discard the test VM.

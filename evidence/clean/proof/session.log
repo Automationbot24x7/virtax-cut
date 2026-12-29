@@ -1,0 +1,84 @@
+vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.
+The cluster runs build 8879778c328afbbf.
+It applies changes by rules 14.
+NAME  IMAGE                           HOOKS
+cut   10.0.2.15:5000/cut-guest:local  after-start-from-point
+VOLUME  SIZE   USED  HANDED  FREE   WORKERS
+local   7 GiB  0 B   7 GiB   7 GiB  worker-0 0 B of 7 GiB
+Kept for new disks, points and memory: 1.8 GiB.
+Tue Dec 29 18:18:37 UTC 2026
+$ vx-cut ledger up --name audit-13343-15504 --nodes 3 --via service
+ledger audit-13343-15504: 3 nodes up in 24 s, reached by service
+  n1 mch_7174ba05da40a75e3981 at 10.64.0.2 as 10.200.0.1
+  n2 mch_e3c516ff89fa3f3a8194 at 10.64.0.4 as 10.200.0.2
+  n3 mch_5459d57a9293e007475c at 10.64.0.3 as 10.200.0.3
+$ vx-cut ledger prove audit-13343-15504 --mode cut --rounds 2 --gap-ms 200 --out cut.json
+  cut #1   capture 5376 ms  fork 4210+594  ms  talking after  662/793  ms    7164 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 3349 ms  fork 4767+595  ms  talking after  625/495  ms   20936 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 200 ms between captures: 2 of 2 forks consistent
+rounds written to cut.json
+$ vx-cut ledger prove audit-13343-15504 --mode naive --rounds 2 --gap-ms 200 --out naive.json
+naive #1   capture 2841 ms  fork 4379+594  ms   53675 transfers  off by -12234016  torn 6  errors 0  BROKEN
+naive #2   capture 2730 ms  fork 5089+542  ms   92266 transfers  off by -12560549  torn 6  errors 0  BROKEN
+naive with 200 ms between captures: 0 of 2 forks consistent
+rounds written to naive.json
+$ vx-cut capture audit-13343-15504
+cut 7667effe9d of audit-13343-15504: 3 points; held 552 ms, captured in 1821 ms, let go in 841 ms
+$ vx-cut fork 7667effe9d --name audit-13343-15504-copy
+environment audit-13343-15504-copy: 3 machines from cut 7667effe9d of audit-13343-15504 (taken by cut), started in 4588 ms, addresses set in 505 ms
+  n1 mch_72f8939ab7c700b4cbd3 at 10.64.0.7 as 10.200.0.1
+  n2 mch_f190ff3a51d934c67703 at 10.64.0.5 as 10.200.0.2
+  n3 mch_5d3d978d7567ef3b4756 at 10.64.0.6 as 10.200.0.3
+$ vx-cut members audit-13343-15504
+n1 mch_7174ba05da40a75e3981 10.200.0.1 10.64.0.2
+n2 mch_e3c516ff89fa3f3a8194 10.200.0.2 10.64.0.4
+n3 mch_5459d57a9293e007475c 10.200.0.3 10.64.0.3
+$ vx machine exec mch_7174ba05da40a75e3981 --no-terminal -- netstat -tn
+10.200.0.1:33068 10.200.0.3:7000 ESTABLISHED
+10.200.0.1:39726 10.200.0.2:7000 ESTABLISHED
+10.200.0.1:7000 10.200.0.2:52796 ESTABLISHED
+10.200.0.1:7000 10.200.0.3:58416 ESTABLISHED
+$ vx-cut members audit-13343-15504-copy
+n1 mch_72f8939ab7c700b4cbd3 10.200.0.1 10.64.0.7
+n2 mch_f190ff3a51d934c67703 10.200.0.2 10.64.0.5
+n3 mch_5d3d978d7567ef3b4756 10.200.0.3 10.64.0.6
+$ vx machine exec mch_72f8939ab7c700b4cbd3 --no-terminal -- netstat -tn
+10.200.0.1:33068 10.200.0.3:7000 ESTABLISHED
+10.200.0.1:39726 10.200.0.2:7000 ESTABLISHED
+10.200.0.1:7000 10.200.0.2:52796 ESTABLISHED
+10.200.0.1:7000 10.200.0.3:58416 ESTABLISHED
+$ vx-cut ledger audit audit-13343-15504-copy
+{
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 109637
+}
+$ vx-cut ledger audit audit-13343-15504
+{
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 115240
+}
+cut   2 forks   balance errors +0 +0
+naive   2 forks   balance errors -12,234,016 -12,560,549
+Every held fork passed. Every plain fork broke conservation. Original sound.
+$ vx-cut destroy audit-13343-15504-copy
+removed audit-13343-15504-copy
+$ vx-cut forget 7667effe9d
+removed the 3 points of cut 7667effe9d
+$ vx-cut destroy audit-13343-15504
+removed audit-13343-15504
+VOLUME  SIZE   USED     HANDED  FREE     WORKERS
+local   7 GiB  128 MiB  7 GiB   6.9 GiB  worker-0 128 MiB of 7 GiB
+Kept for new disks, points and memory: 1.8 GiB.
+Tue Dec 29 18:20:46 UTC 2026

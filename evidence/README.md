@@ -15,6 +15,11 @@ The initial image pull, setup and cleanup are outside per-round timing.
   separate capture and fork are shown side by side in the members and sockets files.
   These one-off final audits and the failure suite are separate checks. They do not
   inflate the denominators for repeated proof rounds.
+* [Clean installation](clean/preflight.log) from a Git archive of `6489201` on a fresh
+  Ubuntu 26.04 VM. Ran `scripts/one-host.sh --disposable` with a new directory.
+  The [paired comparison](clean/proof/session.log) adds two more rounds per method to
+  the 200 ms series. It ran on a nested VM on the same physical host. There is no claim
+  of a GitHub-hosted run here. The preflight file contains selected setup and test lines.
 * [Stock etcd runs](baseline/etcd-cut-1.json) and [control](baseline/etcd-naive-1.json).
   The original writer's error count is sampled after forking. The old checker can turn a
   failed read into -1. Treat `lost` as a failed comparison, never a count of lost writes.

@@ -1,0 +1,693 @@
+{
+  "ids": {
+    "receiver": "mch_1813c412c5720c354967",
+    "sender": "mch_b9970e6ac442df9a3766"
+  },
+  "isolation": {
+    "receiver": "table inet cutpeer {\n\tchain out {\n\t\ttype filter hook output priority -350; policy accept;\n\t\toifname { \"lo\", \"cut0\" } accept\n\t\tmeta mark 0x00435554 udp sport 42066 udp dport 42066 accept\n\t\tcounter packets 10 bytes 772 drop\n\t}\n\n\tchain in {\n\t\ttype filter hook input priority -350; policy accept;\n\t\tiifname { \"lo\", \"cut0\" } accept\n\t\tudp sport 42066 udp dport 42066 accept\n\t\tcounter packets 0 bytes 0 drop\n\t}\n}",
+    "sender": "table inet cutpeer {\n\tchain out {\n\t\ttype filter hook output priority -350; policy accept;\n\t\toifname { \"lo\", \"cut0\" } accept\n\t\tmeta mark 0x00435554 udp sport 42066 udp dport 42066 accept\n\t\tcounter packets 10 bytes 772 drop\n\t}\n\n\tchain in {\n\t\ttype filter hook input priority -350; policy accept;\n\t\tiifname { \"lo\", \"cut0\" } accept\n\t\tudp sport 42066 udp dport 42066 accept\n\t\tcounter packets 0 bytes 0 drop\n\t}\n}"
+  },
+  "name": "udp-f7e1a4df67-b",
+  "receiver": {
+    "generation": "1 carried",
+    "rows": [
+      {
+        "i": 1,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "a98b463e304a901036e14d3913a1993f053f5996bbd617131fb983039d2b4be9",
+        "size": 1252,
+        "version": 4
+      },
+      {
+        "i": 2,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "d86d71e9d637c2695ef150ef5d46ff660981e904fa8108a6d0fd6063d4fe913b",
+        "size": 1232,
+        "version": 6
+      },
+      {
+        "i": 3,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "19c25f47731166fadbc5363bd69808dd8612c3e0d6725e2d10653519e17b3eaf",
+        "size": 67,
+        "version": 4
+      },
+      {
+        "i": 4,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "6def879e282b9330d3943ace66be3bdc4722f03328d564392a1f701fe2d96a9a",
+        "size": 68,
+        "version": 6
+      },
+      {
+        "i": 5,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "8afd3a25971ecb5d550e5e119e8127efc402dabadd28c1f9898289c7c023f121",
+        "size": 69,
+        "version": 4
+      },
+      {
+        "i": 6,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "c85272ed540bfc8e034c2b676a1d3a3fd2b707d843bad3ba0dbe97ff5dba0bbf",
+        "size": 70,
+        "version": 6
+      },
+      {
+        "i": 7,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "4fe83bd5c9a63d9a81aaf8b01ece1318d7b0b94320bf0164fae4abb29824406d",
+        "size": 71,
+        "version": 4
+      },
+      {
+        "i": 8,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "ce7fe2ab2208da6a548e5c7800eda90ee809ed55a33c0f092fc7511f82682252",
+        "size": 72,
+        "version": 6
+      },
+      {
+        "i": 9,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "3680d918323325206f78a0d73a49680215a81ca3cec3b06dc3835307d4bc2151",
+        "size": 73,
+        "version": 4
+      },
+      {
+        "i": 10,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "c68543743dcab76bb38db3353c37e5818a9c4967b79917d4f7a22f01e3642710",
+        "size": 74,
+        "version": 6
+      },
+      {
+        "i": 11,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "555117eaefaf9ef2bce0227b0c89ade3e5f78c9c74f624c9343b76fa28afb117",
+        "size": 75,
+        "version": 4
+      },
+      {
+        "i": 12,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "def6ff7eafe603cda3be2e68b9e26affad061d3f01756c3526b6d88a101be590",
+        "size": 76,
+        "version": 6
+      },
+      {
+        "i": 13,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "ee274b3393d0f67b226f8553ec82109df749facfc1282ccc5789a2259c0a7a92",
+        "size": 77,
+        "version": 4
+      },
+      {
+        "i": 14,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "7c4c81ac003d2ff9d8bdd8edf35b1fddc5731bb7a1afcc693e8bb3883f669bcd",
+        "size": 78,
+        "version": 6
+      },
+      {
+        "i": 15,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "05a575c057bdfd90517c20b0fddd7d681db818bf00767aa655657402086d669c",
+        "size": 79,
+        "version": 4
+      },
+      {
+        "i": 16,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "cb7bd90bedbf7294837608f0c92c001f633b125d3b2ca51b07d71405751f8c07",
+        "size": 80,
+        "version": 6
+      },
+      {
+        "i": 17,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "b913bf4a67f49c49bd3dc739fd8af69ea29aa73f46d3ab35b376b76572aace39",
+        "size": 81,
+        "version": 4
+      },
+      {
+        "i": 18,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "316eda729952bd4124ec8402dcec7dc3165b83e46ce0aa6a769e214cbbb399ff",
+        "size": 82,
+        "version": 6
+      },
+      {
+        "i": 19,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "72409289b5d2577f96c4bfb106968f709041e37b8f93edf2cebcb2e878c3d783",
+        "size": 83,
+        "version": 4
+      },
+      {
+        "i": 20,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "c5289b9ec0b296941ee1389226304a26595271149700a33106c930f91cceca35",
+        "size": 84,
+        "version": 6
+      },
+      {
+        "i": 21,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "020f0bd428cd51f3921498586f70a93538a44f3a063bc1a63092db26e325a68a",
+        "size": 85,
+        "version": 4
+      },
+      {
+        "i": 22,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "ee2cd1eda85c3b9c05c9d1db55f32d8fcf20608329abf81d190049897b924385",
+        "size": 86,
+        "version": 6
+      },
+      {
+        "i": 23,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "16f942154c804a57e39df123f4585ea84e1e65be9a642bb5bf8826bfc0a97bc0",
+        "size": 87,
+        "version": 4
+      },
+      {
+        "i": 24,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "ea8d1df79030de643cff16607a8bd1bb4c947d43c0a228beb788c17aa5ad34da",
+        "size": 88,
+        "version": 6
+      },
+      {
+        "i": 25,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "6d002d185df73ed160e653aea40153bdb2d1255977d221dd6db579a2be7d0e6d",
+        "size": 89,
+        "version": 4
+      },
+      {
+        "i": 26,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "51ae9ac48c3812414589f655ef98299272ec45a41c923517168dec1dda16135b",
+        "size": 90,
+        "version": 6
+      },
+      {
+        "i": 27,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "462a8f4cd457fa266327762c6cc9102ff57b98e6e6bda6e503bc4e8757dd1a98",
+        "size": 91,
+        "version": 4
+      },
+      {
+        "i": 28,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "bdda2d49d87c202ea8ada2a421d6e59d79d29665c71872876cde26adb2d3bfe1",
+        "size": 92,
+        "version": 6
+      },
+      {
+        "i": 29,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "b2a2750e6d209f23d48e2112e238a24697238a889f9a045120a1bfc4a94459b2",
+        "size": 93,
+        "version": 4
+      },
+      {
+        "i": 30,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "34a32524c8a64b9e4360962ea47b86e09ef652f9bcb2d40ca59bc7ba877235d7",
+        "size": 94,
+        "version": 6
+      },
+      {
+        "i": 31,
+        "ip": "::ffff:10.200.0.1",
+        "magic": "43555431",
+        "sha256": "19dd9cbf15a93aaba02936522ac4ea9e28a9ef9ef4b6253936386d73242d0f6f",
+        "size": 95,
+        "version": 4
+      },
+      {
+        "i": 32,
+        "ip": "fdca:7554::ac8:1",
+        "magic": "43555431",
+        "sha256": "f950f231ca563190fee6fb58357aaf3a9b462ed1edd50387ecaf859753635b7f",
+        "size": 96,
+        "version": 6
+      }
+    ],
+    "udp": {
+      "Udp6IgnoredMulti": 0,
+      "Udp6InCsumErrors": 0,
+      "Udp6InDatagrams": 16,
+      "Udp6InErrors": 0,
+      "Udp6MemErrors": 0,
+      "Udp6NoPorts": 0,
+      "Udp6OutDatagrams": 0,
+      "Udp6RcvbufErrors": 0,
+      "Udp6SndbufErrors": 0,
+      "UdpIgnoredMulti": 0,
+      "UdpInCsumErrors": 0,
+      "UdpInDatagrams": 61,
+      "UdpInErrors": 0,
+      "UdpMemErrors": 0,
+      "UdpNoPorts": 0,
+      "UdpOutDatagrams": 10,
+      "UdpRcvbufErrors": 0,
+      "UdpSndbufErrors": 0
+    }
+  },
+  "sender": {
+    "generation": "1 carried",
+    "rows": [
+      {
+        "i": 1,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "a98b463e304a901036e14d3913a1993f053f5996bbd617131fb983039d2b4be9",
+        "size": 1252,
+        "version": 4
+      },
+      {
+        "i": 2,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "d86d71e9d637c2695ef150ef5d46ff660981e904fa8108a6d0fd6063d4fe913b",
+        "size": 1232,
+        "version": 6
+      },
+      {
+        "i": 3,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "19c25f47731166fadbc5363bd69808dd8612c3e0d6725e2d10653519e17b3eaf",
+        "size": 67,
+        "version": 4
+      },
+      {
+        "i": 4,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "6def879e282b9330d3943ace66be3bdc4722f03328d564392a1f701fe2d96a9a",
+        "size": 68,
+        "version": 6
+      },
+      {
+        "i": 5,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "8afd3a25971ecb5d550e5e119e8127efc402dabadd28c1f9898289c7c023f121",
+        "size": 69,
+        "version": 4
+      },
+      {
+        "i": 6,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "c85272ed540bfc8e034c2b676a1d3a3fd2b707d843bad3ba0dbe97ff5dba0bbf",
+        "size": 70,
+        "version": 6
+      },
+      {
+        "i": 7,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "4fe83bd5c9a63d9a81aaf8b01ece1318d7b0b94320bf0164fae4abb29824406d",
+        "size": 71,
+        "version": 4
+      },
+      {
+        "i": 8,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "ce7fe2ab2208da6a548e5c7800eda90ee809ed55a33c0f092fc7511f82682252",
+        "size": 72,
+        "version": 6
+      },
+      {
+        "i": 9,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "3680d918323325206f78a0d73a49680215a81ca3cec3b06dc3835307d4bc2151",
+        "size": 73,
+        "version": 4
+      },
+      {
+        "i": 10,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "c68543743dcab76bb38db3353c37e5818a9c4967b79917d4f7a22f01e3642710",
+        "size": 74,
+        "version": 6
+      },
+      {
+        "i": 11,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "555117eaefaf9ef2bce0227b0c89ade3e5f78c9c74f624c9343b76fa28afb117",
+        "size": 75,
+        "version": 4
+      },
+      {
+        "i": 12,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "def6ff7eafe603cda3be2e68b9e26affad061d3f01756c3526b6d88a101be590",
+        "size": 76,
+        "version": 6
+      },
+      {
+        "i": 13,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "ee274b3393d0f67b226f8553ec82109df749facfc1282ccc5789a2259c0a7a92",
+        "size": 77,
+        "version": 4
+      },
+      {
+        "i": 14,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "7c4c81ac003d2ff9d8bdd8edf35b1fddc5731bb7a1afcc693e8bb3883f669bcd",
+        "size": 78,
+        "version": 6
+      },
+      {
+        "i": 15,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "05a575c057bdfd90517c20b0fddd7d681db818bf00767aa655657402086d669c",
+        "size": 79,
+        "version": 4
+      },
+      {
+        "i": 16,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "cb7bd90bedbf7294837608f0c92c001f633b125d3b2ca51b07d71405751f8c07",
+        "size": 80,
+        "version": 6
+      },
+      {
+        "i": 17,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "b913bf4a67f49c49bd3dc739fd8af69ea29aa73f46d3ab35b376b76572aace39",
+        "size": 81,
+        "version": 4
+      },
+      {
+        "i": 18,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "316eda729952bd4124ec8402dcec7dc3165b83e46ce0aa6a769e214cbbb399ff",
+        "size": 82,
+        "version": 6
+      },
+      {
+        "i": 19,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "72409289b5d2577f96c4bfb106968f709041e37b8f93edf2cebcb2e878c3d783",
+        "size": 83,
+        "version": 4
+      },
+      {
+        "i": 20,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "c5289b9ec0b296941ee1389226304a26595271149700a33106c930f91cceca35",
+        "size": 84,
+        "version": 6
+      },
+      {
+        "i": 21,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "020f0bd428cd51f3921498586f70a93538a44f3a063bc1a63092db26e325a68a",
+        "size": 85,
+        "version": 4
+      },
+      {
+        "i": 22,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "ee2cd1eda85c3b9c05c9d1db55f32d8fcf20608329abf81d190049897b924385",
+        "size": 86,
+        "version": 6
+      },
+      {
+        "i": 23,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "16f942154c804a57e39df123f4585ea84e1e65be9a642bb5bf8826bfc0a97bc0",
+        "size": 87,
+        "version": 4
+      },
+      {
+        "i": 24,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "ea8d1df79030de643cff16607a8bd1bb4c947d43c0a228beb788c17aa5ad34da",
+        "size": 88,
+        "version": 6
+      },
+      {
+        "i": 25,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "6d002d185df73ed160e653aea40153bdb2d1255977d221dd6db579a2be7d0e6d",
+        "size": 89,
+        "version": 4
+      },
+      {
+        "i": 26,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "51ae9ac48c3812414589f655ef98299272ec45a41c923517168dec1dda16135b",
+        "size": 90,
+        "version": 6
+      },
+      {
+        "i": 27,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "462a8f4cd457fa266327762c6cc9102ff57b98e6e6bda6e503bc4e8757dd1a98",
+        "size": 91,
+        "version": 4
+      },
+      {
+        "i": 28,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "bdda2d49d87c202ea8ada2a421d6e59d79d29665c71872876cde26adb2d3bfe1",
+        "size": 92,
+        "version": 6
+      },
+      {
+        "i": 29,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "b2a2750e6d209f23d48e2112e238a24697238a889f9a045120a1bfc4a94459b2",
+        "size": 93,
+        "version": 4
+      },
+      {
+        "i": 30,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "34a32524c8a64b9e4360962ea47b86e09ef652f9bcb2d40ca59bc7ba877235d7",
+        "size": 94,
+        "version": 6
+      },
+      {
+        "i": 31,
+        "ip": "10.200.0.2",
+        "magic": "43555431",
+        "sha256": "19dd9cbf15a93aaba02936522ac4ea9e28a9ef9ef4b6253936386d73242d0f6f",
+        "size": 95,
+        "version": 4
+      },
+      {
+        "i": 32,
+        "ip": "fdca:7554::ac8:2",
+        "magic": "43555431",
+        "sha256": "f950f231ca563190fee6fb58357aaf3a9b462ed1edd50387ecaf859753635b7f",
+        "size": 96,
+        "version": 6
+      }
+    ],
+    "udp": {
+      "Udp6IgnoredMulti": 0,
+      "Udp6InCsumErrors": 0,
+      "Udp6InDatagrams": 0,
+      "Udp6InErrors": 0,
+      "Udp6MemErrors": 0,
+      "Udp6NoPorts": 0,
+      "Udp6OutDatagrams": 16,
+      "Udp6RcvbufErrors": 0,
+      "Udp6SndbufErrors": 0,
+      "UdpIgnoredMulti": 0,
+      "UdpInCsumErrors": 0,
+      "UdpInDatagrams": 4,
+      "UdpInErrors": 0,
+      "UdpMemErrors": 0,
+      "UdpNoPorts": 0,
+      "UdpOutDatagrams": 205,
+      "UdpRcvbufErrors": 0,
+      "UdpSndbufErrors": 0
+    }
+  },
+  "status": [
+    {
+      "expired": 0,
+      "held": false,
+      "ipv6": "fdca:7554::ac8:2",
+      "member": "receiver",
+      "peers": {
+        "10.200.0.1": "10.64.0.5"
+      },
+      "real": "10.64.0.4",
+      "relay": {
+        "delivered": 32,
+        "duplicates": 12,
+        "epoch": "175a2f302c387ecaaaf87c6168aac37f",
+        "failure": "",
+        "out_of_order": 0,
+        "pending": 0,
+        "queued": 0,
+        "rejected": 1,
+        "replayed": 0,
+        "retries": 0,
+        "tail_digest": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tun_drops": 0
+      },
+      "unwired": false,
+      "vip": "10.200.0.2"
+    },
+    {
+      "expired": 0,
+      "held": false,
+      "ipv6": "fdca:7554::ac8:1",
+      "member": "sender",
+      "peers": {
+        "10.200.0.2": "10.64.0.4"
+      },
+      "real": "10.64.0.5",
+      "relay": {
+        "delivered": 0,
+        "duplicates": 0,
+        "epoch": "175a2f302c387ecaaaf87c6168aac37f",
+        "failure": "",
+        "out_of_order": 0,
+        "pending": 0,
+        "queued": 0,
+        "rejected": 1,
+        "replayed": 28,
+        "retries": 156,
+        "tail_digest": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tun_drops": 0
+      },
+      "unwired": false,
+      "vip": "10.200.0.1"
+    }
+  ]
+}

@@ -153,5 +153,6 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--require-lifecycle',action='store_true')
     parser.add_argument('record',type=Path,nargs='+')
-    for folder in parser.parse_args().record:
+    args = parser.parse_args()
+    for folder in args.record:
         check(folder,args.require_lifecycle)

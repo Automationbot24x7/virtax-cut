@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -33,6 +34,14 @@ class RaceTest(unittest.TestCase):
     def test_lifecycle_required_for_new_trials(self):
         with self.assertRaisesRegex(ValueError,'lifecycle'):
             check_race.check(self.path, require_lifecycle=True)
+
+    def test_cli(self):
+        cli = [sys.executable,str(ROOT/'tools/check_race.py'),str(self.path)]
+        run = subprocess.run(cli,capture_output=True,text=True)
+        self.assertEqual(run.returncode,0,run.stderr)
+        strict = subprocess.run(cli+['--require-lifecycle'],capture_output=True,text=True)
+        self.assertNotEqual(strict.returncode,0)
+        self.assertIn('missing lifecycle observations',strict.stderr)
 
     def test_remaining_sources_and_clients(self):
         for bad in [{'red': [[123,'python']], 'blue': []}, {'red':[], 'blue':[]}]:

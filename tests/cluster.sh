@@ -1,14 +1,14 @@
 #!/bin/sh
 # What cut promises when things go wrong, tried on a real cluster.
 #
-#   tests/cluster.sh [service|exec]
+#   tests/cluster.sh [channel|service|exec]
 #
 # Brings up a small ledger, breaks things on purpose and checks what is left. Needs a cluster with
 # room for six small machines, vx, jq, and vx-cut (or VX_CUT set to it).
 set -u
 via=${1:-service}
 cut=${VX_CUT:-vx-cut}
-env=trial
+env=trial-$$
 passed=0 failed=0
 
 ok() { passed=$((passed + 1)); echo "ok    $1"; }
@@ -23,7 +23,7 @@ sound() {
   if said=$("$cut" ledger audit "$1" --resume 2>&1); then ok "$2"; else bad "$2" "$said"; fi
 }
 cuts() { "$cut" ls | awk -v of="$1," '$1 == "cut" && $6 == of { print substr($2, 1, length($2) - 1) }'; }
-unfinished() { "$cut" ls | awk '/not finished/ { print substr($2, 1, length($2) - 1) }'; }
+unfinished() { "$cut" ls | awk -v of="$env," '/not finished/ && $6 == of { print substr($2, 1, length($2) - 1) }'; }
 machine() { "$cut" members "$1" | awk -v name="$2" '$1 == name { print $2 }'; }
 inside() { vx machine exec "$1" --no-terminal -- sh -c "$2"; }
 # nft in a machine: its own, or the guest service's.
@@ -44,8 +44,8 @@ clean() {
   for c in $(cuts "$env") $(cuts "$env-a"); do "$cut" forget "$c" >/dev/null 2>&1; done
 }
 
-clean
-"$cut" ledger up --name "$env" --nodes 2 --via "$via" || exit 1
+# Hundreds of concurrent handshake threads need more memory than the ordinary ledger.
+"$cut" ledger up --name "$env" --nodes 2 --via "$via" --memory-mib 256 || exit 1
 sleep 3
 
 # A cut, a fork, and a cut of the fork.
@@ -122,11 +122,24 @@ inside "$n2" "nohup python3 -c \"import socket
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind(('0.0.0.0', 9998)); s.settimeout(40)
 open('/tmp/heard', 'wb').write(s.recv(9))\" >/dev/null 2>&1 &"
 sleep 1
-say held
+denied() { result=$(say "$1" 2>&1) && return 1; case "$result" in *PermissionError*) return 0 ;; *) return 1 ;; esac; }
+if [ "$via" = channel ]; then
+  denied held && blocked=yes || blocked=no
+else
+  say held || bad "could not probe the real address"
+fi
 if wait "$first"; then ok "and the first is not disturbed"; else bad "the first cut failed" "$(cat /tmp/cut-trial-first)"; fi
-say free; sleep 1
+if [ "$via" = channel ]; then
+  # The permanent filter forbids the real NIC even when the journal is live.
+  denied free || blocked=no
+  real=$("$cut" members "$env" | awk '$1 == "n2" { print $3 }')
+else
+  blocked=yes
+fi
+say free || bad "positive control was not sent"
+sleep 1
 heard=$(inside "$n2" "cat /tmp/heard")
-[ "$heard" = free ] && ok "a held member cannot go round the hold by a real address" \
+[ "$heard" = free ] && [ "$blocked" = yes ] && ok "a held member cannot go round the hold by a real address" \
   || bad "a held member was heard at a real address, or nothing was" "$heard"
 both=$(awk '{ print $2; exit }' /tmp/cut-trial-first)
 "$cut" fork "$both" --name "$env-a" >/dev/null && sleep 2
@@ -165,6 +178,15 @@ knocked "$(machine "$env-a" n2)" /tmp/opening.json "nor are the others"
 knocked "$(machine "$env-a" n1)" /tmp/left.json "nor the last words"
 "$cut" destroy "$env-a" >/dev/null; "$cut" forget "$opening" >/dev/null
 
+# Channel mode refuses to make unheld points. Corrupt a real journal label instead.
+if [ "$via" = channel ]; then
+  refused 'require a held capture' 'an unheld channel capture is refused' "$cut" capture "$env" --mode naive
+  forged=$id
+  point=$("$cut" inspect "$id" | jq -er '.points[0].point')
+  vx point get "$point" --json | jq -r '.labels | .["cut-journal-00"]="broken" |
+    to_entries[] | "--label", (.key+"="+.value)' | xargs vx point update "$point" >/dev/null
+  refused "journal" "a corrupt point journal cannot be restored" "$cut" fork "$id" --name "$env-a"
+else
 # Points taken without a hold, and then passed off as a cut's.
 forged=$("$cut" capture "$env" --mode naive | awk '{ print $2 }')
 refused "without holding" "points taken without a hold are not forked unasked" \
@@ -176,6 +198,7 @@ for point in $(vx point list --json | jq -r --arg id "$forged" '.. | objects | s
 done
 refused "seal" "nor with a false label: the point seal has changed" \
   "$cut" fork "$forged" --name "$env-a"
+fi
 "$cut" ls | grep -q "environment $env-a" && bad "the refused fork is still there" || ok "and that fork is gone"
 "$cut" forget "$forged" >/dev/null
 

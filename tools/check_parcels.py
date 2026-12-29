@@ -22,6 +22,7 @@ def expected(i, seed, receiving):
 
 
 def relays(data, held, epoch):
+    require(re.fullmatch('[a-f0-9]{32}',epoch),'invalid epoch')
     status = {item['member']:item for item in data['status']}
     require(len(data['status'])==2 and set(status)=={'sender','receiver'}, 'wrong group')
     out = {}
@@ -32,6 +33,7 @@ def relays(data, held, epoch):
         require(epoch==r['epoch'], 'wrong epoch')
         vip = '10.200.0.1' if role=='sender' else '10.200.0.2'
         require(s['vip']==vip, 'wrong VIP')
+        require(s['ipv6']=='fdca:7554::ac8:'+vip[-1], 'wrong IPv6 address')
         peer = status['receiver' if role=='sender' else 'sender']
         require(s['peers']=={peer['vip']:peer['real']},'inconsistent peer addresses')
     return out['sender'], out['receiver']
@@ -74,7 +76,8 @@ def check(folder):
         a,b = relays(info,False,epoch)
         require(a['pending']==max(0,n-4) and b['delivered']==m, 'unconfirmed precondition')
     for role in ('sender','receiver'):
-        require(re.search(r'counter packets [1-9]\d* bytes \d+ drop',get('partition')['filters'][role]),
+        require(re.search(r'iifname "eth0" udp dport 42066 counter packets [1-9]\d* bytes [1-9]\d* drop',
+                          get('partition')['filters'][role]),
                 'no actual partition')
     for phase,pending,tail in [('held',20,0),('tail',28,8)]:
         record = get(source+'-'+phase)
@@ -102,17 +105,22 @@ def check(folder):
             require((a['pending'],a['queued'],b['delivered'])==(28,8,8),'different restored channels')
             live_addresses.update(s['real'] for s in info['status'])
         for name in ('sender','receiver'):
-            require(info[name]['generation'].endswith(' booted' if role=='original' else ' carried'),
+            require(info[name]['generation']==('0 booted' if role=='original' else '1 carried'),
                     'wrong restore generation')
             machine_ids.add(info['ids'][name])
-            require('inet cutpeer' in info['isolation'][name],'missing permanent filter')
+            rules = ' '.join(info['isolation'][name].split())
+            require('table inet cutpeer' in rules and 'hook output priority -350' in rules
+                    and 'hook input priority -350' in rules
+                    and 'meta mark 0x00435554 udp sport 42066 udp dport 42066 accept' in rules
+                    and len(re.findall(r'counter packets \d+ bytes \d+ drop',rules))==2,
+                    'missing permanent filter')
         a,b = relays(info,False,branch)
         require(24<=a['replayed']<=28 and a['pending']==0 and b['delivered']==32 and not b['pending'],
                 'incomplete, extra or unexplained injection')
         require(a['retries']>=1, 'did not retry the lost transmission')
         if role=='C':
             rule = info['omission_filter']
-            require(f'udp length {72+drop} counter packets 1 ' in rule and 'iifname "cut0"' in rule,
+            require(re.search(fr'iifname "cut0" udp dport 32001 udp length {72+drop} counter packets 1 bytes [1-9]\d* drop',rule),
                     'missing single post-TUN omission')
     require(len(machine_ids)==8 and len(live_addresses)==6,'branches share a live identity')
     return drop

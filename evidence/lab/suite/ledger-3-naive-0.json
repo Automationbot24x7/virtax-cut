@@ -1,0 +1,385 @@
+[
+  {
+    "round": 1,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 788,
+      "release_ms": 0,
+      "seal_ms": 29
+    },
+    "fork_start_ms": 5284,
+    "fork_wire_ms": 545,
+    "talk_ms": 515,
+    "fork_talk_ms": null,
+    "fork_to_progress_ms": null,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 42,
+        "wall_us": 850338,
+        "mono_us": 859074,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 43,
+        "wall_us": 509092,
+        "mono_us": 635524,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 90,
+        "wall_us": 773825,
+        "mono_us": 637773,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 88,
+        "wall_us": 402623,
+        "mono_us": 402621,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 161,
+        "wall_us": 654843,
+        "mono_us": 637399,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 160,
+        "wall_us": 409245,
+        "mono_us": 391803,
+        "backsteps": 0
+      }
+    },
+    "witness": {
+      "at": 1798572029843,
+      "env": "fast",
+      "epoch": null,
+      "how": "naive",
+      "id": "2db8d8c9093f1f2767a6ea3702277973",
+      "links": [],
+      "points": [
+        {
+          "journal": null,
+          "member": "n1",
+          "point": "pnt_026a795e58148a2eb0e5",
+          "vip": "10.200.0.1"
+        },
+        {
+          "journal": null,
+          "member": "n2",
+          "point": "pnt_f01eff514ed00083b685",
+          "vip": "10.200.0.2"
+        },
+        {
+          "journal": null,
+          "member": "n3",
+          "point": "pnt_361682f7e095ae11b40a",
+          "vip": "10.200.0.3"
+        }
+      ],
+      "seal": "3e3f8324f75f92ea9c9622fc56bf71c6730583d01eaab61759ed9f4e3b995c0c",
+      "via": "service",
+      "vnet": "10.200.0.0/24"
+    },
+    "ok": false,
+    "audit": {
+      "books": [
+        {
+          "accepted": 2,
+          "balance": -1274546,
+          "connected": 2,
+          "control": "stop-31a38cc40cc5f82b28eb4c2d073ca79b",
+          "errors": [],
+          "in": {
+            "2": {
+              "n": 10998,
+              "total": 5495311
+            },
+            "3": {
+              "n": 6895,
+              "total": 3469193
+            }
+          },
+          "node": 1,
+          "out": {
+            "2": {
+              "acked": 11059,
+              "n": 11059,
+              "total": 5585626
+            },
+            "3": {
+              "acked": 7068,
+              "n": 11108,
+              "total": 5653424
+            }
+          }
+        },
+        {
+          "accepted": 2,
+          "balance": -944169,
+          "connected": 2,
+          "control": "stop-31a38cc40cc5f82b28eb4c2d073ca79b",
+          "errors": [],
+          "in": {
+            "1": {
+              "n": 11059,
+              "total": 5585626
+            },
+            "3": {
+              "n": 6888,
+              "total": 3436026
+            }
+          },
+          "node": 2,
+          "out": {
+            "1": {
+              "acked": 10998,
+              "n": 10998,
+              "total": 5495311
+            },
+            "3": {
+              "acked": 7022,
+              "n": 10993,
+              "total": 5470510
+            }
+          }
+        },
+        {
+          "accepted": 2,
+          "balance": 1079645,
+          "connected": 2,
+          "control": "stop-31a38cc40cc5f82b28eb4c2d073ca79b",
+          "errors": [],
+          "in": {
+            "1": {
+              "n": 11108,
+              "total": 5653424
+            },
+            "2": {
+              "n": 10993,
+              "total": 5470510
+            }
+          },
+          "node": 3,
+          "out": {
+            "1": {
+              "acked": 6895,
+              "n": 11105,
+              "total": 5547858
+            },
+            "2": {
+              "acked": 6888,
+              "n": 11063,
+              "total": 5496431
+            }
+          }
+        }
+      ],
+      "errors": [],
+      "idle": [],
+      "off_by": -4139070,
+      "ok": false,
+      "reconnected": [],
+      "settled": false,
+      "torn": [
+        "n3->n1: sent 11105 worth 5547858, received 6895 worth 3469193",
+        "n3->n2: sent 11063 worth 5496431, received 6888 worth 3436026"
+      ],
+      "transfers": 66326
+    }
+  },
+  {
+    "round": 2,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 922,
+      "release_ms": 0,
+      "seal_ms": 33
+    },
+    "fork_start_ms": 5269,
+    "fork_wire_ms": 502,
+    "talk_ms": 411,
+    "fork_talk_ms": null,
+    "fork_to_progress_ms": null,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 98,
+        "wall_us": 791229,
+        "mono_us": 713959,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 98,
+        "wall_us": 773060,
+        "mono_us": 695791,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 128,
+        "wall_us": 660463,
+        "mono_us": 607061,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 126,
+        "wall_us": 556643,
+        "mono_us": 556513,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 154,
+        "wall_us": 873597,
+        "mono_us": 926113,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 148,
+        "wall_us": 543408,
+        "mono_us": 595925,
+        "backsteps": 0
+      }
+    },
+    "witness": {
+      "at": 1798572060625,
+      "env": "fast",
+      "epoch": null,
+      "how": "naive",
+      "id": "5d01bd8dc5c473094fbc71572f920fbc",
+      "links": [],
+      "points": [
+        {
+          "journal": null,
+          "member": "n1",
+          "point": "pnt_15bd385f9fbcf4918143",
+          "vip": "10.200.0.1"
+        },
+        {
+          "journal": null,
+          "member": "n2",
+          "point": "pnt_bdd41e3f4d831925bee8",
+          "vip": "10.200.0.2"
+        },
+        {
+          "journal": null,
+          "member": "n3",
+          "point": "pnt_e252fb5508ddc48f251b",
+          "vip": "10.200.0.3"
+        }
+      ],
+      "seal": "6b1ab3a25bdf83c251f1b32957f8ebb20cfffdd5ad4079b57dc5650dc0e69554",
+      "via": "service",
+      "vnet": "10.200.0.0/24"
+    },
+    "ok": false,
+    "audit": {
+      "books": [
+        {
+          "accepted": 2,
+          "balance": -3006474,
+          "connected": 2,
+          "control": "stop-673c7dc333d2f4cd02bcd2776110655a",
+          "errors": [],
+          "in": {
+            "2": {
+              "n": 13159,
+              "total": 6558948
+            },
+            "3": {
+              "n": 13165,
+              "total": 6617646
+            }
+          },
+          "node": 1,
+          "out": {
+            "2": {
+              "acked": 13170,
+              "n": 17077,
+              "total": 8578941
+            },
+            "3": {
+              "acked": 13248,
+              "n": 17155,
+              "total": 8604127
+            }
+          }
+        },
+        {
+          "accepted": 2,
+          "balance": -1192729,
+          "connected": 2,
+          "control": "stop-673c7dc333d2f4cd02bcd2776110655a",
+          "errors": [],
+          "in": {
+            "1": {
+              "n": 17077,
+              "total": 8578941
+            },
+            "3": {
+              "n": 13171,
+              "total": 6606364
+            }
+          },
+          "node": 2,
+          "out": {
+            "1": {
+              "acked": 13159,
+              "n": 17469,
+              "total": 8747398
+            },
+            "3": {
+              "acked": 13211,
+              "n": 17312,
+              "total": 8630636
+            }
+          }
+        },
+        {
+          "accepted": 2,
+          "balance": 817025,
+          "connected": 2,
+          "control": "stop-673c7dc333d2f4cd02bcd2776110655a",
+          "errors": [],
+          "in": {
+            "1": {
+              "n": 17155,
+              "total": 8604127
+            },
+            "2": {
+              "n": 17312,
+              "total": 8630636
+            }
+          },
+          "node": 3,
+          "out": {
+            "1": {
+              "acked": 13165,
+              "n": 17373,
+              "total": 8736295
+            },
+            "2": {
+              "acked": 13171,
+              "n": 17318,
+              "total": 8681443
+            }
+          }
+        }
+      ],
+      "errors": [],
+      "idle": [],
+      "off_by": -6382178,
+      "ok": false,
+      "reconnected": [],
+      "settled": false,
+      "torn": [
+        "n2->n1: sent 17469 worth 8747398, received 13159 worth 6558948",
+        "n3->n1: sent 17373 worth 8736295, received 13165 worth 6617646",
+        "n3->n2: sent 17318 worth 8681443, received 13171 worth 6606364"
+      ],
+      "transfers": 103704
+    }
+  }
+]

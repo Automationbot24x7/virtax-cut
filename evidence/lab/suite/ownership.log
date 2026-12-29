@@ -1,0 +1,64 @@
+ledger scope-32340-15692: 2 nodes up in 11 s, reached by channel
+  n1 mch_21e3459e140660dab8a2 at 10.64.0.2 as 10.200.0.1
+  n2 mch_765bf97ef6873caf2f36 at 10.64.0.3 as 10.200.0.2
+ledger scope-32340-15692-proof-mine: 2 nodes up in 15 s, reached by channel
+  n1 mch_12660380b31eb1fa9641 at 10.64.0.4 as 10.200.0.1
+  n2 mch_9b9c4343bac75eda47b5 at 10.64.0.5 as 10.200.0.2
+  cut #1   capture 1246 ms  fork 3088+163  ms  talking after  210/341  ms    8393 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 0 ms between captures: 1 of 1 forks consistent
+rounds written to /home/ubuntu/cut-work/suite1/ownership.json
+{
+  "books": [
+    {
+      "node": 1,
+      "control": "stop-487a2b0f7dd638af423af83e8001763f",
+      "balance": 994660,
+      "out": {
+        "2": {
+          "n": 1473,
+          "total": 736978,
+          "acked": 1473
+        }
+      },
+      "in": {
+        "2": {
+          "n": 1491,
+          "total": 731638
+        }
+      },
+      "errors": [],
+      "accepted": 1,
+      "connected": 1
+    },
+    {
+      "node": 2,
+      "control": "stop-487a2b0f7dd638af423af83e8001763f",
+      "balance": 1005340,
+      "out": {
+        "1": {
+          "n": 1491,
+          "total": 731638,
+          "acked": 1491
+        }
+      },
+      "in": {
+        "1": {
+          "n": 1473,
+          "total": 736978
+        }
+      },
+      "errors": [],
+      "accepted": 1,
+      "connected": 1
+    }
+  ],
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 2964
+}
+Preserved the similarly named environment.

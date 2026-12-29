@@ -1,0 +1,18 @@
+ledger points-28004-5948: 2 nodes up in 9 s, reached by service
+  n1 mch_b453b148b033eead8c4d at 10.64.0.2 as 10.200.0.1
+  n2 mch_8fc0b0c8861b7348fd26 at 10.64.0.3 as 10.200.0.2
+cut d7e6f8d2a3bbf5eead18cc44e4a155b9 of points-28004-5948: 2 points; held 0 ms, captured in 12 ms, let go in 0 ms, stored and sealed in 1102 ms
+[
+  {
+    "id": "pnt_45c45a801efef7ac5ed9",
+    "ready": true,
+    "done": "yes"
+  },
+  {
+    "id": "pnt_feef1320e70afb8ad9a4",
+    "ready": true,
+    "done": "yes"
+  }
+]
+true
+Every sealed point is ready.

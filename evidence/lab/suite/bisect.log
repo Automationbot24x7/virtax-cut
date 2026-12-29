@@ -1,0 +1,31 @@
+ledger search: 3 nodes up in 15 s, reached by channel
+  n1 mch_b7dc240b6274fdc25040 at 10.64.0.4 as 10.200.0.1
+  n2 mch_c6f447b8ea7febe6cd37 at 10.64.0.2 as 10.200.0.2
+  n3 mch_42ae1a2455aac7bdb028 at 10.64.0.3 as 10.200.0.3
+cut 22d037600fb0a456ac35638a70c4238c at 19:23:54 UTC, in 1793 ms; 1 kept
+cut cbb3dcc9b979de03879f17b7d82e8583 at 19:23:58 UTC, in 1334 ms; 2 kept
+cut 7ed101eb586b4f5ab36c95c5bae6f110 at 19:24:02 UTC, in 1150 ms; 3 kept
+cut 9a5a337cb31591c8f9cf25e4b99ec250 at 19:24:06 UTC, in 1233 ms; 4 kept
+n2 adds one more than it is sent from 19:24:07 UTC on
+cut a93fb31a995b0d95df0b0b0aadf7d57e at 19:24:09 UTC, in 1181 ms; 5 kept
+cut 24af695090b028ed000e9410fa47ae69 at 19:24:13 UTC, in 1256 ms; 6 kept
+cut d468e38f4bd9c018905179dfdc2f99ea at 19:24:17 UTC, in 1295 ms; 7 kept
+cut 3f70bce20eb064ab91d5e5c7e6812b06 at 19:24:21 UTC, in 1213 ms; 8 kept
+8 cuts of search, from 19:23:54 to 19:24:21 UTC
+  cut   1 of 8 22d037600fb0a456ac35638a70c4238c 19:23:54    3895 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   8 of 8 3f70bce20eb064ab91d5e5c7e6812b06 19:24:21   30650 transfers  off by     6028  torn 0  errors 1  BAD
+  cut   4 of 8 9a5a337cb31591c8f9cf25e4b99ec250 19:24:06   15239 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   6 of 8 24af695090b028ed000e9410fa47ae69 19:24:13   22420 transfers  off by     3407  torn 0  errors 1  BAD
+  cut   5 of 8 a93fb31a995b0d95df0b0b0aadf7d57e 19:24:09   18644 transfers  off by     2227  torn 0  errors 1  BAD
+it went wrong between 19:24:06 and 19:24:09 UTC, found with 5 forks
+  last good: vx-cut fork 9a5a337cb31591c8f9cf25e4b99ec250 --name NAME
+  first bad: vx-cut fork a93fb31a995b0d95df0b0b0aadf7d57e --name NAME
+environment search: 3 machines
+cut 22d037600fb0a456ac35638a70c4238c: 3 points of search, taken 19:23:54
+cut cbb3dcc9b979de03879f17b7d82e8583: 3 points of search, taken 19:23:58
+cut 7ed101eb586b4f5ab36c95c5bae6f110: 3 points of search, taken 19:24:02
+cut 9a5a337cb31591c8f9cf25e4b99ec250: 3 points of search, taken 19:24:06
+cut a93fb31a995b0d95df0b0b0aadf7d57e: 3 points of search, taken 19:24:09
+cut 24af695090b028ed000e9410fa47ae69: 3 points of search, taken 19:24:13
+cut d468e38f4bd9c018905179dfdc2f99ea: 3 points of search, taken 19:24:17
+cut 3f70bce20eb064ab91d5e5c7e6812b06: 3 points of search, taken 19:24:21

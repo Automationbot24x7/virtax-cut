@@ -1,0 +1,32 @@
+ledger trial-220255: 2 nodes up in 10 s, reached by service
+  n1 mch_0d77316d528b56cfed60 at 10.64.0.3 as 10.200.0.1
+  n2 mch_931f8823d11a99678844 at 10.64.0.2 as 10.200.0.2
+ok    a fork's books are sound
+ok    and a fork of the fork's
+ok    a fork with the original's own name is refused
+ok    and the original is still there
+ok    a cut whose caller died is marked as not finished
+ok    and cannot be forked
+ok    its members talk again by themselves when the lease is over
+ok    while it lasts the next cut is refused, and says what to do
+ok    and after let-go the members talk again
+ok    a cut that was let go halfway is refused, though another holds
+ok    and the other's fork is sound
+ok    a cut that outlasts its lease is refused
+ok    and its points are gone
+ok    and one that leaves too little of it for a fork
+ok    a second cut at the same time is refused
+ok    and the first is not disturbed
+ok    a held member cannot go round the hold by a real address
+ok    its fork is sound
+ok    connections half open when a hold begins are not lost
+ok    nor are those opened while it does
+ok    nor the last words of those closed during it
+ok    in a fork the half-open ones are not lost either
+ok    nor are the others
+ok    nor the last words
+ok    points taken without a hold are not forked unasked
+ok    nor with a false label: the point seal has changed
+ok    and that fork is gone
+ok    after all this the original's books are sound
+28 passed, 0 failed (reached by service)

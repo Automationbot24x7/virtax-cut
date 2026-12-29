@@ -1,0 +1,137 @@
+[
+  {
+    "round": 1,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 19,
+      "capture_ms": 194,
+      "release_ms": 1033,
+      "seal_ms": 19
+    },
+    "fork_start_ms": 3088,
+    "fork_wire_ms": 163,
+    "talk_ms": 210,
+    "fork_talk_ms": 341,
+    "fork_to_progress_ms": 3596,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 67,
+        "wall_us": 1012368,
+        "mono_us": 1280266,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 47,
+        "wall_us": 886235,
+        "mono_us": 1163698,
+        "backsteps": 0
+      }
+    },
+    "witness": {
+      "at": 1798571893460,
+      "env": "scope-32340-15692",
+      "epoch": "b8f723eca2f747db26457b14b3939317",
+      "how": "cut",
+      "id": "76f302600882f75b8cc0defc2a719f26",
+      "links": [
+        {
+          "from": "10.200.0.1",
+          "issued": 7119,
+          "issued_digest": "4f765a1bca7c8071777830e55dab95cd8b4df11f41894c55b168ab55833b3a36",
+          "missing_at_receiver": 1,
+          "received": 7118,
+          "receiver_digest": "3a5d8a85782eb35ecd743b07369763a7e491b4c6ad987784c7f6b46dffe3eb96",
+          "to": "10.200.0.2",
+          "transmitted": 7119,
+          "trimmed": 7118,
+          "trimmed_digest": "3a5d8a85782eb35ecd743b07369763a7e491b4c6ad987784c7f6b46dffe3eb96"
+        },
+        {
+          "from": "10.200.0.2",
+          "issued": 7119,
+          "issued_digest": "f7b5b25d7c24c91f72217e18fadfdbbaa19bbfd906f784a943f2e03ca7a164e0",
+          "missing_at_receiver": 1,
+          "received": 7118,
+          "receiver_digest": "7c14cfdaa251d2c011939b97225a143a6b7e29263f345c01d33b9106bae3ec67",
+          "to": "10.200.0.1",
+          "transmitted": 7118,
+          "trimmed": 7118,
+          "trimmed_digest": "7c14cfdaa251d2c011939b97225a143a6b7e29263f345c01d33b9106bae3ec67"
+        }
+      ],
+      "points": [
+        {
+          "journal": "CiA3NmYzMDI2MDA4ODJmNzViOGNjMGRlZmMyYTcxOWYyNhIgYjhmNzIzZWNhMmY3NDdkYjI2NDU3YjE0YjM5MzkzMTcaCjEwLjIwMC4wLjEiowEKCjEwLjIwMC4wLjIQzjcYzjcgzzcozzcyIDpdioV4LrNezXQ7BzaXY6fkkbTGrZh3hMf2tG3_4-uWOiA6XYqFeC6zXs10Owc2l2On5JG0xq2Yd4TH9rRt_-PrlkIgT3ZaG8p8gHF3eDDlXauVzYtN8R9BiUxVsWirVYM7OjZIzjdSIHwUz9qiUdLAEZOblyJaFDprfikmPzRcAdM7kQa64-xn",
+          "member": "n1",
+          "point": "pnt_a4164ae8be430caafda1",
+          "vip": "10.200.0.1"
+        },
+        {
+          "journal": "CiA3NmYzMDI2MDA4ODJmNzViOGNjMGRlZmMyYTcxOWYyNhIgYjhmNzIzZWNhMmY3NDdkYjI2NDU3YjE0YjM5MzkzMTcaCjEwLjIwMC4wLjIiowEKCjEwLjIwMC4wLjEQzjcYzjcgzjcozzcyIHwUz9qiUdLAEZOblyJaFDprfikmPzRcAdM7kQa64-xnOiB8FM_aolHSwBGTm5ciWhQ6a34pJj80XAHTO5EGuuPsZ0Ig97WyXXwkyR9yIX4Y-t_buqGbv9kG94SpQ_LgPKehZOBIzjdSIDpdioV4LrNezXQ7BzaXY6fkkbTGrZh3hMf2tG3_4-uW",
+          "member": "n2",
+          "point": "pnt_ebab2d60899db89842b3",
+          "vip": "10.200.0.2"
+        }
+      ],
+      "seal": "7154c744f275cf72451e16b106192d70c83b598de47cbf0ab07b3bc44e1a1e8b",
+      "via": "channel",
+      "vnet": "10.200.0.0/24"
+    },
+    "ok": true,
+    "audit": {
+      "books": [
+        {
+          "accepted": 1,
+          "balance": 939799,
+          "connected": 1,
+          "control": "stop-e38decc7c79b34297772ff0fb90c039c",
+          "errors": [],
+          "in": {
+            "2": {
+              "n": 4189,
+              "total": 2064478
+            }
+          },
+          "node": 1,
+          "out": {
+            "2": {
+              "acked": 4204,
+              "n": 4204,
+              "total": 2124679
+            }
+          }
+        },
+        {
+          "accepted": 1,
+          "balance": 1060201,
+          "connected": 1,
+          "control": "stop-e38decc7c79b34297772ff0fb90c039c",
+          "errors": [],
+          "in": {
+            "1": {
+              "n": 4204,
+              "total": 2124679
+            }
+          },
+          "node": 2,
+          "out": {
+            "1": {
+              "acked": 4189,
+              "n": 4189,
+              "total": 2064478
+            }
+          }
+        }
+      ],
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 8393
+    }
+  }
+]

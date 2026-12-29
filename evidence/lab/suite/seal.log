@@ -1,0 +1,7 @@
+ledger tamper-28-9107: 2 nodes up in 9 s, reached by service
+  n1 mch_e34e1fe79abcfb9cb157 at 10.64.0.3 as 10.200.0.1
+  n2 mch_2a96a0d7d5972b2ff80c at 10.64.0.2 as 10.200.0.2
+Error: cut a4e000efe6b47b3af4a79887674b69e3 failed its seal check: point metadata or journal changed
+Rejected relabelled control.
+removed the 2 points of cut a4e000efe6b47b3af4a79887674b69e3
+removed tamper-28-9107

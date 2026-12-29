@@ -1,0 +1,32 @@
+7.0.0-48-generic x86_64
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+2
+               total        used        free      shared  buff/cache   available
+Mem:           5.8Gi       2.5Gi       468Mi       5.2Mi       3.1Gi       3.3Gi
+Swap:             0B          0B          0B
+vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.
+The cluster runs build 8879778c328afbbf.
+It applies changes by rules 14.
+NAME       KIND     ARCHITECTURE  ADDRESS         MEMBERSHIP  PLACEMENT  HEALTH  BUILD             RULES
+ctl-0      control  x86-64        10.255.255.251                                 8879778c328afbbf  5-14
+ingress-0  ingress  x86-64        10.255.255.250  serving                alive   8879778c328afbbf  5-14
+worker-0   worker   x86-64        10.255.255.249  serving     included   alive   8879778c328afbbf  5-14
+virtax-host-dkms	0.1.26
+name = "virtax"
+version = "0.1.26"
+--
+name = "virtax-client"
+version = "0.1.26"
+--
+name = "virtax-cluster-proto"
+version = "0.1.26"
+--
+name = "virtax-control-api"
+version = "0.1.26"
+--
+name = "virtax-machine"
+version = "0.1.26"
+NAME  IMAGE                              HOOKS
+cut   10.0.2.15:5000/cut-guest:journal1  after-start-from-point
+cf989427b2fa287a0d34d2707f3b1d81704ba6c69c89c4e5b1dee0d10a63f76a

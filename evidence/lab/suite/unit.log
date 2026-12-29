@@ -1,0 +1,66 @@
+    Finished `test` profile [unoptimized] target(s) in 0.09s
+     Running unittests src/main.rs
+
+running 28 tests
+test a_silent_original_invalidates_a_live_fork_result ... ok
+test bisect::tests::a_row_of_one_has_no_place_to_find ... ok
+test env::cut_ids_are_full_network_epochs ... ok
+test env::disk_barrier_requires_a_known_cluster_and_a_whole_frozen_disk ... ok
+test env::only_a_ready_point_without_doubt_can_be_sealed ... ok
+test ledger::tests::a_node_that_reported_an_error_fails_the_audit ... ok
+test bisect::tests::every_place_in_every_row_is_found_and_in_few_looks ... ok
+test ledger::tests::a_one_member_ledger_cannot_prove_a_network ... ok
+test ledger::tests::a_received_link_without_its_sender_fails ... ok
+test ledger::tests::a_receiver_ahead_of_its_sender_is_torn ... ok
+test ledger::tests::a_reconnection_fails_the_audit_even_when_the_money_adds_up ... ok
+test ledger::tests::a_transfer_in_flight_is_not_settled ... ok
+test ledger::tests::books_nobody_wrote_in_prove_nothing ... ok
+test ledger::tests::books_that_did_not_settle_fail_even_if_they_add_up ... ok
+test ledger::tests::empty_link_set_is_not_progress ... ok
+test ledger::tests::equal_and_opposite_balance_errors_do_not_cancel ... ok
+test ledger::tests::measurements_need_a_fresh_sample_from_every_link ... ok
+test ledger::tests::progress_is_measured_on_every_named_edge ... ok
+test ledger::tests::replacing_a_peer_is_not_progress ... ok
+test ledger::tests::sound_books_pass ... ok
+test ledger::tests::stale_running_books_cannot_answer_a_stop_request ... ok
+test spec::tests::a_member_that_is_not_there_cannot_be_named ... ok
+test spec::tests::a_range_too_small_for_the_members_is_refused ... ok
+test spec::tests::a_range_that_does_not_start_at_its_first_address_is_refused ... ok
+test spec::tests::addresses_are_filled_in_and_other_braces_left_alone ... ok
+test spec::tests::a_word_the_file_format_does_not_know_is_refused ... ok
+test spec::tests::members_get_the_addresses_of_the_range_in_order ... ok
+test spec::tests::two_members_of_one_name_are_refused ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs
+
+running 7 tests
+test relay::engine::damaged_local_tail_fails_before_opening ... ok
+test relay::tests::never_open_a_faulted_branch ... ok
+test relay::tests::no_false_witness_on_failure ... ok
+test relay::tests::two_images_replay_unacked_prefix_missing_suffix_and_local_tail ... ok
+test tests::a_caller_that_asks_again_is_told_the_same ... ok
+test tests::what_a_machine_was_copied_from_does_not_answer_for_it ... ok
+test relay::tests::bounded_even_after_fence ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs
+
+running 7 tests
+test channel::tests::an_orphan_an_overtrim_and_equal_length_divergence_are_refused ... ok
+test channel::tests::failed_injection_never_produces_a_receipt ... ok
+test channel::tests::one_already_seen_one_in_flight_one_untransmitted ... ok
+test channel::tests::one_missing_or_changed_byte_is_detected_even_beyond_the_receipt ... ok
+test channel::tests::receipts_and_socket_writes_cannot_skip_the_interval ... ok
+test channel::tests::reject_missing_or_duplicated_members_and_mixed_epochs ... ok
+test channel::tests::all_short_prefixes_and_ack_delays_reconcile_after_cloning ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests cut_proto
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

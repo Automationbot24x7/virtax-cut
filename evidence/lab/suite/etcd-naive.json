@@ -1,0 +1,300 @@
+[
+  {
+    "round": 1,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 2974,
+      "release_ms": 0,
+      "seal_ms": 15
+    },
+    "fork_start_ms": 8080,
+    "fork_wire_ms": 775,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "fork_to_progress_ms": null,
+    "original_ack_gaps": null,
+    "witness": {
+      "at": 1798572493914,
+      "env": "etcd",
+      "epoch": null,
+      "how": "naive",
+      "id": "f669cdf243bade0b962827f83e8dc109",
+      "links": [],
+      "points": [
+        {
+          "journal": null,
+          "member": "n1",
+          "point": "pnt_51485fd85979cd390457",
+          "vip": "10.200.0.1"
+        },
+        {
+          "journal": null,
+          "member": "n2",
+          "point": "pnt_77d56df2db5c5b35ced7",
+          "vip": "10.200.0.2"
+        },
+        {
+          "journal": null,
+          "member": "n3",
+          "point": "pnt_fb8a7052e43f9781c99a",
+          "vip": "10.200.0.3"
+        },
+        {
+          "journal": null,
+          "member": "w",
+          "point": "pnt_32dcf3f620eb8aba7df5",
+          "vip": "10.200.0.4"
+        }
+      ],
+      "seal": "16ca165590ec1b67b44684cf633eb82b994aad9bf6c467cba01122f8673b6145",
+      "via": "service",
+      "vnet": "10.200.0.0/24"
+    },
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "counters": [
+        {
+          "acked": 982,
+          "key": "cut/w1",
+          "read": 979,
+          "sent": 983
+        },
+        {
+          "acked": 830,
+          "key": "cut/w2",
+          "read": 826,
+          "sent": 831
+        },
+        {
+          "acked": 831,
+          "key": "cut/w3",
+          "read": 825,
+          "sent": 832
+        }
+      ],
+      "errors": 0,
+      "leaders": 1,
+      "lost": 13,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [],
+      "seamless": false,
+      "stuck": 3,
+      "terms": [
+        2
+      ],
+      "writes": 2643
+    }
+  },
+  {
+    "round": 2,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 1558,
+      "release_ms": 0,
+      "seal_ms": 32
+    },
+    "fork_start_ms": 7353,
+    "fork_wire_ms": 861,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "fork_to_progress_ms": null,
+    "original_ack_gaps": null,
+    "witness": {
+      "at": 1798572531058,
+      "env": "etcd",
+      "epoch": null,
+      "how": "naive",
+      "id": "6763108b0b810a2a5d11b6d86df25e45",
+      "links": [],
+      "points": [
+        {
+          "journal": null,
+          "member": "n1",
+          "point": "pnt_16448a7317c9bfd242f1",
+          "vip": "10.200.0.1"
+        },
+        {
+          "journal": null,
+          "member": "n2",
+          "point": "pnt_840ff375e0521cf7e536",
+          "vip": "10.200.0.2"
+        },
+        {
+          "journal": null,
+          "member": "n3",
+          "point": "pnt_4b3a5e542fa790ca7bb6",
+          "vip": "10.200.0.3"
+        },
+        {
+          "journal": null,
+          "member": "w",
+          "point": "pnt_62969f6834a042cf04ed",
+          "vip": "10.200.0.4"
+        }
+      ],
+      "seal": "bfda70a2d2be06422eb12db6eaf78f84405539860eec4cc00e7b191b487dcb3b",
+      "via": "service",
+      "vnet": "10.200.0.0/24"
+    },
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "counters": [
+        {
+          "acked": 1667,
+          "key": "cut/w1",
+          "read": 1665,
+          "sent": 1668
+        },
+        {
+          "acked": 1392,
+          "key": "cut/w2",
+          "read": 1389,
+          "sent": 1393
+        },
+        {
+          "acked": 1403,
+          "key": "cut/w3",
+          "read": 1397,
+          "sent": 1404
+        }
+      ],
+      "errors": 1,
+      "leaders": 1,
+      "lost": 11,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
+      ],
+      "seamless": false,
+      "stuck": 3,
+      "terms": [
+        2
+      ],
+      "writes": 4462
+    }
+  },
+  {
+    "round": 3,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 1696,
+      "release_ms": 0,
+      "seal_ms": 34
+    },
+    "fork_start_ms": 6830,
+    "fork_wire_ms": 673,
+    "talk_ms": null,
+    "fork_talk_ms": null,
+    "fork_to_progress_ms": null,
+    "original_ack_gaps": null,
+    "witness": {
+      "at": 1798572564221,
+      "env": "etcd",
+      "epoch": null,
+      "how": "naive",
+      "id": "d1abe7487b6654d73aea76c027f2b25c",
+      "links": [],
+      "points": [
+        {
+          "journal": null,
+          "member": "n1",
+          "point": "pnt_fc62705000aa5c38f636",
+          "vip": "10.200.0.1"
+        },
+        {
+          "journal": null,
+          "member": "n2",
+          "point": "pnt_eb6a4b0f7b3018d4e0c3",
+          "vip": "10.200.0.2"
+        },
+        {
+          "journal": null,
+          "member": "n3",
+          "point": "pnt_06ddd25b23afad3be510",
+          "vip": "10.200.0.3"
+        },
+        {
+          "journal": null,
+          "member": "w",
+          "point": "pnt_bc1d1ec449e908f65c16",
+          "vip": "10.200.0.4"
+        }
+      ],
+      "seal": "5d687c8d5436303a879f2d7a4b3ed4cbd6076ef665bd1b4825a00aa3bcd48d3e",
+      "via": "service",
+      "vnet": "10.200.0.0/24"
+    },
+    "ok": false,
+    "audit": {
+      "ahead": 0,
+      "counters": [
+        {
+          "acked": 2381,
+          "key": "cut/w1",
+          "read": 2378,
+          "sent": 2382
+        },
+        {
+          "acked": 1956,
+          "key": "cut/w2",
+          "read": 1954,
+          "sent": 1957
+        },
+        {
+          "acked": 1951,
+          "key": "cut/w3",
+          "read": 1948,
+          "sent": 1952
+        }
+      ],
+      "errors": 1,
+      "leaders": 1,
+      "lost": 8,
+      "members": 3,
+      "ok": false,
+      "original": {
+        "errors": 0,
+        "reconnects": 0
+      },
+      "parent_terms": [
+        2
+      ],
+      "reconnects": 0,
+      "said": [
+        "RuntimeError: 503 b'{\"code\":14, \"message\":\"etcdserver: request timed out, possibly due to connection lost\"}'"
+      ],
+      "seamless": false,
+      "stuck": 3,
+      "terms": [
+        2
+      ],
+      "writes": 6288
+    }
+  }
+]

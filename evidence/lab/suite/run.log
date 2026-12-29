@@ -1,0 +1,496 @@
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  448 MiB  18 GiB  17.6 GiB  worker-0 448 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 19:17:22 UTC 2026
+7.0.0-48-generic x86_64
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+2
+               total        used        free      shared  buff/cache   available
+Mem:           5.8Gi       2.5Gi       468Mi       5.2Mi       3.1Gi       3.3Gi
+Swap:             0B          0B          0B
+vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.
+The cluster runs build 8879778c328afbbf.
+It applies changes by rules 14.
+NAME       KIND     ARCHITECTURE  ADDRESS         MEMBERSHIP  PLACEMENT  HEALTH  BUILD             RULES
+ctl-0      control  x86-64        10.255.255.251                                 8879778c328afbbf  5-14
+ingress-0  ingress  x86-64        10.255.255.250  serving                alive   8879778c328afbbf  5-14
+worker-0   worker   x86-64        10.255.255.249  serving     included   alive   8879778c328afbbf  5-14
+virtax-host-dkms	0.1.26
+name = "virtax"
+version = "0.1.26"
+--
+name = "virtax-client"
+version = "0.1.26"
+--
+name = "virtax-cluster-proto"
+version = "0.1.26"
+--
+name = "virtax-control-api"
+version = "0.1.26"
+--
+name = "virtax-machine"
+version = "0.1.26"
+NAME  IMAGE                              HOOKS
+cut   10.0.2.15:5000/cut-guest:journal1  after-start-from-point
+cf989427b2fa287a0d34d2707f3b1d81704ba6c69c89c4e5b1dee0d10a63f76a
+    Finished `test` profile [unoptimized] target(s) in 0.09s
+     Running unittests src/main.rs
+
+running 28 tests
+test a_silent_original_invalidates_a_live_fork_result ... ok
+test bisect::tests::a_row_of_one_has_no_place_to_find ... ok
+test env::cut_ids_are_full_network_epochs ... ok
+test env::disk_barrier_requires_a_known_cluster_and_a_whole_frozen_disk ... ok
+test env::only_a_ready_point_without_doubt_can_be_sealed ... ok
+test ledger::tests::a_node_that_reported_an_error_fails_the_audit ... ok
+test bisect::tests::every_place_in_every_row_is_found_and_in_few_looks ... ok
+test ledger::tests::a_one_member_ledger_cannot_prove_a_network ... ok
+test ledger::tests::a_received_link_without_its_sender_fails ... ok
+test ledger::tests::a_receiver_ahead_of_its_sender_is_torn ... ok
+test ledger::tests::a_reconnection_fails_the_audit_even_when_the_money_adds_up ... ok
+test ledger::tests::a_transfer_in_flight_is_not_settled ... ok
+test ledger::tests::books_nobody_wrote_in_prove_nothing ... ok
+test ledger::tests::books_that_did_not_settle_fail_even_if_they_add_up ... ok
+test ledger::tests::empty_link_set_is_not_progress ... ok
+test ledger::tests::equal_and_opposite_balance_errors_do_not_cancel ... ok
+test ledger::tests::measurements_need_a_fresh_sample_from_every_link ... ok
+test ledger::tests::progress_is_measured_on_every_named_edge ... ok
+test ledger::tests::replacing_a_peer_is_not_progress ... ok
+test ledger::tests::sound_books_pass ... ok
+test ledger::tests::stale_running_books_cannot_answer_a_stop_request ... ok
+test spec::tests::a_member_that_is_not_there_cannot_be_named ... ok
+test spec::tests::a_range_too_small_for_the_members_is_refused ... ok
+test spec::tests::a_range_that_does_not_start_at_its_first_address_is_refused ... ok
+test spec::tests::addresses_are_filled_in_and_other_braces_left_alone ... ok
+test spec::tests::a_word_the_file_format_does_not_know_is_refused ... ok
+test spec::tests::members_get_the_addresses_of_the_range_in_order ... ok
+test spec::tests::two_members_of_one_name_are_refused ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs
+
+running 7 tests
+test relay::engine::damaged_local_tail_fails_before_opening ... ok
+test relay::tests::never_open_a_faulted_branch ... ok
+test relay::tests::no_false_witness_on_failure ... ok
+test relay::tests::two_images_replay_unacked_prefix_missing_suffix_and_local_tail ... ok
+test tests::a_caller_that_asks_again_is_told_the_same ... ok
+test tests::what_a_machine_was_copied_from_does_not_answer_for_it ... ok
+test relay::tests::bounded_even_after_fence ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs
+
+running 7 tests
+test channel::tests::an_orphan_an_overtrim_and_equal_length_divergence_are_refused ... ok
+test channel::tests::failed_injection_never_produces_a_receipt ... ok
+test channel::tests::one_already_seen_one_in_flight_one_untransmitted ... ok
+test channel::tests::one_missing_or_changed_byte_is_detected_even_beyond_the_receipt ... ok
+test channel::tests::receipts_and_socket_writes_cannot_skip_the_interval ... ok
+test channel::tests::reject_missing_or_duplicated_members_and_mixed_epochs ... ok
+test channel::tests::all_short_prefixes_and_ack_delays_reconcile_after_cloning ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests cut_proto
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized] target(s) in 0.17s
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+{"ok":false,"why":"expected three stopped writers with acknowledged counters"}
+{"ok":false,"why":"expected three stopped writers with acknowledged counters"}
+{"ok":false,"why":"expected three stopped writers with acknowledged counters"}
+{"counters":[{"key":"cut/w1","acked":1,"sent":1,"read":1},{"key":"cut/w2","acked":1,"sent":1,"read":1},{"key":"cut/w3","acked":1,"sent":1,"read":1}],"writes":3,"lost":0,"ahead":0,"stuck":0,"reconnects":0,"errors":0,"original":{"reconnects":0,"errors":0},"said":[],"members":3,"leaders":1,"terms":[7],"parent_terms":[7],"ok":true,"seamless":true}
+Empty state refused. Complete live counters accepted.
+ledger points-28004-5948: 2 nodes up in 9 s, reached by service
+  n1 mch_b453b148b033eead8c4d at 10.64.0.2 as 10.200.0.1
+  n2 mch_8fc0b0c8861b7348fd26 at 10.64.0.3 as 10.200.0.2
+cut d7e6f8d2a3bbf5eead18cc44e4a155b9 of points-28004-5948: 2 points; held 0 ms, captured in 12 ms, let go in 0 ms, stored and sealed in 1102 ms
+[
+  {
+    "id": "pnt_45c45a801efef7ac5ed9",
+    "ready": true,
+    "done": "yes"
+  },
+  {
+    "id": "pnt_feef1320e70afb8ad9a4",
+    "ready": true,
+    "done": "yes"
+  }
+]
+true
+Every sealed point is ready.
+ledger tamper-28-9107: 2 nodes up in 9 s, reached by service
+  n1 mch_e34e1fe79abcfb9cb157 at 10.64.0.3 as 10.200.0.1
+  n2 mch_2a96a0d7d5972b2ff80c at 10.64.0.2 as 10.200.0.2
+Error: cut a4e000efe6b47b3af4a79887674b69e3 failed its seal check: point metadata or journal changed
+Rejected relabelled control.
+removed the 2 points of cut a4e000efe6b47b3af4a79887674b69e3
+removed tamper-28-9107
+ledger scope-32340-15692: 2 nodes up in 11 s, reached by channel
+  n1 mch_21e3459e140660dab8a2 at 10.64.0.2 as 10.200.0.1
+  n2 mch_765bf97ef6873caf2f36 at 10.64.0.3 as 10.200.0.2
+ledger scope-32340-15692-proof-mine: 2 nodes up in 15 s, reached by channel
+  n1 mch_12660380b31eb1fa9641 at 10.64.0.4 as 10.200.0.1
+  n2 mch_9b9c4343bac75eda47b5 at 10.64.0.5 as 10.200.0.2
+  cut #1   capture 1246 ms  fork 3088+163  ms  talking after  210/341  ms    8393 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 0 ms between captures: 1 of 1 forks consistent
+rounds written to /home/ubuntu/cut-work/suite1/ownership.json
+{
+  "books": [
+    {
+      "node": 1,
+      "control": "stop-487a2b0f7dd638af423af83e8001763f",
+      "balance": 994660,
+      "out": {
+        "2": {
+          "n": 1473,
+          "total": 736978,
+          "acked": 1473
+        }
+      },
+      "in": {
+        "2": {
+          "n": 1491,
+          "total": 731638
+        }
+      },
+      "errors": [],
+      "accepted": 1,
+      "connected": 1
+    },
+    {
+      "node": 2,
+      "control": "stop-487a2b0f7dd638af423af83e8001763f",
+      "balance": 1005340,
+      "out": {
+        "1": {
+          "n": 1491,
+          "total": 731638,
+          "acked": 1491
+        }
+      },
+      "in": {
+        "1": {
+          "n": 1473,
+          "total": 736978
+        }
+      },
+      "errors": [],
+      "accepted": 1,
+      "connected": 1
+    }
+  ],
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 2964
+}
+Preserved the similarly named environment.
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  448 MiB  18 GiB  17.6 GiB  worker-0 448 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 19:18:21 UTC 2026
+ledger book: 3 nodes up in 14 s, reached by channel
+  n1 mch_344d20c9d1bfc88098bb at 10.64.0.3 as 10.200.0.1
+  n2 mch_8ffbb44f4d49bf58a35e at 10.64.0.4 as 10.200.0.2
+  n3 mch_b6e8cc3049ea894e280c at 10.64.0.2 as 10.200.0.3
+  cut #1   capture 1406 ms  fork 4584+216  ms  talking after  169/523  ms    4646 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 1298 ms  fork 4751+182  ms  talking after  214/549  ms   13186 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 1255 ms  fork 4502+306  ms  talking after  245/583  ms   22341 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #4   capture 1237 ms  fork 4170+256  ms  talking after  392/709  ms   32414 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 0 ms between captures: 4 of 4 forks consistent
+rounds written to /home/ubuntu/cut-work/suite1/ledger-3-cut-0.json
+  cut #1   capture 8828 ms  fork 4760+204  ms  talking after  412/780  ms   46787 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 4000 ms between captures: 1 of 1 forks consistent
+rounds written to /home/ubuntu/cut-work/suite1/ledger-3-cut-4000.json
+4 rounds, milliseconds        median       min       max
+All disks observed before their points in 4/4 rounds
+hold barrier                        27.4      24.8      30.2
+all capture RPCs accepted           14.1       8.6      16.4
+all boot disks ready               242.7     191.0     354.5
+last point returned                242.7     191.0     354.5
+original until running              10.6       5.1      13.5
+original release                  1048.1     875.3    1089.2
+held through released             1277.8    1238.2    1407.8
+label seal                          17.2      12.7     524.5
+capture, precheck to end          1294.5    1258.7    1935.1
+original progress probe            230.2     169.7     392.7
+fork precheck                        2.9       2.0       4.0
+network                              5.1       5.0       5.1
+fetch points                         5.3       4.3       7.2
+disks since network ready           22.3      15.7      22.5
+machines since network ready      4538.1    4165.0    4746.0
+last map after last arrival        146.9     123.4     158.7
+fork release after maps             95.7      31.2     163.8
+fork incl. precheck               4808.4    4429.5    4935.3
+fork to confirmed progress        5362.2    5139.4    5484.8
+removed book
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  448 MiB  18 GiB  17.6 GiB  worker-0 448 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 19:19:31 UTC 2026
+ledger fast: 3 nodes up in 16 s, reached by service
+  n1 mch_57f2c14013debfe33371 at 10.64.0.2 as 10.200.0.1
+  n2 mch_dfa358b3c664fdfb9436 at 10.64.0.3 as 10.200.0.2
+  n3 mch_72055c64fbae0943c891 at 10.64.0.4 as 10.200.0.3
+burst #1   capture   23 ms  fork 5186+574  ms  talking after  329/1015 ms    6754 transfers  off by        0  torn 0  errors 0  CONSISTENT
+burst #2   capture   29 ms  fork 5205+554  ms  talking after  619/825  ms   17092 transfers  off by        0  torn 0  errors 0  CONSISTENT
+burst with 0 ms between captures: 2 of 2 forks consistent
+rounds written to /home/ubuntu/cut-work/suite1/ledger-3-burst-0.json
+pause #1   capture  678 ms  fork 5225+525  ms  talking after  815/842  ms   27459 transfers  off by        0  torn 0  errors 0  CONSISTENT
+pause #2   capture  678 ms  fork 5272+647  ms  talking after  867/649  ms   37385 transfers  off by        0  torn 0  errors 0  CONSISTENT
+pause with 0 ms between captures: 2 of 2 forks consistent
+rounds written to /home/ubuntu/cut-work/suite1/ledger-3-pause-0.json
+naive #1   capture  788 ms  fork 5284+545  ms   66326 transfers  off by -4139070  torn 2  errors 0  BROKEN
+naive #2   capture  922 ms  fork 5269+502  ms  103704 transfers  off by -6382178  torn 3  errors 0  BROKEN
+naive with 0 ms between captures: 0 of 2 forks consistent
+rounds written to /home/ubuntu/cut-work/suite1/ledger-3-naive-0.json
+removed fast
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  448 MiB  18 GiB  17.6 GiB  worker-0 448 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 19:21:31 UTC 2026
+ledger eight: 8 nodes up in 46 s, reached by channel
+  n1 mch_c27857e68e94af8aa3dc at 10.64.0.3 as 10.200.0.1
+  n2 mch_16dbd516946c536619ec at 10.64.0.2 as 10.200.0.2
+  n3 mch_c0201e8cd4a7bc3408d6 at 10.64.0.4 as 10.200.0.3
+  n4 mch_2b8e57f9f7f3322d3654 at 10.64.0.5 as 10.200.0.4
+  n5 mch_c510a18932abcc6d29bc at 10.64.0.9 as 10.200.0.5
+  n6 mch_ebef50a55b900039f268 at 10.64.0.8 as 10.200.0.6
+  n7 mch_e7a65dcf0837d4c66a9e at 10.64.0.6 as 10.200.0.7
+  n8 mch_eece6d859a4b12ed773c at 10.64.0.7 as 10.200.0.8
+  cut #1   capture 8792 ms  fork 14751+1265 ms  talking after 2103/10694 ms   73361 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 3916 ms  fork 14212+1104 ms  talking after 3727/10045 ms  273390 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 0 ms between captures: 2 of 2 forks consistent
+rounds written to /home/ubuntu/cut-work/suite1/ledger-8-cut-0.json
+removed eight
+ledger-3-burst-0.json: verified 2 seals and audits, 2 sound forks
+ledger-3-cut-0.json: verified 4 seals and audits, 4 sound forks
+ledger-3-cut-4000.json: verified 1 seals and audits, 1 sound forks
+ledger-3-naive-0.json: verified 2 seals and audits, 0 sound forks
+ledger-3-pause-0.json: verified 2 seals and audits, 2 sound forks
+ledger-8-cut-0.json: verified 2 seals and audits, 2 sound forks
+ownership.json: verified 1 seals and audits, 1 sound forks
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  448 MiB  18 GiB  17.6 GiB  worker-0 448 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 19:23:38 UTC 2026
+ledger search: 3 nodes up in 15 s, reached by channel
+  n1 mch_b7dc240b6274fdc25040 at 10.64.0.4 as 10.200.0.1
+  n2 mch_c6f447b8ea7febe6cd37 at 10.64.0.2 as 10.200.0.2
+  n3 mch_42ae1a2455aac7bdb028 at 10.64.0.3 as 10.200.0.3
+cut 22d037600fb0a456ac35638a70c4238c at 19:23:54 UTC, in 1793 ms; 1 kept
+cut cbb3dcc9b979de03879f17b7d82e8583 at 19:23:58 UTC, in 1334 ms; 2 kept
+cut 7ed101eb586b4f5ab36c95c5bae6f110 at 19:24:02 UTC, in 1150 ms; 3 kept
+cut 9a5a337cb31591c8f9cf25e4b99ec250 at 19:24:06 UTC, in 1233 ms; 4 kept
+n2 adds one more than it is sent from 19:24:07 UTC on
+cut a93fb31a995b0d95df0b0b0aadf7d57e at 19:24:09 UTC, in 1181 ms; 5 kept
+cut 24af695090b028ed000e9410fa47ae69 at 19:24:13 UTC, in 1256 ms; 6 kept
+cut d468e38f4bd9c018905179dfdc2f99ea at 19:24:17 UTC, in 1295 ms; 7 kept
+cut 3f70bce20eb064ab91d5e5c7e6812b06 at 19:24:21 UTC, in 1213 ms; 8 kept
+8 cuts of search, from 19:23:54 to 19:24:21 UTC
+  cut   1 of 8 22d037600fb0a456ac35638a70c4238c 19:23:54    3895 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   8 of 8 3f70bce20eb064ab91d5e5c7e6812b06 19:24:21   30650 transfers  off by     6028  torn 0  errors 1  BAD
+  cut   4 of 8 9a5a337cb31591c8f9cf25e4b99ec250 19:24:06   15239 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   6 of 8 24af695090b028ed000e9410fa47ae69 19:24:13   22420 transfers  off by     3407  torn 0  errors 1  BAD
+  cut   5 of 8 a93fb31a995b0d95df0b0b0aadf7d57e 19:24:09   18644 transfers  off by     2227  torn 0  errors 1  BAD
+it went wrong between 19:24:06 and 19:24:09 UTC, found with 5 forks
+  last good: vx-cut fork 9a5a337cb31591c8f9cf25e4b99ec250 --name NAME
+  first bad: vx-cut fork a93fb31a995b0d95df0b0b0aadf7d57e --name NAME
+environment search: 3 machines
+cut 22d037600fb0a456ac35638a70c4238c: 3 points of search, taken 19:23:54
+cut cbb3dcc9b979de03879f17b7d82e8583: 3 points of search, taken 19:23:58
+cut 7ed101eb586b4f5ab36c95c5bae6f110: 3 points of search, taken 19:24:02
+cut 9a5a337cb31591c8f9cf25e4b99ec250: 3 points of search, taken 19:24:06
+cut a93fb31a995b0d95df0b0b0aadf7d57e: 3 points of search, taken 19:24:09
+cut 24af695090b028ed000e9410fa47ae69: 3 points of search, taken 19:24:13
+cut d468e38f4bd9c018905179dfdc2f99ea: 3 points of search, taken 19:24:17
+cut 3f70bce20eb064ab91d5e5c7e6812b06: 3 points of search, taken 19:24:21
+removed search
+removed the 3 points of cut 22d037600fb0a456ac35638a70c4238c
+removed the 3 points of cut cbb3dcc9b979de03879f17b7d82e8583
+removed the 3 points of cut 7ed101eb586b4f5ab36c95c5bae6f110
+removed the 3 points of cut 9a5a337cb31591c8f9cf25e4b99ec250
+removed the 3 points of cut a93fb31a995b0d95df0b0b0aadf7d57e
+removed the 3 points of cut 24af695090b028ed000e9410fa47ae69
+removed the 3 points of cut d468e38f4bd9c018905179dfdc2f99ea
+removed the 3 points of cut 3f70bce20eb064ab91d5e5c7e6812b06
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  448 MiB  18 GiB  17.6 GiB  worker-0 448 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 19:24:57 UTC 2026
+etcd: 4 members up in 22 s, reached by channel
+  n1 mch_e127f70ecb7a0e732b3e at 10.64.0.4 as 10.200.0.1
+  n2 mch_2b1a652c56fc150ff10f at 10.64.0.5 as 10.200.0.2
+  n3 mch_ff31b6250e2748b9936f at 10.64.0.2 as 10.200.0.3
+  w mch_f3d42100b913286b6b94 at 10.64.0.3 as 10.200.0.4
+  cut #1   capture 2453 ms  fork 6416+294  ms  {"counters":[{"key":"cut/w1","acked":683,"sent":683,"read":683},{"key":"cut/w2","acked":84  CONSISTENT
+  cut #2   capture 1631 ms  fork 6236+519  ms  {"counters":[{"key":"cut/w1","acked":1124,"sent":1124,"read":1124},{"key":"cut/w2","acked"  CONSISTENT
+  cut #3   capture 1687 ms  fork 6626+1534 ms  {"counters":[{"key":"cut/w1","acked":1192,"sent":1193,"read":1192},{"key":"cut/w2","acked"  CONSISTENT
+cut with 0 ms between captures: 3 of 3 forks consistent
+rounds written to /home/ubuntu/cut-work/suite1/etcd-cut.json
+removed etcd
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  448 MiB  18 GiB  17.6 GiB  worker-0 448 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 19:27:21 UTC 2026
+etcd: 4 members up in 22 s, reached by service
+  n1 mch_6d9c158ed614fba8e97c at 10.64.0.2 as 10.200.0.1
+  n2 mch_5bd432de61e3a852e4ef at 10.64.0.4 as 10.200.0.2
+  n3 mch_a845d454c5ee792fc175 at 10.64.0.5 as 10.200.0.3
+  w mch_a69f9383ce65592ef38f at 10.64.0.3 as 10.200.0.4
+naive #1   capture 2974 ms  fork 8080+775  ms  {"counters":[{"key":"cut/w1","acked":982,"sent":983,"read":979},{"key":"cut/w2","acked":83  BROKEN
+naive #2   capture 1558 ms  fork 7353+861  ms  {"counters":[{"key":"cut/w1","acked":1667,"sent":1668,"read":1665},{"key":"cut/w2","acked"  BROKEN
+naive #3   capture 1696 ms  fork 6830+673  ms  {"counters":[{"key":"cut/w1","acked":2381,"sent":2382,"read":2378},{"key":"cut/w2","acked"  BROKEN
+naive with 0 ms between captures: 0 of 3 forks consistent
+rounds written to /home/ubuntu/cut-work/suite1/etcd-naive.json
+removed etcd
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  448 MiB  18 GiB  17.6 GiB  worker-0 448 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 19:29:57 UTC 2026
+ledger trial-218420: 2 nodes up in 10 s, reached by channel
+  n1 mch_e429c878fee38940641b at 10.64.0.2 as 10.200.0.1
+  n2 mch_95cda8c85219fdd5d77c at 10.64.0.3 as 10.200.0.2
+ok    a fork's books are sound
+ok    and a fork of the fork's
+ok    a fork with the original's own name is refused
+ok    and the original is still there
+ok    a cut whose caller died is marked as not finished
+ok    and cannot be forked
+ok    its members talk again by themselves when the lease is over
+ok    while it lasts the next cut is refused, and says what to do
+ok    and after let-go the members talk again
+ok    a cut that was let go halfway is refused, though another holds
+ok    and the other's fork is sound
+ok    a cut that outlasts its lease is refused
+ok    and its points are gone
+ok    and one that leaves too little of it for a fork
+ok    a second cut at the same time is refused
+ok    and the first is not disturbed
+ok    a held member cannot go round the hold by a real address
+ok    its fork is sound
+ok    connections half open when a hold begins are not lost
+ok    nor are those opened while it does
+ok    nor the last words of those closed during it
+ok    in a fork the half-open ones are not lost either
+ok    nor are the others
+ok    nor the last words
+ok    an unheld channel capture is refused
+ok    a corrupt point journal cannot be restored
+ok    and that fork is gone
+ok    after all this the original's books are sound
+28 passed, 0 failed (reached by channel)
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  448 MiB  18 GiB  17.6 GiB  worker-0 448 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 19:32:15 UTC 2026
+ledger trial-220255: 2 nodes up in 10 s, reached by service
+  n1 mch_0d77316d528b56cfed60 at 10.64.0.3 as 10.200.0.1
+  n2 mch_931f8823d11a99678844 at 10.64.0.2 as 10.200.0.2
+ok    a fork's books are sound
+ok    and a fork of the fork's
+ok    a fork with the original's own name is refused
+ok    and the original is still there
+ok    a cut whose caller died is marked as not finished
+ok    and cannot be forked
+ok    its members talk again by themselves when the lease is over
+ok    while it lasts the next cut is refused, and says what to do
+ok    and after let-go the members talk again
+ok    a cut that was let go halfway is refused, though another holds
+ok    and the other's fork is sound
+ok    a cut that outlasts its lease is refused
+ok    and its points are gone
+ok    and one that leaves too little of it for a fork
+ok    a second cut at the same time is refused
+ok    and the first is not disturbed
+ok    a held member cannot go round the hold by a real address
+ok    its fork is sound
+ok    connections half open when a hold begins are not lost
+ok    nor are those opened while it does
+ok    nor the last words of those closed during it
+ok    in a fork the half-open ones are not lost either
+ok    nor are the others
+ok    nor the last words
+ok    points taken without a hold are not forked unasked
+ok    nor with a false label: the point seal has changed
+ok    and that fork is gone
+ok    after all this the original's books are sound
+28 passed, 0 failed (reached by service)
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  448 MiB  18 GiB  17.6 GiB  worker-0 448 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 19:34:38 UTC 2026
+ledger trial-221976: 2 nodes up in 14 s, reached by exec
+  n1 mch_24a9519ac1d1f3343be5 at 10.64.0.2 as 10.200.0.1
+  n2 mch_47d1ad8d1d3a5ed645b9 at 10.64.0.3 as 10.200.0.2
+ok    a fork's books are sound
+ok    and a fork of the fork's
+ok    a fork with the original's own name is refused
+ok    and the original is still there
+ok    a cut whose caller died is marked as not finished
+ok    and cannot be forked
+ok    its members talk again by themselves when the lease is over
+ok    while it lasts the next cut is refused, and says what to do
+ok    and after let-go the members talk again
+ok    a cut that was let go halfway is refused, though another holds
+ok    and the other's fork is sound
+ok    a cut that outlasts its lease is refused
+ok    and its points are gone
+ok    and one that leaves too little of it for a fork
+ok    a second cut at the same time is refused
+ok    and the first is not disturbed
+ok    a held member cannot go round the hold by a real address
+ok    its fork is sound
+ok    connections half open when a hold begins are not lost
+ok    nor are those opened while it does
+ok    nor the last words of those closed during it
+ok    in a fork the half-open ones are not lost either
+ok    nor are the others
+ok    nor the last words
+ok    points taken without a hold are not forked unasked
+ok    nor with a false label: the point seal has changed
+ok    and that fork is gone
+ok    after all this the original's books are sound
+28 passed, 0 failed (reached by exec)
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  448 MiB  18 GiB  17.6 GiB  worker-0 448 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 19:37:07 UTC 2026

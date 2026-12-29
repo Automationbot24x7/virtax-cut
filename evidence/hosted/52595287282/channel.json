@@ -1,0 +1,785 @@
+[
+  {
+    "round": 1,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 6,
+      "capture_ms": 175,
+      "release_ms": 133,
+      "seal_ms": 848
+    },
+    "fork_start_ms": 364,
+    "fork_wire_ms": 26,
+    "talk_ms": 72,
+    "fork_talk_ms": 77,
+    "fork_to_progress_ms": 469,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 259,
+        "wall_us": 295863,
+        "mono_us": 206045,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 257,
+        "wall_us": 309150,
+        "mono_us": 219331,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 280,
+        "wall_us": 316274,
+        "mono_us": 211753,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 280,
+        "wall_us": 322361,
+        "mono_us": 217839,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 271,
+        "wall_us": 319593,
+        "mono_us": 221664,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 272,
+        "wall_us": 317618,
+        "mono_us": 219689,
+        "backsteps": 0
+      }
+    },
+    "witness": {
+      "at": 1798572249443,
+      "env": "audit-23283-15855",
+      "epoch": "bdc4693c45459f89cd7b64c1c8ee83da",
+      "how": "cut",
+      "id": "de43590ed34c57f6be5abd21ce684c92",
+      "links": [
+        {
+          "from": "10.200.0.1",
+          "issued": 144,
+          "issued_digest": "a061dc73be4aa49dc2f1f1e932050cf85c6f3fb395f78705108178fd56bc6c37",
+          "missing_at_receiver": 0,
+          "received": 144,
+          "receiver_digest": "a061dc73be4aa49dc2f1f1e932050cf85c6f3fb395f78705108178fd56bc6c37",
+          "to": "10.200.0.2",
+          "transmitted": 144,
+          "trimmed": 144,
+          "trimmed_digest": "a061dc73be4aa49dc2f1f1e932050cf85c6f3fb395f78705108178fd56bc6c37"
+        },
+        {
+          "from": "10.200.0.1",
+          "issued": 145,
+          "issued_digest": "255b6703590bb2aa4488db109af5c04d8b0a69378b3bbb7ab496c98fcca5be62",
+          "missing_at_receiver": 1,
+          "received": 144,
+          "receiver_digest": "1b74872609d0f870ef19d9e8b8de96e1e3185967c6ac6c673d96ce7ffea90e2d",
+          "to": "10.200.0.3",
+          "transmitted": 145,
+          "trimmed": 144,
+          "trimmed_digest": "1b74872609d0f870ef19d9e8b8de96e1e3185967c6ac6c673d96ce7ffea90e2d"
+        },
+        {
+          "from": "10.200.0.2",
+          "issued": 145,
+          "issued_digest": "deeeb7ca0f3edbafd42cbb7196839fcbae2e628685da75a7807a62111a99d6f2",
+          "missing_at_receiver": 2,
+          "received": 143,
+          "receiver_digest": "bfa9bdd7559ce570d0b8692ef26c1c96d8059c61e5024004d9dd7c7f9b70094b",
+          "to": "10.200.0.1",
+          "transmitted": 143,
+          "trimmed": 143,
+          "trimmed_digest": "bfa9bdd7559ce570d0b8692ef26c1c96d8059c61e5024004d9dd7c7f9b70094b"
+        },
+        {
+          "from": "10.200.0.2",
+          "issued": 147,
+          "issued_digest": "1e05b55a250aebbbbc094674a8cbd9ef9e5e4c72b1d62d1b90d45d433d1f58fe",
+          "missing_at_receiver": 1,
+          "received": 146,
+          "receiver_digest": "327d566165b1bb0c6b63a241716d0306853f35866086a8df2175c054c2d471d1",
+          "to": "10.200.0.3",
+          "transmitted": 146,
+          "trimmed": 146,
+          "trimmed_digest": "327d566165b1bb0c6b63a241716d0306853f35866086a8df2175c054c2d471d1"
+        },
+        {
+          "from": "10.200.0.3",
+          "issued": 145,
+          "issued_digest": "b48feb504fbd8be303fa9e14665bbbb62518512602d6d4ab11198d96a502eade",
+          "missing_at_receiver": 1,
+          "received": 144,
+          "receiver_digest": "cda775d161a5c1d5d1db490d4f618b2f6e9a5601b827b8d48c24828ca3272879",
+          "to": "10.200.0.1",
+          "transmitted": 144,
+          "trimmed": 144,
+          "trimmed_digest": "cda775d161a5c1d5d1db490d4f618b2f6e9a5601b827b8d48c24828ca3272879"
+        },
+        {
+          "from": "10.200.0.3",
+          "issued": 147,
+          "issued_digest": "4a299ef9cf0d9e0d6f96c55e6e07c84e4851f58c3f24d46c604badacb4d7d5ed",
+          "missing_at_receiver": 1,
+          "received": 146,
+          "receiver_digest": "f54d34f4f651f0a6a2bf8643e82acfb11fbda3f9c69a8eadf54634c60c2f8a6c",
+          "to": "10.200.0.2",
+          "transmitted": 146,
+          "trimmed": 146,
+          "trimmed_digest": "f54d34f4f651f0a6a2bf8643e82acfb11fbda3f9c69a8eadf54634c60c2f8a6c"
+        }
+      ],
+      "points": [
+        {
+          "journal": "CiBkZTQzNTkwZWQzNGM1N2Y2YmU1YWJkMjFjZTY4NGM5MhIgYmRjNDY5M2M0NTQ1OWY4OWNkN2I2NGMxYzhlZTgzZGEaCjEwLjIwMC4wLjEiowEKCjEwLjIwMC4wLjIQkAEYkAEgkAEokAEyIKBh3HO-SqSdwvHx6TIFDPhcbz-zlfeHBRCBeP1WvGw3OiCgYdxzvkqkncLx8ekyBQz4XG8_s5X3hwUQgXj9VrxsN0IgoGHcc75KpJ3C8fHpMgUM-FxvP7OV94cFEIF4_Va8bDdIjwFSIL-pvddVnOVw0LhpLvJsHJbYBZxh5QJABNndfH-bcAlLIqMBCgoxMC4yMDAuMC4zEJABGJABIJEBKJEBMiAbdIcmCdD4cO8Z2ei43pbh4xhZZ8asbGc9ls5__qkOLTogG3SHJgnQ-HDvGdnouN6W4eMYWWfGrGxnPZbOf_6pDi1CICVbZwNZC7KqRIjbEJr1wE2LCmk3izu7erSWyY_Mpb5iSJABUiDNp3XRYaXB1dHbSQ1PYYsvbppWAbgnuNSMJIKMoycoeQ",
+          "member": "n1",
+          "point": "pnt_35ea758c691345d753ee",
+          "vip": "10.200.0.1"
+        },
+        {
+          "journal": "CiBkZTQzNTkwZWQzNGM1N2Y2YmU1YWJkMjFjZTY4NGM5MhIgYmRjNDY5M2M0NTQ1OWY4OWNkN2I2NGMxYzhlZTgzZGEaCjEwLjIwMC4wLjIiowEKCjEwLjIwMC4wLjEQjwEYjwEgjwEokQEyIL-pvddVnOVw0LhpLvJsHJbYBZxh5QJABNndfH-bcAlLOiC_qb3XVZzlcNC4aS7ybByW2AWcYeUCQATZ3Xx_m3AJS0Ig3u63yg8-26_ULLtxloOfy64uYoaF2nWngHpiERqZ1vJIkAFSIKBh3HO-SqSdwvHx6TIFDPhcbz-zlfeHBRCBeP1WvGw3IqMBCgoxMC4yMDAuMC4zEJIBGJIBIJIBKJMBMiAyfVZhZbG7DGtjokFxbQMGhT81hmCGqN8hdcBUwtRx0TogMn1WYWWxuwxrY6JBcW0DBoU_NYZghqjfIXXAVMLUcdFCIB4FtVolCuu7vAlGdKjL2e-eXkxysdYtG5DUXUM9H1j-SJIBUiD1TTT09lHwpqK_hkPoKs-xH72j-caajq31RjTGDC-KbA",
+          "member": "n2",
+          "point": "pnt_9c93c5e03cd631581f30",
+          "vip": "10.200.0.2"
+        },
+        {
+          "journal": "CiBkZTQzNTkwZWQzNGM1N2Y2YmU1YWJkMjFjZTY4NGM5MhIgYmRjNDY5M2M0NTQ1OWY4OWNkN2I2NGMxYzhlZTgzZGEaCjEwLjIwMC4wLjMiowEKCjEwLjIwMC4wLjEQkAEYkAEgkAEokQEyIM2nddFhpcHV0dtJDU9hiy9umlYBuCe41IwkgoyjJyh5OiDNp3XRYaXB1dHbSQ1PYYsvbppWAbgnuNSMJIKMoycoeUIgtI_rUE-9i-MD-p4UZlu7tiUYUSYC1tSrERmNlqUC6t5IkAFSIBt0hyYJ0Phw7xnZ6LjeluHjGFlnxqxsZz2Wzn_-qQ4tIqMBCgoxMC4yMDAuMC4yEJIBGJIBIJIBKJMBMiD1TTT09lHwpqK_hkPoKs-xH72j-caajq31RjTGDC-KbDog9U009PZR8Kaiv4ZD6CrPsR-9o_nGmo6t9UY0xgwvimxCIEopnvnPDZ4Nb5bFXm4HyE5IUfWMPyTUbGBLray019XtSJIBUiAyfVZhZbG7DGtjokFxbQMGhT81hmCGqN8hdcBUwtRx0Q",
+          "member": "n3",
+          "point": "pnt_5d6eb9118e9abeb6cc04",
+          "vip": "10.200.0.3"
+        }
+      ],
+      "seal": "786c2eb84e081ce9a388c6af1e02b5336fc84a48d802cebbd15e3155500d5d68",
+      "via": "channel",
+      "vnet": "10.200.0.0/24"
+    },
+    "ok": true,
+    "audit": {
+      "books": [
+        {
+          "accepted": 2,
+          "balance": 1031324,
+          "connected": 2,
+          "control": "stop-3edcc546e327b1ad4fc217b1b6aaae94",
+          "errors": [],
+          "in": {
+            "2": {
+              "n": 493,
+              "total": 247842
+            },
+            "3": {
+              "n": 507,
+              "total": 254261
+            }
+          },
+          "node": 1,
+          "out": {
+            "2": {
+              "acked": 482,
+              "n": 482,
+              "total": 239783
+            },
+            "3": {
+              "acked": 481,
+              "n": 481,
+              "total": 230996
+            }
+          }
+        },
+        {
+          "accepted": 2,
+          "balance": 994986,
+          "connected": 2,
+          "control": "stop-3edcc546e327b1ad4fc217b1b6aaae94",
+          "errors": [],
+          "in": {
+            "1": {
+              "n": 482,
+              "total": 239783
+            },
+            "3": {
+              "n": 507,
+              "total": 257089
+            }
+          },
+          "node": 2,
+          "out": {
+            "1": {
+              "acked": 493,
+              "n": 493,
+              "total": 247842
+            },
+            "3": {
+              "acked": 493,
+              "n": 493,
+              "total": 254044
+            }
+          }
+        },
+        {
+          "accepted": 2,
+          "balance": 973690,
+          "connected": 2,
+          "control": "stop-3edcc546e327b1ad4fc217b1b6aaae94",
+          "errors": [],
+          "in": {
+            "1": {
+              "n": 481,
+              "total": 230996
+            },
+            "2": {
+              "n": 493,
+              "total": 254044
+            }
+          },
+          "node": 3,
+          "out": {
+            "1": {
+              "acked": 507,
+              "n": 507,
+              "total": 254261
+            },
+            "2": {
+              "acked": 507,
+              "n": 507,
+              "total": 257089
+            }
+          }
+        }
+      ],
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 2963
+    }
+  },
+  {
+    "round": 2,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 8,
+      "capture_ms": 64,
+      "release_ms": 83,
+      "seal_ms": 176
+    },
+    "fork_start_ms": 352,
+    "fork_wire_ms": 26,
+    "talk_ms": 75,
+    "fork_talk_ms": 81,
+    "fork_to_progress_ms": 462,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 89,
+        "wall_us": 199709,
+        "mono_us": 146507,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 88,
+        "wall_us": 237657,
+        "mono_us": 185749,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 91,
+        "wall_us": 171546,
+        "mono_us": 146895,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 90,
+        "wall_us": 159728,
+        "mono_us": 135077,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 84,
+        "wall_us": 217681,
+        "mono_us": 193207,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 84,
+        "wall_us": 153123,
+        "mono_us": 128650,
+        "backsteps": 0
+      }
+    },
+    "witness": {
+      "at": 1798572253088,
+      "env": "audit-23283-15855",
+      "epoch": "bdc4693c45459f89cd7b64c1c8ee83da",
+      "how": "cut",
+      "id": "074ce6875f73f37d49b8ead7e4f676d0",
+      "links": [
+        {
+          "from": "10.200.0.1",
+          "issued": 1741,
+          "issued_digest": "84183a94161bde783965c90e61fb115f00c0d743f867d3c11714d96e7b47ef2b",
+          "missing_at_receiver": 2,
+          "received": 1739,
+          "receiver_digest": "05364abe17cd59b81e516b8c1262dd9cc68c7fd0d2084f4666d7cb835f3c38a4",
+          "to": "10.200.0.2",
+          "transmitted": 1740,
+          "trimmed": 1739,
+          "trimmed_digest": "05364abe17cd59b81e516b8c1262dd9cc68c7fd0d2084f4666d7cb835f3c38a4"
+        },
+        {
+          "from": "10.200.0.1",
+          "issued": 1737,
+          "issued_digest": "f2a93ecfb431aabd555d2cbd0f0c1029fe3bb3feb2da1d831a674f4fa79ab221",
+          "missing_at_receiver": 1,
+          "received": 1736,
+          "receiver_digest": "e516483ee7156558ddab731b519d3044df9a38da1848e39c0fe0e3370c02a5f5",
+          "to": "10.200.0.3",
+          "transmitted": 1736,
+          "trimmed": 1736,
+          "trimmed_digest": "e516483ee7156558ddab731b519d3044df9a38da1848e39c0fe0e3370c02a5f5"
+        },
+        {
+          "from": "10.200.0.2",
+          "issued": 1740,
+          "issued_digest": "3a89d58ca950d4a0233cff5dc9f8cdb0dadfbdb1849cce1fbe0509082b11b5ee",
+          "missing_at_receiver": 0,
+          "received": 1740,
+          "receiver_digest": "3a89d58ca950d4a0233cff5dc9f8cdb0dadfbdb1849cce1fbe0509082b11b5ee",
+          "to": "10.200.0.1",
+          "transmitted": 1740,
+          "trimmed": 1739,
+          "trimmed_digest": "d01a0655ace40c4f76879d325f4f571f0babf1eb53f938b378e67f12902cd4a8"
+        },
+        {
+          "from": "10.200.0.2",
+          "issued": 1733,
+          "issued_digest": "ceda4e49da70eff47438a08c21008bc9ee959a88dd1c8ae1b5b530bb15b54d46",
+          "missing_at_receiver": 1,
+          "received": 1732,
+          "receiver_digest": "9ffb8f8249ce13590f40a8f4d43bb21a107a29a980054a1282bbd75c6c022562",
+          "to": "10.200.0.3",
+          "transmitted": 1732,
+          "trimmed": 1732,
+          "trimmed_digest": "9ffb8f8249ce13590f40a8f4d43bb21a107a29a980054a1282bbd75c6c022562"
+        },
+        {
+          "from": "10.200.0.3",
+          "issued": 1736,
+          "issued_digest": "5a0732ea8b6a0d9bf53d40ef9f4a70fa9817c04de4797042292b060547b32d82",
+          "missing_at_receiver": 1,
+          "received": 1735,
+          "receiver_digest": "eb9541eded5187b353b20140dea72fa8223de6f30b86d4f3de226d23a589e46c",
+          "to": "10.200.0.1",
+          "transmitted": 1735,
+          "trimmed": 1734,
+          "trimmed_digest": "148b79563313073f5bee6ee2b7268b1f309b487c9af46a8f8b76a05878099613"
+        },
+        {
+          "from": "10.200.0.3",
+          "issued": 1732,
+          "issued_digest": "3617ede83c1df132222aa1d0fbc0819d49f0ec1f4ffd2a9bfc70d547356b842a",
+          "missing_at_receiver": 1,
+          "received": 1731,
+          "receiver_digest": "fba6f7e7f42e788a37e37347c20aace9f8779a41ba42c209e762f2b0aa6c6677",
+          "to": "10.200.0.2",
+          "transmitted": 1731,
+          "trimmed": 1731,
+          "trimmed_digest": "fba6f7e7f42e788a37e37347c20aace9f8779a41ba42c209e762f2b0aa6c6677"
+        }
+      ],
+      "points": [
+        {
+          "journal": "CiAwNzRjZTY4NzVmNzNmMzdkNDliOGVhZDdlNGY2NzZkMBIgYmRjNDY5M2M0NTQ1OWY4OWNkN2I2NGMxYzhlZTgzZGEaCjEwLjIwMC4wLjEiowEKCjEwLjIwMC4wLjIQyw0Yyw0gzA0ozQ0yIAU2Sr4XzVm4HlFrjBJi3ZzGjH_Q0ghPRmbXy4NfPDikOiAFNkq-F81ZuB5Ra4wSYt2cxox_0NIIT0Zm18uDXzw4pEIghBg6lBYb3ng5ZckOYfsRXwDA10P4Z9PBFxTZbntH7ytIzA1SIDqJ1YypUNSgIzz_Xcn4zbDa372xhJzOH74FCQgrEbXuIqMBCgoxMC4yMDAuMC4zEMgNGMgNIMgNKMkNMiDlFkg-5xVlWN2rcxtRnTBE35o42hhI45wP4OM3DAKl9Tog5RZIPucVZVjdq3MbUZ0wRN-aONoYSOOcD-DjNwwCpfVCIPKpPs-0Maq9VV0svQ8MECn-O7P-stodgxpnT0-nmrIhSMcNUiDrlUHt7VGHs1OyAUDepy-oIj3m8wuG1PPeIm0jpYnkbA",
+          "member": "n1",
+          "point": "pnt_849a406c25ecf475c278",
+          "vip": "10.200.0.1"
+        },
+        {
+          "journal": "CiAwNzRjZTY4NzVmNzNmMzdkNDliOGVhZDdlNGY2NzZkMBIgYmRjNDY5M2M0NTQ1OWY4OWNkN2I2NGMxYzhlZTgzZGEaCjEwLjIwMC4wLjIiowEKCjEwLjIwMC4wLjEQyw0YzA0gzA0ozA0yINAaBlWs5AxPdoedMl9PVx8Lq_HrU_k4s3jmfxKQLNSoOiA6idWMqVDUoCM8_13J-M2w2t-9sYSczh--BQkIKxG17kIgOonVjKlQ1KAjPP9dyfjNsNrfvbGEnM4fvgUJCCsRte5Iyw1SIAU2Sr4XzVm4HlFrjBJi3ZzGjH_Q0ghPRmbXy4NfPDikIqMBCgoxMC4yMDAuMC4zEMQNGMQNIMQNKMUNMiCf-4-CSc4TWQ9AqPTUO7IaEHopqYAFShKCu9dcbAIlYjogn_uPgknOE1kPQKj01DuyGhB6KamABUoSgrvXXGwCJWJCIM7aTknacO_0dDigjCEAi8nulZqI3RyK4bW1MLsVtU1GSMMNUiD7pvfn9C54ijfjc0fCCqzp-HeaQbpCwgnnYvKwqmxmdw",
+          "member": "n2",
+          "point": "pnt_b2bc71ee6c8bdca524ae",
+          "vip": "10.200.0.2"
+        },
+        {
+          "journal": "CiAwNzRjZTY4NzVmNzNmMzdkNDliOGVhZDdlNGY2NzZkMBIgYmRjNDY5M2M0NTQ1OWY4OWNkN2I2NGMxYzhlZTgzZGEaCjEwLjIwMC4wLjMiowEKCjEwLjIwMC4wLjEQxg0Yxw0gxw0oyA0yIBSLeVYzEwc_W-5u4rcmix8wm0h8mvRqj4t2oFh4CZYTOiDrlUHt7VGHs1OyAUDepy-oIj3m8wuG1PPeIm0jpYnkbEIgWgcy6otqDZv1PUDvn0pw-pgXwE3keXBCKSsGBUezLYJIyA1SIOUWSD7nFWVY3atzG1GdMETfmjjaGEjjnA_g4zcMAqX1IqMBCgoxMC4yMDAuMC4yEMMNGMMNIMMNKMQNMiD7pvfn9C54ijfjc0fCCqzp-HeaQbpCwgnnYvKwqmxmdzog-6b35_QueIo343NHwgqs6fh3mkG6QsIJ52LysKpsZndCIDYX7eg8HfEyIiqh0PvAgZ1J8OwfT_0qm_xw1Uc1a4QqSMQNUiCf-4-CSc4TWQ9AqPTUO7IaEHopqYAFShKCu9dcbAIlYg",
+          "member": "n3",
+          "point": "pnt_77d8734cf3d5456f4b1a",
+          "vip": "10.200.0.3"
+        }
+      ],
+      "seal": "6b0544f4c1993764835882afd9f7359fbe19d1dad3b85793d73cd040cc488310",
+      "via": "channel",
+      "vnet": "10.200.0.0/24"
+    },
+    "ok": true,
+    "audit": {
+      "books": [
+        {
+          "accepted": 2,
+          "balance": 1001472,
+          "connected": 2,
+          "control": "stop-1cb7d20e1e3f61f91f552fb19fc5fec4",
+          "errors": [],
+          "in": {
+            "2": {
+              "n": 1341,
+              "total": 666597
+            },
+            "3": {
+              "n": 1305,
+              "total": 659861
+            }
+          },
+          "node": 1,
+          "out": {
+            "2": {
+              "acked": 1303,
+              "n": 1303,
+              "total": 665845
+            },
+            "3": {
+              "acked": 1299,
+              "n": 1299,
+              "total": 659141
+            }
+          }
+        },
+        {
+          "accepted": 2,
+          "balance": 964593,
+          "connected": 2,
+          "control": "stop-1cb7d20e1e3f61f91f552fb19fc5fec4",
+          "errors": [],
+          "in": {
+            "1": {
+              "n": 1303,
+              "total": 665845
+            },
+            "3": {
+              "n": 1305,
+              "total": 637991
+            }
+          },
+          "node": 2,
+          "out": {
+            "1": {
+              "acked": 1341,
+              "n": 1341,
+              "total": 666597
+            },
+            "3": {
+              "acked": 1341,
+              "n": 1341,
+              "total": 672646
+            }
+          }
+        },
+        {
+          "accepted": 2,
+          "balance": 1033935,
+          "connected": 2,
+          "control": "stop-1cb7d20e1e3f61f91f552fb19fc5fec4",
+          "errors": [],
+          "in": {
+            "1": {
+              "n": 1299,
+              "total": 659141
+            },
+            "2": {
+              "n": 1341,
+              "total": 672646
+            }
+          },
+          "node": 3,
+          "out": {
+            "1": {
+              "acked": 1305,
+              "n": 1305,
+              "total": 659861
+            },
+            "2": {
+              "acked": 1305,
+              "n": 1305,
+              "total": 637991
+            }
+          }
+        }
+      ],
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 7894
+    }
+  },
+  {
+    "round": 3,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 9,
+      "capture_ms": 79,
+      "release_ms": 68,
+      "seal_ms": 139
+    },
+    "fork_start_ms": 329,
+    "fork_wire_ms": 30,
+    "talk_ms": 74,
+    "fork_talk_ms": 84,
+    "fork_to_progress_ms": 445,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 69,
+        "wall_us": 173231,
+        "mono_us": 170989,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 69,
+        "wall_us": 169049,
+        "mono_us": 166807,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 80,
+        "wall_us": 181892,
+        "mono_us": 176077,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 80,
+        "wall_us": 150083,
+        "mono_us": 144269,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 74,
+        "wall_us": 201448,
+        "mono_us": 171145,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 74,
+        "wall_us": 173338,
+        "mono_us": 143036,
+        "backsteps": 0
+      }
+    },
+    "witness": {
+      "at": 1798572255889,
+      "env": "audit-23283-15855",
+      "epoch": "bdc4693c45459f89cd7b64c1c8ee83da",
+      "how": "cut",
+      "id": "238d8f569c272d486c89fbae36bab9c5",
+      "links": [
+        {
+          "from": "10.200.0.1",
+          "issued": 2984,
+          "issued_digest": "a2b1aa3c702174148c43010f30f6fdfe45b621729f14306ac391e85cf80a6544",
+          "missing_at_receiver": 1,
+          "received": 2983,
+          "receiver_digest": "202de31e66a2e10cf563806fe2ab55554e6b6466df4470c9a374260cf11c1c8a",
+          "to": "10.200.0.2",
+          "transmitted": 2983,
+          "trimmed": 2983,
+          "trimmed_digest": "202de31e66a2e10cf563806fe2ab55554e6b6466df4470c9a374260cf11c1c8a"
+        },
+        {
+          "from": "10.200.0.1",
+          "issued": 2964,
+          "issued_digest": "4c1aea7231b957a76949a851f14021a71a05842f88f5e8eb907485ad96e45239",
+          "missing_at_receiver": 1,
+          "received": 2963,
+          "receiver_digest": "ba20e38f81bc4434546cb1407750e7e9549f813a0de464643d47f0113dd6ab23",
+          "to": "10.200.0.3",
+          "transmitted": 2963,
+          "trimmed": 2963,
+          "trimmed_digest": "ba20e38f81bc4434546cb1407750e7e9549f813a0de464643d47f0113dd6ab23"
+        },
+        {
+          "from": "10.200.0.2",
+          "issued": 2984,
+          "issued_digest": "e7f5160e7cc7c8b010d8329233dbefcb3393e1e4f1c1dd89855f713afc79906a",
+          "missing_at_receiver": 1,
+          "received": 2983,
+          "receiver_digest": "be7260e5476db797ac5d3191ec07b503f16396ebadb74ed8c34c8d2f7ac81e3a",
+          "to": "10.200.0.1",
+          "transmitted": 2983,
+          "trimmed": 2983,
+          "trimmed_digest": "be7260e5476db797ac5d3191ec07b503f16396ebadb74ed8c34c8d2f7ac81e3a"
+        },
+        {
+          "from": "10.200.0.2",
+          "issued": 2980,
+          "issued_digest": "f2ff7173ab9d1d76a937ff234c34a19e641bca9dbbb00ca9d5ea6f3909a08383",
+          "missing_at_receiver": 1,
+          "received": 2979,
+          "receiver_digest": "473e8296234193caf0b4a5351eed6f2424590497e2d1e9dc7d97d0b58d7151e6",
+          "to": "10.200.0.3",
+          "transmitted": 2979,
+          "trimmed": 2979,
+          "trimmed_digest": "473e8296234193caf0b4a5351eed6f2424590497e2d1e9dc7d97d0b58d7151e6"
+        },
+        {
+          "from": "10.200.0.3",
+          "issued": 2963,
+          "issued_digest": "20e0e6370f89fef4583888bd29db5c7d879b4ad9555ea6206f96f9726a77439e",
+          "missing_at_receiver": 1,
+          "received": 2962,
+          "receiver_digest": "f7908c6dca1c7ae50616dd468661da3611e54a2210a70f74c1cc9a23b471d3bb",
+          "to": "10.200.0.1",
+          "transmitted": 2962,
+          "trimmed": 2962,
+          "trimmed_digest": "f7908c6dca1c7ae50616dd468661da3611e54a2210a70f74c1cc9a23b471d3bb"
+        },
+        {
+          "from": "10.200.0.3",
+          "issued": 2979,
+          "issued_digest": "56ea90aae1f9dbe625e4c8e2a385a69ba0f75dada24ac693603bf8b3450edad9",
+          "missing_at_receiver": 1,
+          "received": 2978,
+          "receiver_digest": "8c3540ab26b0b5745e1b4ea6c331a6ea6447b41009add8475fcfa1c4df9655fa",
+          "to": "10.200.0.2",
+          "transmitted": 2978,
+          "trimmed": 2978,
+          "trimmed_digest": "8c3540ab26b0b5745e1b4ea6c331a6ea6447b41009add8475fcfa1c4df9655fa"
+        }
+      ],
+      "points": [
+        {
+          "journal": "CiAyMzhkOGY1NjljMjcyZDQ4NmM4OWZiYWUzNmJhYjljNRIgYmRjNDY5M2M0NTQ1OWY4OWNkN2I2NGMxYzhlZTgzZGEaCjEwLjIwMC4wLjEiowEKCjEwLjIwMC4wLjIQpxcYpxcgpxcoqBcyICAt4x5mouEM9WOAb-KrVVVOa2Rm30RwyaN0JgzxHByKOiAgLeMeZqLhDPVjgG_iq1VVTmtkZt9EcMmjdCYM8RwcikIgorGqPHAhdBSMQwEPMPb9_kW2IXKfFDBqw5HoXPgKZURIpxdSIL5yYOVHbbeXrF0xkewHtQPxY5brrbdO2MNMjS96yB46IqMBCgoxMC4yMDAuMC4zEJMXGJMXIJMXKJQXMiC6IOOPgbxENFRssUB3UOfpVJ-BOg3kZGQ9R_ARPdarIzoguiDjj4G8RDRUbLFAd1Dn6VSfgToN5GRkPUfwET3WqyNCIEwa6nIxuVenaUmoUfFAIacaBYQviPXo65B0ha2W5FI5SJIXUiD3kIxtyhx65QYW3UaGYdo2EeVKIhCnD3TBzJojtHHTuw",
+          "member": "n1",
+          "point": "pnt_1895a782cece6a878421",
+          "vip": "10.200.0.1"
+        },
+        {
+          "journal": "CiAyMzhkOGY1NjljMjcyZDQ4NmM4OWZiYWUzNmJhYjljNRIgYmRjNDY5M2M0NTQ1OWY4OWNkN2I2NGMxYzhlZTgzZGEaCjEwLjIwMC4wLjIiowEKCjEwLjIwMC4wLjEQpxcYpxcgpxcoqBcyIL5yYOVHbbeXrF0xkewHtQPxY5brrbdO2MNMjS96yB46OiC-cmDlR223l6xdMZHsB7UD8WOW6623TtjDTI0vesgeOkIg5_UWDnzHyLAQ2DKSM9vvyzOT4eTxwd2JhV9xOvx5kGpIpxdSICAt4x5mouEM9WOAb-KrVVVOa2Rm30RwyaN0JgzxHByKIqMBCgoxMC4yMDAuMC4zEKMXGKMXIKMXKKQXMiBHPoKWI0GTyvC0pTUe7W8kJFkEl-LR6dx9l9C1jXFR5jogRz6CliNBk8rwtKU1Hu1vJCRZBJfi0encfZfQtY1xUeZCIPL_cXOrnR12qTf_I0w0oZ5kG8qdu7AMqdXqbzkJoIODSKIXUiCMNUCrJrC1dF4bTqbDMabqZEe0EAmt2Edfz6HE35ZV-g",
+          "member": "n2",
+          "point": "pnt_0d67860d09053d54e70e",
+          "vip": "10.200.0.2"
+        },
+        {
+          "journal": "CiAyMzhkOGY1NjljMjcyZDQ4NmM4OWZiYWUzNmJhYjljNRIgYmRjNDY5M2M0NTQ1OWY4OWNkN2I2NGMxYzhlZTgzZGEaCjEwLjIwMC4wLjMiowEKCjEwLjIwMC4wLjEQkhcYkhcgkhcokxcyIPeQjG3KHHrlBhbdRoZh2jYR5UoiEKcPdMHMmiO0cdO7OiD3kIxtyhx65QYW3UaGYdo2EeVKIhCnD3TBzJojtHHTu0IgIODmNw-J_vRYOIi9KdtcfYebStlVXqYgb5b5cmp3Q55IkxdSILog44-BvEQ0VGyxQHdQ5-lUn4E6DeRkZD1H8BE91qsjIqMBCgoxMC4yMDAuMC4yEKIXGKIXIKIXKKMXMiCMNUCrJrC1dF4bTqbDMabqZEe0EAmt2Edfz6HE35ZV-jogjDVAqyawtXReG06mwzGm6mRHtBAJrdhHX8-hxN-WVfpCIFbqkKrh-dvmJeTI4qOFppug912tokrGk2A7-LNFDtrZSKMXUiBHPoKWI0GTyvC0pTUe7W8kJFkEl-LR6dx9l9C1jXFR5g",
+          "member": "n3",
+          "point": "pnt_0423ade3a2a94944d1e0",
+          "vip": "10.200.0.3"
+        }
+      ],
+      "seal": "0dff512ce32759ac47bf2df1dbdfe79456c3fac4f3da957bc22f99f32fa431d0",
+      "via": "channel",
+      "vnet": "10.200.0.0/24"
+    },
+    "ok": true,
+    "audit": {
+      "books": [
+        {
+          "accepted": 2,
+          "balance": 1026065,
+          "connected": 2,
+          "control": "stop-d46380283db7de557c3f49e36741d5e7",
+          "errors": [],
+          "in": {
+            "2": {
+              "n": 1976,
+              "total": 987729
+            },
+            "3": {
+              "n": 1932,
+              "total": 986006
+            }
+          },
+          "node": 1,
+          "out": {
+            "2": {
+              "acked": 1952,
+              "n": 1952,
+              "total": 957717
+            },
+            "3": {
+              "acked": 1950,
+              "n": 1950,
+              "total": 989953
+            }
+          }
+        },
+        {
+          "accepted": 2,
+          "balance": 941302,
+          "connected": 2,
+          "control": "stop-d46380283db7de557c3f49e36741d5e7",
+          "errors": [],
+          "in": {
+            "1": {
+              "n": 1952,
+              "total": 957717
+            },
+            "3": {
+              "n": 1935,
+              "total": 960084
+            }
+          },
+          "node": 2,
+          "out": {
+            "1": {
+              "acked": 1976,
+              "n": 1976,
+              "total": 987729
+            },
+            "3": {
+              "acked": 1975,
+              "n": 1975,
+              "total": 988770
+            }
+          }
+        },
+        {
+          "accepted": 2,
+          "balance": 1032633,
+          "connected": 2,
+          "control": "stop-d46380283db7de557c3f49e36741d5e7",
+          "errors": [],
+          "in": {
+            "1": {
+              "n": 1950,
+              "total": 989953
+            },
+            "2": {
+              "n": 1975,
+              "total": 988770
+            }
+          },
+          "node": 3,
+          "out": {
+            "1": {
+              "acked": 1932,
+              "n": 1932,
+              "total": 986006
+            },
+            "2": {
+              "acked": 1935,
+              "n": 1935,
+              "total": 960084
+            }
+          }
+        }
+      ],
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 11720
+    }
+  }
+]

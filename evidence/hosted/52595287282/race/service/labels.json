@@ -1,0 +1,41 @@
+{
+  "pnt_08268f655c4615545729": {
+    "cut-at": "1798572237438",
+    "cut-done": "yes",
+    "cut-env": "race-c58b6de1",
+    "cut-how": "cut",
+    "cut-id": "ab77bb09610f5fefc39c03fd98c59182",
+    "cut-member": "blue",
+    "cut-of": "3",
+    "cut-seal": "59ea880779545c89be53a771cd0af069ae6269b406e48eb2448dfa3857d381e9",
+    "cut-via": "service",
+    "cut-vip": "10.200.0.3",
+    "cut-vnet": "10.200.0.0/24"
+  },
+  "pnt_cc5b46c33e5ec49ffef9": {
+    "cut-at": "1798572237438",
+    "cut-done": "yes",
+    "cut-env": "race-c58b6de1",
+    "cut-how": "cut",
+    "cut-id": "ab77bb09610f5fefc39c03fd98c59182",
+    "cut-member": "red",
+    "cut-of": "3",
+    "cut-seal": "59ea880779545c89be53a771cd0af069ae6269b406e48eb2448dfa3857d381e9",
+    "cut-via": "service",
+    "cut-vip": "10.200.0.2",
+    "cut-vnet": "10.200.0.0/24"
+  },
+  "pnt_cfd5ba81e540ca782d91": {
+    "cut-at": "1798572237438",
+    "cut-done": "yes",
+    "cut-env": "race-c58b6de1",
+    "cut-how": "cut",
+    "cut-id": "ab77bb09610f5fefc39c03fd98c59182",
+    "cut-member": "cache",
+    "cut-of": "3",
+    "cut-seal": "59ea880779545c89be53a771cd0af069ae6269b406e48eb2448dfa3857d381e9",
+    "cut-via": "service",
+    "cut-vip": "10.200.0.1",
+    "cut-vnet": "10.200.0.0/24"
+  }
+}

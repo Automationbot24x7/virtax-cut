@@ -1,0 +1,102 @@
+{
+  "books": [
+    {
+      "node": 1,
+      "control": "stop-18f4c0585fee522958c57e74a19a50a0",
+      "balance": 970255,
+      "out": {
+        "2": {
+          "n": 13942,
+          "total": 6972425,
+          "acked": 13942
+        },
+        "3": {
+          "n": 13944,
+          "total": 6942045,
+          "acked": 13944
+        }
+      },
+      "in": {
+        "2": {
+          "n": 13902,
+          "total": 6945099
+        },
+        "3": {
+          "n": 13890,
+          "total": 6939626
+        }
+      },
+      "errors": [],
+      "accepted": 2,
+      "connected": 2
+    },
+    {
+      "node": 2,
+      "control": "stop-18f4c0585fee522958c57e74a19a50a0",
+      "balance": 1044704,
+      "out": {
+        "1": {
+          "n": 13902,
+          "total": 6945099,
+          "acked": 13902
+        },
+        "3": {
+          "n": 13952,
+          "total": 6938850,
+          "acked": 13952
+        }
+      },
+      "in": {
+        "1": {
+          "n": 13942,
+          "total": 6972425
+        },
+        "3": {
+          "n": 13940,
+          "total": 6956228
+        }
+      },
+      "errors": [],
+      "accepted": 2,
+      "connected": 2
+    },
+    {
+      "node": 3,
+      "control": "stop-18f4c0585fee522958c57e74a19a50a0",
+      "balance": 985041,
+      "out": {
+        "1": {
+          "n": 13890,
+          "total": 6939626,
+          "acked": 13890
+        },
+        "2": {
+          "n": 13940,
+          "total": 6956228,
+          "acked": 13940
+        }
+      },
+      "in": {
+        "1": {
+          "n": 13944,
+          "total": 6942045
+        },
+        "2": {
+          "n": 13952,
+          "total": 6938850
+        }
+      },
+      "errors": [],
+      "accepted": 2,
+      "connected": 2
+    }
+  ],
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 83570
+}

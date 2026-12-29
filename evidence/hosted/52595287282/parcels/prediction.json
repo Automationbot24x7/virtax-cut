@@ -1,0 +1,15 @@
+{
+  "complete": [
+    "original",
+    "A",
+    "B"
+  ],
+  "cut": "f2062e09e537d8c322d74070c90a0831",
+  "missing": {
+    "C": [
+      20
+    ]
+  },
+  "omit": 20,
+  "seal": "0eca977ba7714a7b2c53a2157e0077a8fb18edc15b4dfdb0346f3918b944142b"
+}

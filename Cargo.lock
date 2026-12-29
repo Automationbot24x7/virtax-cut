@@ -1587,9 +1587,9 @@ checksum = "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821"
 
 [[package]]
 name = "virtax"
-version = "0.1.16"
+version = "0.1.26"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cd69c33909e7def53a57aaa30b3f1d62d527005eb8b7ba68c7aabaf58ca7e652"
+checksum = "a89d3399b1c26d23f75859c0018c476033b297dd9bf3cc8de7f1cfcdf5b0fa43"
 dependencies = [
  "prost",
  "prost-types",
@@ -1604,9 +1604,9 @@ dependencies = [
 
 [[package]]
 name = "virtax-client"
-version = "0.1.16"
+version = "0.1.26"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "550bc7bce84b15905271ccad7df2d7b6a75e4682df5c44f3eed696b000093f32"
+checksum = "3afb9360a7644dc36228101128c4ebdb67fbe264dd76c8c5b1aefbf55864e78a"
 dependencies = [
  "base64",
  "bytes",
@@ -1628,9 +1628,9 @@ dependencies = [
 
 [[package]]
 name = "virtax-cluster-proto"
-version = "0.1.16"
+version = "0.1.26"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ea2952502aeb40b6ac8c41caacbd7d373dccdb01de207357e27e1f1d792b1ddb"
+checksum = "8e399d9adb77a0544556afa320e22a5556ac7b88b67d1b6ee1e6887f30726ee9"
 dependencies = [
  "prost",
  "prost-types",
@@ -1643,9 +1643,9 @@ dependencies = [
 
 [[package]]
 name = "virtax-control-api"
-version = "0.1.16"
+version = "0.1.26"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f26f4215eae3a17cb4697be1f4677e3f64317c9419accfab2794a76721db70bb"
+checksum = "13c10eeef002a3f40d9dd93df04c88b6a8d9911ee3d52f4daed92cf51be124fa"
 dependencies = [
  "prost",
  "prost-types",
@@ -1660,9 +1660,9 @@ dependencies = [
 
 [[package]]
 name = "virtax-machine"
-version = "0.1.16"
+version = "0.1.26"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2dba80ecd9fa26623b312a2cd429ed492137c3f0f63972fd90cc91f6af2736a3"
+checksum = "9fb19e7bbfe2916c72f458afe40abf52d220be901e5848adca63651355dd103d"
 dependencies = [
  "prost",
  "prost-types",

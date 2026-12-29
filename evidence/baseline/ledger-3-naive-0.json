@@ -1,0 +1,70 @@
+[
+  {
+    "round": 1,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 1953,
+      "release_ms": 0
+    },
+    "fork_start_ms": 5217,
+    "fork_wire_ms": 522,
+    "talk_ms": 354,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": -12296083,
+      "ok": false,
+      "reconnected": [],
+      "settled": false,
+      "torn": [
+        "n1->n2: sent 12896 worth 6418483, received 8904 worth 4425425",
+        "n1->n3: sent 12889 worth 6494542, received 9013 worth 4537305",
+        "n2->n1: sent 13222 worth 6616067, received 9084 worth 4524511",
+        "n2->n3: sent 13163 worth 6547951, received 9203 worth 4545124",
+        "n3->n1: sent 13306 worth 6665271, received 9016 worth 4515239",
+        "n3->n2: sent 13308 worth 6623755, received 9122 worth 4522382"
+      ],
+      "transfers": 78784
+    }
+  },
+  {
+    "round": 2,
+    "mode": "naive",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 1860,
+      "release_ms": 0
+    },
+    "fork_start_ms": 4368,
+    "fork_wire_ms": 538,
+    "talk_ms": 309,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "errors": [
+        "n1: out to 2: BrokenPipeError(32, 'Broken pipe')",
+        "n1: acks from 2: ConnectionResetError(104, 'Connection reset by peer')",
+        "n2: in from 1: ValueError('not enough values to unpack (expected 2, got 1)')"
+      ],
+      "idle": [],
+      "off_by": -10376885,
+      "ok": false,
+      "reconnected": [],
+      "settled": false,
+      "torn": [
+        "n1->n2: sent 15695 worth 7852013, received 15200 worth 7601427",
+        "n1->n3: sent 19205 worth 9666626, received 15320 worth 7705321",
+        "n2->n1: sent 19583 worth 9735097, received 15531 worth 7715720",
+        "n2->n3: sent 19545 worth 9719947, received 15626 worth 7756275",
+        "n3->n1: sent 19576 worth 9819906, received 15371 worth 7707037",
+        "n3->n2: sent 19579 worth 9761976, received 15462 worth 7692900"
+      ],
+      "transfers": 113183
+    }
+  }
+]

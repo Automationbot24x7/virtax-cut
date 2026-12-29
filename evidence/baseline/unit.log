@@ -1,0 +1,41 @@
+running 16 tests
+test bisect::tests::a_row_of_one_has_no_place_to_find ... ok
+test bisect::tests::every_place_in_every_row_is_found_and_in_few_looks ... ok
+test ledger::tests::a_receiver_ahead_of_its_sender_is_torn ... ok
+test ledger::tests::a_node_that_reported_an_error_fails_the_audit ... ok
+test ledger::tests::a_reconnection_fails_the_audit_even_when_the_money_adds_up ... ok
+test ledger::tests::a_transfer_in_flight_is_not_settled ... ok
+test ledger::tests::books_nobody_wrote_in_prove_nothing ... ok
+test ledger::tests::sound_books_pass ... ok
+test ledger::tests::books_that_did_not_settle_fail_even_if_they_add_up ... ok
+test spec::tests::a_range_that_does_not_start_at_its_first_address_is_refused ... ok
+test spec::tests::a_member_that_is_not_there_cannot_be_named ... ok
+test spec::tests::a_range_too_small_for_the_members_is_refused ... ok
+test spec::tests::a_word_the_file_format_does_not_know_is_refused ... ok
+test spec::tests::addresses_are_filled_in_and_other_braces_left_alone ... ok
+test spec::tests::members_get_the_addresses_of_the_range_in_order ... ok
+test spec::tests::two_members_of_one_name_are_refused ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs
+
+running 2 tests
+test tests::a_caller_that_asks_again_is_told_the_same ... ok
+test tests::what_a_machine_was_copied_from_does_not_answer_for_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cut_proto
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized] target(s) in 8.99s

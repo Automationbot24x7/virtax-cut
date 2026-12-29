@@ -1,0 +1,27 @@
+[
+  {
+    "round": 1,
+    "mode": "pause",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 142,
+      "capture_ms": 724,
+      "release_ms": 55
+    },
+    "fork_start_ms": 3783,
+    "fork_wire_ms": 485,
+    "talk_ms": 1139,
+    "fork_talk_ms": 1000,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 160708
+    }
+  }
+]

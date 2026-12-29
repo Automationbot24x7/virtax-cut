@@ -1,0 +1,52 @@
+[
+  {
+    "round": 1,
+    "mode": "burst",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 29,
+      "release_ms": 0
+    },
+    "fork_start_ms": 4018,
+    "fork_wire_ms": 509,
+    "talk_ms": 1243,
+    "fork_talk_ms": 945,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 169912
+    }
+  },
+  {
+    "round": 2,
+    "mode": "burst",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 33,
+      "release_ms": 0
+    },
+    "fork_start_ms": 4510,
+    "fork_wire_ms": 448,
+    "talk_ms": 1220,
+    "fork_talk_ms": 392,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 178121
+    }
+  }
+]

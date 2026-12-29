@@ -1,0 +1,22 @@
+ledger search: 3 nodes up in 14 s, reached by service
+  n1 mch_a23d86391b29049cfbd4 at 10.64.0.3 as 10.200.0.1
+  n2 mch_464b49942b8fe5c9806e at 10.64.0.4 as 10.200.0.2
+  n3 mch_feef3033921bd99c5a53 at 10.64.0.2 as 10.200.0.3
+cut e852d0f203 at 18:10:24 UTC, in 4802 ms; 1 kept
+cut e9f41035f1 at 18:10:31 UTC, in 1673 ms; 2 kept
+cut eb95478b29 at 18:10:38 UTC, in 1642 ms; 3 kept
+cut ed368d493d at 18:10:45 UTC, in 1655 ms; 4 kept
+n2 adds one more than it is sent from 18:10:49 UTC on
+cut eed7c5b9d1 at 18:10:52 UTC, in 1711 ms; 5 kept
+cut f078f6b38f at 18:10:59 UTC, in 1924 ms; 6 kept
+cut f21a378afe at 18:11:06 UTC, in 1731 ms; 7 kept
+cut f3bb82893a at 18:11:13 UTC, in 1662 ms; 8 kept
+8 cuts of search, from 18:10:24 to 18:11:13 UTC
+  cut   1 of 8 e852d0f203 18:10:24    5211 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   8 of 8 f3bb82893a 18:11:13   62068 transfers  off by    11121  torn 0  errors 0  BAD
+  cut   4 of 8 ed368d493d 18:10:45   28842 transfers  off by        0  torn 0  errors 0  GOOD
+  cut   6 of 8 f078f6b38f 18:10:59   45220 transfers  off by     5597  torn 0  errors 0  BAD
+  cut   5 of 8 eed7c5b9d1 18:10:52   37179 transfers  off by     2819  torn 0  errors 0  BAD
+it went wrong between 18:10:45 and 18:10:52 UTC, found with 5 forks
+  last good: vx-cut fork ed368d493d --name NAME
+  first bad: vx-cut fork eed7c5b9d1 --name NAME

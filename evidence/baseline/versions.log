@@ -1,0 +1,40 @@
+Cut 5090b1c (dev profile, x86_64-unknown-linux-musl, no debuginfo)
+Tue Dec 29 17:53:22 UTC 2026
+7.0.0-48-generic x86_64
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+2
+               total        used        free      shared  buff/cache   available
+Mem:           5.8Gi       1.3Gi       875Mi       5.2Mi       3.9Gi       4.5Gi
+Swap:             0B          0B          0B
+vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.
+The cluster runs build 8879778c328afbbf.
+It applies changes by rules 14.
+NAME       KIND     ARCHITECTURE  ADDRESS         MEMBERSHIP  PLACEMENT  HEALTH  BUILD             RULES
+ctl-0      control  x86-64        10.255.255.251                                 8879778c328afbbf  5-14
+ingress-0  ingress  x86-64        10.255.255.250  serving                alive   8879778c328afbbf  5-14
+worker-0   worker   x86-64        10.255.255.249  serving     included   alive   8879778c328afbbf  5-14
+virtax-host-dkms	0.1.26
+virtax-install: target release 0.1.26 (the host module built on each worker from virtax-host-dkms_0.1.26_all.deb)
+Virtax 0.1.26 is up!
+name = "virtax"
+version = "0.1.26"
+--
+name = "virtax-client"
+version = "0.1.26"
+--
+name = "virtax-cluster-proto"
+version = "0.1.26"
+--
+name = "virtax-control-api"
+version = "0.1.26"
+--
+name = "virtax-machine"
+version = "0.1.26"
+NAME  IMAGE                             HOOKS
+cut   10.0.2.15:5000/cut-guest:5090b1c  after-start-from-point
+VOLUME  SIZE    USED  HANDED  FREE    WORKERS
+local   18 GiB  0 B   18 GiB  18 GiB  worker-0 0 B of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+29bd9d2791582e52c7f8e0d5a1b94b0819cfb0d1a1d8e2e683255f4ad1bb7fbf  vx-cut
+fce9b4d210b7f66954672b56c1f4ff33bac21b790d8ca65823b01392aa755a37  guestd/cut-guest

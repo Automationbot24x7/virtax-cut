@@ -1,0 +1,50 @@
+{
+  "at": 1798573629674,
+  "env": "udp-bdc655020b",
+  "epoch": "6a43280c41320136b72d7837829849ee",
+  "how": "cut",
+  "id": "0ffb627370d11a2ce6a451b4d40f5c84",
+  "links": [
+    {
+      "from": "10.200.0.2",
+      "issued": 0,
+      "issued_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "missing_at_receiver": 0,
+      "received": 0,
+      "receiver_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "to": "10.200.0.1",
+      "transmitted": 0,
+      "trimmed": 0,
+      "trimmed_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "from": "10.200.0.1",
+      "issued": 24,
+      "issued_digest": "d6992c42bc5d803f871a3ac189737319c239ca79d99f1057711e630574ca79fb",
+      "missing_at_receiver": 16,
+      "received": 8,
+      "receiver_digest": "17a524ba3a45ef289a78f0a4ad520dd308e00f0a844cc5abff74b18eb6faf451",
+      "to": "10.200.0.2",
+      "transmitted": 16,
+      "trimmed": 4,
+      "trimmed_digest": "810a6a70427215002d0e6d9fc001ea02e710311c377f681215a9031604ce7152"
+    }
+  ],
+  "points": [
+    {
+      "journal": "CiAwZmZiNjI3MzcwZDExYTJjZTZhNDUxYjRkNDBmNWM4NBIgNmE0MzI4MGM0MTMyMDEzNmI3MmQ3ODM3ODI5ODQ5ZWUaCjEwLjIwMC4wLjIilgEKCjEwLjIwMC4wLjEyIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOiAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABICFIgF6UkujpF7yiaePCkrVIN0wjgDwqETMWr_3Sxjrb69FE",
+      "member": "receiver",
+      "point": "pnt_444dc926b2523c4b138a",
+      "vip": "10.200.0.2"
+    },
+    {
+      "journal": "CiAwZmZiNjI3MzcwZDExYTJjZTZhNDUxYjRkNDBmNWM4NBIgNmE0MzI4MGM0MTMyMDEzNmI3MmQ3ODM3ODI5ODQ5ZWUaCjEwLjIwMC4wLjEinAEKCjEwLjIwMC4wLjIQBBgIIBAoGDIggQpqcEJyFQAtDm2fwAHqAucQMRw3f2gSFakDFgTOcVI6IBelJLo6Re8omnjwpK1SDdMI4A8KhEzFq_90sY62-vRRQiDWmSxCvF2AP4caOsGJc3MZwjnKedmfEFdxHmMFdMp5-1IgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "member": "sender",
+      "point": "pnt_0ff6781f17b15f2e861b",
+      "vip": "10.200.0.1"
+    }
+  ],
+  "seal": "f1814bafc1831b3c99a3afd2deacbcab7e25b6aabfa59f810939ead4c8adc3e9",
+  "via": "channel",
+  "vnet": "10.200.0.0/24"
+}

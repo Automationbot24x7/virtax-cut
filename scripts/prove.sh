@@ -32,7 +32,7 @@ vx cluster pool
 date -u
 echo 'One key, two contenders, two possible outcomes'
 python3 "$here/scripts/race.py" race
-python3 "$here/tools/check_race.py" race
+python3 "$here/tools/check_race.py" --require-lifecycle race
 echo 'Replay through a partition with the source gone'
 python3 "$here/scripts/parcels.py" parcels
 python3 "$here/tools/check_parcels.py" parcels

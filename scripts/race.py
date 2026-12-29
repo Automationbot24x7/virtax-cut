@@ -42,7 +42,7 @@ def cache_filter(ids, rule):
                    'sh','-ec',NFT+' '+shlex.quote(rule))
 
 
-def inject(ids, channel):
+def inject(ids, channel, name):
     # The increment reaches the cache. Keep its receipt away from red.
     if channel:
         nft(ids['red'], BLACKHOLE)
@@ -55,7 +55,14 @@ def inject(ids, channel):
     else:
         raise ValueError('cache never saw the increment')
     # Lose both adds at cache ingress, after sendto returned successfully.
-    cache_filter(ids, BLACKHOLE if channel else BLACKHOLE.replace('42066','11211'))
+    if channel:
+        real = {m['member']:m['real'] for m in json.loads(command(CUT,'stats',name))}
+        # Count traffic from each sender before the common drop rule.
+        rule = ''.join(f'iifname "eth0" udp dport 42066 ip saddr {real[k]} counter; '
+                       for k in CLIENTS)
+        cache_filter(ids,BLACKHOLE.replace('policy accept; ', 'policy accept; '+rule))
+    else:
+        cache_filter(ids,BLACKHOLE.replace('42066','11211'))
     sent = {k:guest(ids[k], 'python', '/tmp/claim.py', k) for k in CLIENTS}
     time.sleep(0.35)
     rec = dict(sent=sent,visit=visit,before=before,
@@ -65,12 +72,16 @@ def inject(ids, channel):
     return rec
 
 
-def finish(ids, name):
+def duplicates(status):
+    return next(m['relay']['duplicates'] for m in status if m['member']=='cache')
+
+
+def finish(ids, name, closed):
     # Keep ACKs blocked until the repeated increment has been observed in the
     # tunnel. Memcached itself must still have seen precisely one increment.
     for _ in range(80):
         now = json.loads(command(CUT,'stats',name))
-        if any(m['member']=='cache' and m['relay']['duplicates'] for m in now):
+        if duplicates(now) > duplicates(closed):
             break
         time.sleep(0.05)
     else:
@@ -133,7 +144,21 @@ def run(folder, via):
         if reply != 'STORED':
             raise ValueError(reply)
         save(folder/'start.json',dict(ids=ids,empty=observe(ids['cache'],0)))
-        save(folder/'sent.json',inject(ids,channel))
+        save(folder/'sent.json',inject(ids,channel,name))
+        # Inspect only the PID list for claim.py, not unrelated command lines.
+        probe = """import glob,json
+out=[]
+for p in glob.glob('/proc/[0-9]*/cmdline'):
+    try:
+        if b'/tmp/claim.py' in open(p,'rb').read().split(b'\\0'):
+            out.append(int(p.split('/')[2]))
+    except FileNotFoundError:
+        pass
+print(json.dumps(out))"""
+        clients = {k:json.loads(guest(ids[k],'python','-c',probe)) for k in CLIENTS}
+        if any(clients.values()):
+            raise ValueError('claim client still running')
+        save(folder/'exits.json',clients)
         print('Clients exited. One increment applied. Both seat claims sent before capture.',flush=True)
         result = command(CUT,'capture',name,'--while-held',HERE,env=ctx)
         print(result,flush=True)
@@ -144,11 +169,18 @@ def run(folder, via):
                   for p in w['points']}
         save(folder/'labels.json',labels)
         cache_filter(ids,'delete table inet test_loss')
-        status = finish(ids,name) if channel else []
+        def closed(stem):
+            return json.loads((folder/(stem+'.json')).read_text())['status']
+        status = finish(ids,name,closed('held')) if channel else []
         time.sleep(0.6)
         save(folder/'original.json',dict(status=status,final=observe(ids['cache'],2 if channel else 0)))
         print(command(CUT,'destroy',name),flush=True)
         active.remove(name)
+        machines = json.loads(command('vx','machine','list','--json'))['machines']
+        if machines != []:
+            raise ValueError('expected an empty disposable cluster before branching')
+        save(folder/'lifecycle.json',dict(clients=clients,machines=machines))
+        print('No claim processes before capture. No machines before the first fork.',flush=True)
         branches = {'red':'blue','blue':'red'} if channel else {'neither':None}
         save(folder/'prediction.json',dict(cut=cut,via=via,delays=branches))
         print('predicted winner -> delayed client',branches,flush=True)
@@ -164,7 +196,7 @@ def run(folder, via):
                 rec['gate'] = nft(ids[late],'list table inet delay_one')
                 nft(ids[late],'delete table inet delay_one')
                 observe(ids['cache'],2)
-                rec['status'] = finish(ids,fork)
+                rec['status'] = finish(ids,fork,closed(fork+'-closed'))
             time.sleep(0.6)
             rec['final'] = observe(ids['cache'],2 if channel else 0)
             if not channel:

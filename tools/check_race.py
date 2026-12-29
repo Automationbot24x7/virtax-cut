@@ -53,7 +53,25 @@ def relay(snapshot, closed):
     return epoch
 
 
-def check(folder):
+def lifecycle(data):
+    require(data=={'clients':{'red':[],'blue':[]},'machines':[]},
+            'a client or source machine was still present')
+
+
+def ingress(rule, addresses):
+    require(set(addresses)==set(ORDERS) and len(set(addresses.values()))==2,'wrong senders')
+    for address in addresses.values():
+        require(re.search(r'ip saddr '+re.escape(address)+r' counter packets [1-9]\d* bytes [1-9]\d*',rule),
+                'missing traffic from '+address)
+
+
+def new_duplicate(before, after):
+    def total(snapshot):
+        return next(m['relay']['duplicates'] for m in snapshot['status'] if m['member']=='cache')
+    require(total(after)>total(before)>=0,'no new duplicate after release')
+
+
+def check(folder, require_lifecycle=False):
     epochs, machines = set(), set()
     requests = {k:(b'\0\1\0\0\0\1\0\0'+f'add seat 0 0 {len(k)} noreply\r\n{k}\r\n'.encode()).hex()
                 for k in ORDERS}
@@ -71,6 +89,15 @@ def check(folder):
         require({p['member']:p['vip'] for p in w['points']}==VIPS, 'wrong VIPs')
         identity(held['ids'],start['ids'])
         sent = get('sent')
+        extra = (folder/mode/'lifecycle.json').exists()
+        require(extra or not require_lifecycle,'missing lifecycle observations')
+        if extra:
+            observations = get('lifecycle')
+            lifecycle(observations)
+            require(observations['clients']==get('exits'),'different client observations')
+            if channel:
+                ingress(sent['partition'],{m['member']:m['real'] for m in held['status']
+                                           if m['member'] in ORDERS})
         observe(start['empty'],0,[None],0)
         observe(held['empty'],0,[None])
         observe(sent['before'],0,[None])
@@ -93,6 +120,7 @@ def check(folder):
                 require(tuple(link[k] for k in ('trimmed','received','transmitted','issued'))==expected,
                         'need an applied increment with no receipt and two sent, undelivered claims')
             require(relay(get('original'),False)==w['epoch'],'original changed generation')
+            new_duplicate(held,get('original'))
         observe(get('original')['final'], 2 if channel else 0, ORDERS if channel else [None])
         branches = ORDERS if channel else {'neither':None}
         require(get('prediction')==dict(cut=w['id'],via=mode,delays=branches),'wrong predictions')
@@ -109,6 +137,7 @@ def check(folder):
                     obj['gate']), 'delay had no effect')
                 epoch = relay(before,True)
                 require(epoch==relay(obj,False) and epoch not in epochs,'wrong generation')
+                new_duplicate(before,obj)
                 epochs.add(epoch)
                 observe(obj['first'],1,[winner])
                 observe(obj['final'],2,[winner])
@@ -122,6 +151,7 @@ def check(folder):
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--require-lifecycle',action='store_true')
     parser.add_argument('record',type=Path,nargs='+')
     for folder in parser.parse_args().record:
-        check(folder)
+        check(folder,args.require_lifecycle)

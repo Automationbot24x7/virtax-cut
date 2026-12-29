@@ -61,6 +61,7 @@ async function draw(){
   const visits=reply.match(/VALUE visits 0 \d+\n(\d+)/)[1];
   const adds=Number(reply.match(/STAT cmd_set (\d+)/)[1])-1;
   const cache=run.status?.find(x=>x.member==='cache').relay;
+  const more=control?0:cache.duplicates-closed.status.find(x=>x.member==='cache').relay.duplicates;
   document.querySelectorAll('[data-fork]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.fork===branch));
   document.querySelectorAll('[data-step]').forEach(el=>{
     el.setAttribute('aria-pressed',Number(el.dataset.step)===step);
@@ -85,7 +86,7 @@ async function draw(){
   const copy=control ? ['Both claims were lost.', 'This separate cut uses address translation alone. After recording the empty seat, two fresh clients proved the cache was reachable.']
     :step===0 ? ['Nobody owns the seat.', 'The points contain both missing requests and the increment that reached the cache. Both client programs have already exited.']
     :step===1 ? [color+' claims the seat.', 'The '+other+' sender is delayed. Memcached adds a key only when it does not already exist.']
-    : [color+' keeps the seat.', 'Both claims arrived. The cache relay rejected '+cache.duplicates+' duplicate packets. The visit counter stayed at one.'];
+    : [color+' keeps the seat.', 'Both claims arrived. The cache relay rejected '+more+' more duplicate packets after restore. The visit counter stayed at one.'];
   txt('outcome',copy[0]);
   txt('explanation',copy[1]);
   txt('raw',reply.split('\n').filter(s=>!s.startsWith('STAT ')||/^STAT (cmd_set|incr_hits|curr_items) /.test(s)).join('\n'));

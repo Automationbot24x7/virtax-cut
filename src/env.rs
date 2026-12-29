@@ -156,6 +156,8 @@ pub struct CaptureTimes {
     pub hold_ms: u64,
     pub capture_ms: u64,
     pub release_ms: u64,
+    /// Storage completion and seal, after the original is running.
+    pub seal_ms: u64,
 }
 
 fn ms(since: Instant) -> u64 {
@@ -830,8 +832,12 @@ pub async fn capture(
         How::Pause => taking.paused(&mut points).await,
     };
     mark("seal", "-");
+    let seal_start = Instant::now();
     let sealed = match taken {
-        Ok(times) => seal(client, &points).await.map(|()| times),
+        Ok(mut times) => seal(client, &points).await.map(|()| {
+            times.seal_ms = ms(seal_start);
+            times
+        }),
         Err(error) => Err(error),
     };
     let times = match sealed {
@@ -871,10 +877,19 @@ async fn discard(client: &Client, id: &str) {
 
 /// Marks the points of a cut as a whole that can be forked.
 async fn seal(client: &Client, points: &[CutPoint]) -> Result<()> {
-    try_join_all(points.iter().map(|of| async move {
-        let point = client.point(&of.point);
+    // A ready() future can also finish with a *failed* point. Check the
+    // complete set before publishing even the first done label.
+    let all = try_join_all(points.iter().map(|of| async move {
+        let found = client.point(&of.point).ready().await?;
+        require_usable(&found.state, found.doubtful.as_deref())
+            .with_context(|| format!("checking the point of {}", of.member))?;
+        Ok::<_, anyhow::Error>(found)
+    }))
+    .await?;
+    try_join_all(all.into_iter().map(|of| async move {
+        let point = client.point(&of.id);
         // An update gives a point exactly the labels it names, so it names those it has as well.
-        let mut labels = point.get().await?.labels;
+        let mut labels = of.labels;
         labels.insert(L_DONE.to_owned(), "yes".to_owned());
         point.update().labels(labels).await?;
         Ok::<_, anyhow::Error>(())
@@ -882,6 +897,26 @@ async fn seal(client: &Client, points: &[CutPoint]) -> Result<()> {
     .await
     .context("marking the cut as finished")?;
     Ok(())
+}
+
+fn require_usable(state: &virtax::PointState, doubt: Option<&str>) -> Result<()> {
+    if let Some(why) = doubt {
+        bail!("point in doubt: {why}");
+    }
+    match state {
+        virtax::PointState::Ready => Ok(()),
+        virtax::PointState::Keeping => bail!("the point is still being stored"),
+        virtax::PointState::Failed { why } => bail!("point failed: {why}"),
+    }
+}
+
+#[test]
+fn only_a_ready_point_without_doubt_can_be_sealed() {
+    use virtax::PointState::*;
+    assert!(require_usable(&Ready, None).is_ok());
+    assert!(require_usable(&Ready, Some("invalid layer")).is_err());
+    assert!(require_usable(&Keeping, None).is_err());
+    assert!(require_usable(&Failed { why: "lost".into() }, None).is_err());
 }
 
 /// A cut being taken. Each way of taking it adds to `points` as it goes, so that what there is when

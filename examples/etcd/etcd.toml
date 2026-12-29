@@ -2,14 +2,11 @@
 #
 # The etcd image has no shell and no nftables: nothing of cut is in it. The members find each
 # other by their virtual addresses, which are the same in every fork, so a fork of this
-# environment is an etcd cluster that still has its leader and its connections.
+# environment can keep its peer connections.
 name = "etcd"
 
-# The two timeouts: to etcd, the hold of a cut is a moment in which no peer answers. On the test
-# server (three levels of virtualisation) a cut holds for 2 to 4 seconds and a fork for 5 to 7,
-# longer than etcd waits by default (1 s) before it elects a new leader. That is harmless, a
-# cluster may elect whenever it likes, but with a timeout above the hold the fork does not even do
-# that: it carries on in the same term, with the same leader.
+# A hold looks like a network outage to etcd. The example raises the heartbeat interval and
+# election timeout to reduce the chance of a new election on a slow test host.
 #
 # workdir: the image names /var/lib/etcd as the directory to start in and does not have it.
 [[member]]

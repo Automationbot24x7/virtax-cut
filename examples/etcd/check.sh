@@ -3,14 +3,13 @@
 #
 #   check.sh FORK        ends with 0 when it is, and prints what it found as one line of JSON
 #
-# Sound ("ok") means: every write etcd acknowledged before the capture is in the fork, the fork
-# holds no write the writer never sent, all three members answer and agree on one leader and
-# one raft term. That is what a set of points that are not one moment breaks.
+# "ok" checks the latest counter for each writer against its recorded range, three status
+# replies, one self-reported leader and one common term. A failed read also fails this check.
+# Overwritten counters cannot demonstrate that every individual operation survived.
 #
-# Seamless means, on top of that: the fork is in the raft term the original is in, so it never
-# elected a leader again; the writer still has every connection it had; and no request failed
-# or is still waiting. That holds as long as the fork was held for less time than the timeouts
-# of the programs in it, which on a slow server it may not be.
+# "seamless" also checks the term against the original, outstanding requests and error and
+# reconnect counts. These are estimates: the parent is sampled later, and an automatic
+# client reconnect can go unrecorded.
 #
 # Needs vx, vx-cut (or VX_CUT set to it) and jq.
 set -u

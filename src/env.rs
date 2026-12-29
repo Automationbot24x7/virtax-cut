@@ -724,6 +724,7 @@ async fn capture_one(
     (id, at): (&str, u64),
     how: How,
     purpose: Option<&str>,
+    disk_barrier: bool,
 ) -> Result<CutPoint> {
     let mut asked = client
         .machine(&member.machine)
@@ -741,31 +742,35 @@ async fn capture_one(
     if let Some(purpose) = purpose {
         asked = asked.label(L_FOR, purpose);
     }
-    // Wait for the point to be ready, not only asked for: the call that asks for a capture answers
-    // before the machine has been stopped and marked, and a hold let go in between would not be in
-    // the point. Only a burst does not wait, since not waiting is what it is.
+    // A request or PointCaptured event alone is too early. In a held cut we
+    // need evidence of the snapshot, but storage may continue after release.
     mark("request", &member.name);
     let requested = asked.await?;
     mark("requested", &member.name);
-    // The two operations of Capture::wait, timed separately.
     let point = if how == How::Burst {
         requested
-    } else if std::env::var_os("CUT_PROBE_DISK").is_some() {
-        // Observe the frozen boot disk independently. The capture still waits
-        // for Point::ready, exactly as it does without the probe.
-        let observe = async {
-            if let Some(id) = requested.disk("boot") {
-                let ready = client.disk(id).ready().await;
-                if ready.is_ok_and(|d| d.frozen && matches!(d.state, virtax::DiskState::Ready)) {
-                    mark("frozen", &member.name);
-                }
-            }
-            std::future::pending::<()>().await;
-        };
+    } else if disk_barrier && let Some(boot) = requested.disk("boot") {
+        // In 0.1.26 the new disk has no chain until Reported::Taken names its
+        // top. settle_copies excludes it via waits_for_word until then. See
+        // cluster/src/apply.rs in that release. A failed or removed point can
+        // never reach seal(), which always checks the full set after release.
+        let disk = client.disk(boot);
         let handle = client.point(&requested.id);
         tokio::select! {
-            point = handle.ready() => point?,
-            () = observe => unreachable!(),
+            point = handle.ready() => {
+                let point = point?;
+                require_usable(&point.state, point.doubtful.as_deref())?;
+                point
+            },
+            status = disk.ready() => {
+                let found = status?;
+                if found.id != *boot || !frozen_ok(found.frozen, &found.state,
+                        found.doubtful.is_some() || found.lost.is_some()) {
+                    bail!("cannot confirm the frozen boot disk of {}", member.name);
+                }
+                mark("frozen", &member.name);
+                requested
+            }
         }
     } else {
         client.point(&requested.id).ready().await?
@@ -776,6 +781,30 @@ async fn capture_one(
         vip: member.vip.clone(),
         point: point.id,
     })
+}
+
+fn verified_build(build: &str, rules: u32, mixed: bool, how: How) -> bool {
+    how == How::Cut && build == "8879778c328afbbf" && rules == 14 && !mixed
+}
+
+fn frozen_ok(frozen: bool, state: &virtax::DiskState, damaged: bool) -> bool {
+    frozen && !damaged && matches!(state, virtax::DiskState::Ready)
+}
+
+#[test]
+fn disk_barrier_requires_a_known_cluster_and_a_whole_frozen_disk() {
+    use virtax::DiskState::*;
+    let build = "8879778c328afbbf";
+    assert!(verified_build(build, 14, false, How::Cut));
+    assert!(!verified_build("another build", 14, false, How::Cut));
+    assert!(!verified_build(build, 13, false, How::Cut));
+    assert!(!verified_build(build, 14, true, How::Cut));
+    assert!(!verified_build(build, 14, false, How::Naive));
+    assert!(frozen_ok(true, &Ready, false));
+    assert!(!frozen_ok(false, &Ready, false));
+    assert!(!frozen_ok(true, &Ready, true));
+    assert!(!frozen_ok(true, &Making { waiting: None }, false));
+    assert!(!frozen_ok(true, &Failed { why: "incomplete".into() }, false));
 }
 
 /// Refuses to go on when the pool has too little room for a copy of the environment.
@@ -824,7 +853,11 @@ pub async fn capture(
     room_for(client, env.members.len(), "a cut").await?;
     let id = new_id();
     let when = now_ms();
-    let taking = Taking { client, env, id: &id, when, how, gap, purpose };
+    let disk_barrier = how == How::Cut && std::env::var_os("CUT_FULL_WAIT").is_none()
+        && client.version().await.is_ok_and(|version| {
+            verified_build(&version.build, version.rules, !version.differing.is_empty(), how)
+        });
+    let taking = Taking { client, env, id: &id, when, how, gap, purpose, disk_barrier };
     let mut points = Vec::new();
     let taken = match how {
         How::Cut => taking.held(lease_ms, &mut points).await,
@@ -929,11 +962,12 @@ struct Taking<'a> {
     how: How,
     gap: Duration,
     purpose: Option<&'a str>,
+    disk_barrier: bool,
 }
 
 impl Taking<'_> {
     async fn one(&self, member: &Member) -> Result<CutPoint> {
-        capture_one(self.client, self.env, member, (self.id, self.when), self.how, self.purpose)
+        capture_one(self.client, self.env, member, (self.id, self.when), self.how, self.purpose, self.disk_barrier)
             .await
             .with_context(|| format!("capturing {}", member.name))
     }

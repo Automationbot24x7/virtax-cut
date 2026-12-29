@@ -1,0 +1,476 @@
+vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.
+The cluster runs build 8879778c328afbbf.
+It applies changes by rules 14.
+NAME  IMAGE                           HOOKS
+cut   10.1.1.19:5000/cut-guest:local  after-start-from-point
+VOLUME  SIZE   USED  HANDED  FREE   WORKERS
+local   7 GiB  0 B   7 GiB   7 GiB  worker-0 0 B of 7 GiB
+Kept for new disks, points and memory: 1.8 GiB.
+Tue Dec 29 19:43:30 UTC 2026
+One key, two contenders, two possible outcomes
+race-cb921b8c: 3 members up in 9 s, reached by channel
+  cache mch_963b984c2e12a728ff7b at 10.64.0.4 as 10.200.0.1
+  red mch_c463f2f8ca2a34e1adbb at 10.64.0.2 as 10.200.0.2
+  blue mch_ead2b7de2a2de6923037 at 10.64.0.3 as 10.200.0.3
+Clients exited. One increment applied. Both seat claims sent before capture.
+cut d8945c8373018b15be0b0049e2239760 of race-cb921b8c: 3 points; held 97 ms, captured in 315 ms, let go in 219 ms, stored and sealed in 612 ms
+removed race-cb921b8c
+No claim processes before capture. No machines before the first fork.
+predicted winner -> delayed client {'red': 'blue', 'blue': 'red'}
+environment race-cb921b8c-red: 3 machines from cut d8945c8373018b15be0b0049e2239760 of race-cb921b8c (taken by cut), started in 440 ms, addresses set in 237 ms
+  blue mch_28f86f2feef72c5b1532 at 10.64.0.2 as 10.200.0.3
+  cache mch_53e5497a69401fe6bbb3 at 10.64.0.4 as 10.200.0.1
+  red mch_dff330cacf7ef47865fe at 10.64.0.3 as 10.200.0.2
+expected red VERSION 1.6.47
+VALUE seat 0 3
+red
+VALUE visits 0 1
+1
+END STAT cmd_set 3
+environment race-cb921b8c-blue: 3 machines from cut d8945c8373018b15be0b0049e2239760 of race-cb921b8c (taken by cut), started in 387 ms, addresses set in 268 ms
+  blue mch_981d5817986bc6f85cf2 at 10.64.0.5 as 10.200.0.3
+  cache mch_029cb9fc3b8f024ba302 at 10.64.0.6 as 10.200.0.1
+  red mch_c1c98d6321764d0dc6f0 at 10.64.0.7 as 10.200.0.2
+expected blue VERSION 1.6.47
+VALUE seat 0 4
+blue
+VALUE visits 0 1
+1
+END STAT cmd_set 3
+removed race-cb921b8c-blue
+removed race-cb921b8c-red
+removed the 3 points of cut d8945c8373018b15be0b0049e2239760
+race-0e8da600: 3 members up in 1 s, reached by service
+  cache mch_80b8483b0ca601b929e0 at 10.64.0.2 as 10.200.0.1
+  red mch_9136d29a93cf39a8df6a at 10.64.0.3 as 10.200.0.2
+  blue mch_e17061f48dedcf1102f1 at 10.64.0.4 as 10.200.0.3
+Clients exited. One increment applied. Both seat claims sent before capture.
+cut 964e4eadd15d575f5fecb6eda3f40dac of race-0e8da600: 3 points; held 90 ms, captured in 256 ms, let go in 663 ms, stored and sealed in 170 ms
+removed race-0e8da600
+No claim processes before capture. No machines before the first fork.
+predicted winner -> delayed client {'neither': None}
+environment race-0e8da600-neither: 3 machines from cut 964e4eadd15d575f5fecb6eda3f40dac of race-0e8da600 (taken by cut), started in 485 ms, addresses set in 213 ms
+  blue mch_dad2a5fd7e5e65327d7e at 10.64.0.2 as 10.200.0.3
+  cache mch_ba27b320588d81afb81f at 10.64.0.4 as 10.200.0.1
+  red mch_ad630454c830e1e61002 at 10.64.0.3 as 10.200.0.2
+expected neither VERSION 1.6.47
+VALUE visits 0 1
+1
+END STAT cmd_set 1
+removed race-0e8da600-neither
+removed the 3 points of cut 964e4eadd15d575f5fecb6eda3f40dac
+channel d8945c8373018b15be0b0049e2239760  red first -> red, blue first -> blue. Both adds arrived, visits=1.
+service 964e4eadd15d575f5fecb6eda3f40dac  neither arrived. Both fresh requests reached the cache.
+Replay through a partition with the source gone
+seed d4960c07ca06768c3eb70c85860a738a
+udp-24a4ff20a9: 2 members up in 1 s, reached by channel
+  sender mch_bc52894fcf03cbbf6d9b at 10.64.0.2 as 10.200.0.1
+  receiver mch_d98e7b0b468dbef824ad at 10.64.0.3 as 10.200.0.2
+1 4 sent once
+5 8 sent once
+9 16 sent once
+17 24 sent once
+25 32 sent once
+cut 2ce6113e892d5fb3cdfad3322c6d44a4 of udp-24a4ff20a9: 2 points; held 262 ms, captured in 168 ms, let go in 164 ms, stored and sealed in 410 ms
+PREDICTIONS BEFORE RESTORE {"cut": "2ce6113e892d5fb3cdfad3322c6d44a4", "seal": "8e14e0998d7b2514df999bdf8af4478ff05bc8950cbb9ad0eb6aa81f51463ac6", "omit": 18, "complete": ["original", "A", "B"], "missing": {"C": [18]}}
+original 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32
+removed udp-24a4ff20a9
+environment udp-24a4ff20a9-a: 2 machines from cut 2ce6113e892d5fb3cdfad3322c6d44a4 of udp-24a4ff20a9 (taken by cut), started in 308 ms, addresses set in 188 ms
+  receiver mch_bd1402bf896e5fc38b4a at 10.64.0.3 as 10.200.0.2
+  sender mch_d4b1285c5e396f83b026 at 10.64.0.2 as 10.200.0.1
+environment udp-24a4ff20a9-b: 2 machines from cut 2ce6113e892d5fb3cdfad3322c6d44a4 of udp-24a4ff20a9 (taken by cut), started in 293 ms, addresses set in 202 ms
+  receiver mch_f5e974390af718e5bdea at 10.64.0.4 as 10.200.0.2
+  sender mch_8cadcc3becf067e3b11c at 10.64.0.5 as 10.200.0.1
+environment udp-24a4ff20a9-c: 2 machines from cut 2ce6113e892d5fb3cdfad3322c6d44a4 of udp-24a4ff20a9 (taken by cut), started in 323 ms, addresses set in 232 ms
+  receiver mch_e05c31469042339cbf0a at 10.64.0.6 as 10.200.0.2
+  sender mch_487f2de11690fc58448a at 10.64.0.7 as 10.200.0.1
+A 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32
+B 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32
+C 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 19 20 21 22 23 24 25 26 27 28 29 30 31 32
+removed udp-24a4ff20a9-c
+removed udp-24a4ff20a9-b
+removed udp-24a4ff20a9-a
+removed the 2 points of cut 2ce6113e892d5fb3cdfad3322c6d44a4
+parcels: label seal and both directed channels agree
+  ACKed 1..4 | injected 5..8 | in flight 9..16 | queued 17..24 | local tail 25..32
+  original, A, B received all 32 in order. C missed only predicted #18 after injection.
+16 altered records refused
+$ vx-cut ledger up --name audit-6860-31764 --nodes 3 --via channel
+ledger audit-6860-31764: 3 nodes up in 2 s, reached by channel
+  n1 mch_5348046e0f870e5d9641 at 10.64.0.2 as 10.200.0.1
+  n2 mch_f2f97c5bda31bdc88616 at 10.64.0.4 as 10.200.0.2
+  n3 mch_bbe3bdd4f43ee775d8c7 at 10.64.0.3 as 10.200.0.3
+$ vx-cut ledger prove audit-6860-31764 --mode cut --rounds 3 --out channel.json
+  cut #1   capture  825 ms  fork  536+45   ms  talking after  102/110  ms    3091 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture  421 ms  fork  557+39   ms  talking after  138/126  ms    8034 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture  439 ms  fork  560+40   ms  talking after  118/107  ms   12426 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 0 ms between captures: 3 of 3 forks consistent
+rounds written to channel.json
+channel.json: verified 3 seals and audits, 3 sound forks
+All three channel forks passed.
+$ vx-cut ledger audit audit-6860-31764
+{
+  "books": [
+    {
+      "node": 1,
+      "control": "stop-94c4334cca7830873b9798be00c5ca11",
+      "balance": 1089536,
+      "out": {
+        "2": {
+          "n": 2323,
+          "total": 1152765,
+          "acked": 2323
+        },
+        "3": {
+          "n": 2325,
+          "total": 1159171,
+          "acked": 2325
+        }
+      },
+      "in": {
+        "2": {
+          "n": 2363,
+          "total": 1193747
+        },
+        "3": {
+          "n": 2351,
+          "total": 1207725
+        }
+      },
+      "errors": [],
+      "accepted": 2,
+      "connected": 2
+    },
+    {
+      "node": 2,
+      "control": "stop-94c4334cca7830873b9798be00c5ca11",
+      "balance": 907215,
+      "out": {
+        "1": {
+          "n": 2363,
+          "total": 1193747,
+          "acked": 2363
+        },
+        "3": {
+          "n": 2362,
+          "total": 1204349,
+          "acked": 2362
+        }
+      },
+      "in": {
+        "1": {
+          "n": 2323,
+          "total": 1152765
+        },
+        "3": {
+          "n": 2300,
+          "total": 1152546
+        }
+      },
+      "errors": [],
+      "accepted": 2,
+      "connected": 2
+    },
+    {
+      "node": 3,
+      "control": "stop-94c4334cca7830873b9798be00c5ca11",
+      "balance": 1003249,
+      "out": {
+        "1": {
+          "n": 2351,
+          "total": 1207725,
+          "acked": 2351
+        },
+        "2": {
+          "n": 2300,
+          "total": 1152546,
+          "acked": 2300
+        }
+      },
+      "in": {
+        "1": {
+          "n": 2325,
+          "total": 1159171
+        },
+        "2": {
+          "n": 2362,
+          "total": 1204349
+        }
+      },
+      "errors": [],
+      "accepted": 2,
+      "connected": 2
+    }
+  ],
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 14024
+}
+$ vx-cut destroy audit-6860-31764
+removed audit-6860-31764
+$ vx-cut ledger up --name audit-6860-31764 --nodes 3 --via service
+ledger audit-6860-31764: 3 nodes up in 2 s, reached by service
+  n1 mch_ef953835ad468ebd1e0a at 10.64.0.3 as 10.200.0.1
+  n2 mch_dd0c286eaa7fd649dc12 at 10.64.0.2 as 10.200.0.2
+  n3 mch_a8edb975e0a92adfdaf7 at 10.64.0.4 as 10.200.0.3
+$ vx-cut ledger prove audit-6860-31764 --mode cut --rounds 2 --gap-ms 200 --out cut.json
+  cut #1   capture 1110 ms  fork  553+98   ms  talking after  744/600  ms    4338 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture  916 ms  fork  532+92   ms  talking after  894/885  ms   11392 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 200 ms between captures: 2 of 2 forks consistent
+rounds written to cut.json
+$ vx-cut ledger prove audit-6860-31764 --mode naive --rounds 2 --gap-ms 200 --out naive.json
+naive #1   capture  833 ms  fork  684+93   ms   39411 transfers  off by -12302879  torn 6  errors 0  BROKEN
+naive #2   capture  834 ms  fork  705+115  ms   74863 transfers  off by -12280377  torn 6  errors 0  BROKEN
+naive with 200 ms between captures: 0 of 2 forks consistent
+rounds written to naive.json
+$ vx-cut capture audit-6860-31764
+cut dc67549f515b58b02bc736f0a8537e98 of audit-6860-31764: 3 points; held 279 ms, captured in 149 ms, let go in 419 ms, stored and sealed in 6 ms
+$ vx-cut fork dc67549f515b58b02bc736f0a8537e98 --name audit-6860-31764-copy
+environment audit-6860-31764-copy: 3 machines from cut dc67549f515b58b02bc736f0a8537e98 of audit-6860-31764 (taken by cut), started in 697 ms, addresses set in 95 ms
+  n1 mch_7a705b5d475198e8490b at 10.64.0.6 as 10.200.0.1
+  n2 mch_bc342d2cdead39b43c8a at 10.64.0.5 as 10.200.0.2
+  n3 mch_d79582f50b470842b773 at 10.64.0.7 as 10.200.0.3
+$ vx-cut members audit-6860-31764
+n1 mch_ef953835ad468ebd1e0a 10.200.0.1 10.64.0.3
+n2 mch_dd0c286eaa7fd649dc12 10.200.0.2 10.64.0.2
+n3 mch_a8edb975e0a92adfdaf7 10.200.0.3 10.64.0.4
+$ vx machine exec mch_ef953835ad468ebd1e0a --no-terminal -- netstat -tn
+10.200.0.1:45266 10.200.0.2:7000 ESTABLISHED
+10.200.0.1:58296 10.200.0.3:7000 ESTABLISHED
+10.200.0.1:7000 10.200.0.2:47128 ESTABLISHED
+10.200.0.1:7000 10.200.0.3:43244 ESTABLISHED
+$ vx-cut members audit-6860-31764-copy
+n1 mch_7a705b5d475198e8490b 10.200.0.1 10.64.0.6
+n2 mch_bc342d2cdead39b43c8a 10.200.0.2 10.64.0.5
+n3 mch_d79582f50b470842b773 10.200.0.3 10.64.0.7
+$ vx machine exec mch_7a705b5d475198e8490b --no-terminal -- netstat -tn
+10.200.0.1:45266 10.200.0.2:7000 ESTABLISHED
+10.200.0.1:58296 10.200.0.3:7000 ESTABLISHED
+10.200.0.1:7000 10.200.0.2:47128 ESTABLISHED
+10.200.0.1:7000 10.200.0.3:43244 ESTABLISHED
+$ vx-cut ledger audit audit-6860-31764-copy
+{
+  "books": [
+    {
+      "node": 1,
+      "control": "stop-18e1de3fbf041cb7909bfe95f27c75f3",
+      "balance": 1037564,
+      "out": {
+        "2": {
+          "n": 14367,
+          "total": 7166733,
+          "acked": 14367
+        },
+        "3": {
+          "n": 14366,
+          "total": 7207847,
+          "acked": 14366
+        }
+      },
+      "in": {
+        "2": {
+          "n": 14437,
+          "total": 7244176
+        },
+        "3": {
+          "n": 14411,
+          "total": 7167968
+        }
+      },
+      "errors": [],
+      "accepted": 2,
+      "connected": 2
+    },
+    {
+      "node": 2,
+      "control": "stop-18e1de3fbf041cb7909bfe95f27c75f3",
+      "balance": 942640,
+      "out": {
+        "1": {
+          "n": 14437,
+          "total": 7244176,
+          "acked": 14437
+        },
+        "3": {
+          "n": 14440,
+          "total": 7170222,
+          "acked": 14440
+        }
+      },
+      "in": {
+        "1": {
+          "n": 14367,
+          "total": 7166733
+        },
+        "3": {
+          "n": 14362,
+          "total": 7190305
+        }
+      },
+      "errors": [],
+      "accepted": 2,
+      "connected": 2
+    },
+    {
+      "node": 3,
+      "control": "stop-18e1de3fbf041cb7909bfe95f27c75f3",
+      "balance": 1019796,
+      "out": {
+        "1": {
+          "n": 14411,
+          "total": 7167968,
+          "acked": 14411
+        },
+        "2": {
+          "n": 14362,
+          "total": 7190305,
+          "acked": 14362
+        }
+      },
+      "in": {
+        "1": {
+          "n": 14366,
+          "total": 7207847
+        },
+        "2": {
+          "n": 14440,
+          "total": 7170222
+        }
+      },
+      "errors": [],
+      "accepted": 2,
+      "connected": 2
+    }
+  ],
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 86383
+}
+$ vx-cut ledger audit audit-6860-31764
+{
+  "books": [
+    {
+      "node": 1,
+      "control": "stop-6013d2b8e76c0777b1c41ce0f119d9dc",
+      "balance": 990903,
+      "out": {
+        "2": {
+          "n": 14597,
+          "total": 7282642,
+          "acked": 14597
+        },
+        "3": {
+          "n": 14591,
+          "total": 7324400,
+          "acked": 14591
+        }
+      },
+      "in": {
+        "2": {
+          "n": 14626,
+          "total": 7333959
+        },
+        "3": {
+          "n": 14611,
+          "total": 7263986
+        }
+      },
+      "errors": [],
+      "accepted": 2,
+      "connected": 2
+    },
+    {
+      "node": 2,
+      "control": "stop-6013d2b8e76c0777b1c41ce0f119d9dc",
+      "balance": 959372,
+      "out": {
+        "1": {
+          "n": 14626,
+          "total": 7333959,
+          "acked": 14626
+        },
+        "3": {
+          "n": 14634,
+          "total": 7275298,
+          "acked": 14634
+        }
+      },
+      "in": {
+        "1": {
+          "n": 14597,
+          "total": 7282642
+        },
+        "3": {
+          "n": 14565,
+          "total": 7285987
+        }
+      },
+      "errors": [],
+      "accepted": 2,
+      "connected": 2
+    },
+    {
+      "node": 3,
+      "control": "stop-6013d2b8e76c0777b1c41ce0f119d9dc",
+      "balance": 1049725,
+      "out": {
+        "1": {
+          "n": 14611,
+          "total": 7263986,
+          "acked": 14611
+        },
+        "2": {
+          "n": 14565,
+          "total": 7285987,
+          "acked": 14565
+        }
+      },
+      "in": {
+        "1": {
+          "n": 14591,
+          "total": 7324400
+        },
+        "2": {
+          "n": 14634,
+          "total": 7275298
+        }
+      },
+      "errors": [],
+      "accepted": 2,
+      "connected": 2
+    }
+  ],
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 87624
+}
+cut   2 forks   balance errors +0 +0
+naive   2 forks   balance errors -12,302,879 -12,280,377
+Every held fork passed. Every plain fork broke conservation. Original sound.
+cut.json: verified 2 seals and audits, 2 sound forks
+naive.json: verified 2 seals and audits, 0 sound forks
+$ vx-cut destroy audit-6860-31764-copy
+removed audit-6860-31764-copy
+$ vx-cut forget dc67549f515b58b02bc736f0a8537e98
+removed the 3 points of cut dc67549f515b58b02bc736f0a8537e98
+$ vx-cut destroy audit-6860-31764
+removed audit-6860-31764
+VOLUME  SIZE   USED     HANDED  FREE     WORKERS
+local   7 GiB  256 MiB  7 GiB   6.8 GiB  worker-0 256 MiB of 7 GiB
+Kept for new disks, points and memory: 1.8 GiB.
+Tue Dec 29 19:45:22 UTC 2026

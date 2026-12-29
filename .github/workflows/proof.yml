@@ -20,6 +20,7 @@ jobs:
           persist-credentials: false
       - name: Rebuild the recorded replay and reject altered labels
         run: |
+          python3 evidence/summary.py
           python3 tools/site.py
           git diff --exit-code -- docs/run.js
           node tests/replay.cjs

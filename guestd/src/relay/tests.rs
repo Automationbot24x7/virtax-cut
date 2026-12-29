@@ -164,3 +164,100 @@ fn never_open_a_faulted_branch() {
     assert!(a.open().is_err());
     assert!(a.held);
 }
+
+// The oracle is just the original application byte stream. Never use a relay
+// counter to decide which packets the receiver should ultimately see.
+fn deliver(b: &mut Engine, net: u8, frame: &[u8], delivered: &mut Vec<Vec<u8>>) {
+    b.receive(real(net, A), frame, |body| {
+        delivered.push(body.to_vec());
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
+fn enumerate_11250_bounded_delivery_and_hold_schedules() {
+    let expected: Vec<_> = (1..=4).map(ip).collect();
+    let mut checked = 0;
+    // Before capture: two delivery slots. Each can do nothing, deliver
+    // packet 1 or 2 with a lost ACK, or deliver 1 or 2 with an ACK.
+    // Each endpoint can freeze before, between or after those slots.
+    for a_at in 0..3 {
+        for b_at in 0..3 {
+            for schedule in 0..25usize {
+                let (mut a, mut b) = pair();
+                let mut seen = vec![];
+                for packet in &expected[..2] {
+                    a.admit(packet).unwrap();
+                }
+                let old = fly(&mut a, real(1, B));
+                let (mut ah, mut bh) = (None, None);
+                for (slot, event) in [schedule % 5, schedule / 5, 0].into_iter().enumerate() {
+                    if slot == a_at {
+                        ah = Some(a.freeze().unwrap());
+                    }
+                    if slot == b_at {
+                        bh = Some(b.freeze().unwrap());
+                    }
+                    if event == 0 {
+                        continue;
+                    }
+                    deliver(&mut b, 1, &old[(event - 1) % 2], &mut seen);
+                    for ack in fly(&mut b, real(1, A)) {
+                        if event > 2 {
+                            a.receive(real(1, B), &ack, |_| panic!()).unwrap();
+                        }
+                    }
+                }
+                assert!(expected.starts_with(&seen));
+                a.admit(&expected[2]).unwrap();
+                let ab = a.fence(&fence(bh.unwrap())).unwrap();
+                let bb = b.fence(&fence(ah.unwrap())).unwrap();
+                verify(&[ab.clone(), bb.clone()], OWNER).unwrap();
+                a.admit(&expected[3]).unwrap();
+                assert_eq!(a.check_image(OWNER).unwrap(), ab);
+                assert_eq!(b.check_image(OWNER).unwrap(), bb);
+                for net in [1u8, 2] {
+                    let (mut tx, mut rx) = (a.clone(), b.clone());
+                    if net == 2 {
+                        tx.remap(2, &route(net, B)).unwrap();
+                        rx.remap(2, &route(net, A)).unwrap();
+                    }
+                    tx.open().unwrap();
+                    rx.open().unwrap();
+                    let frames = fly(&mut tx, real(net, B));
+                    // Two more slots, each a loss or a choice of any of the
+                    // four payloads. Already trimmed frames cannot be retried.
+                    for after in 0..25u8 {
+                        let (mut sender, mut receiver) = (tx.clone(), rx.clone());
+                        let mut log = seen.clone();
+                        if net == 2 {
+                            for stale in &old {
+                                receiver.receive(real(net, A), stale, |_| panic!()).unwrap();
+                            }
+                            assert_eq!(receiver.report().rejected, 2);
+                        }
+                        for seq in [after % 5, after / 5] {
+                            if let Some(frame) = frames.iter().find(|p| p.last() == Some(&seq)) {
+                                deliver(&mut receiver, net, frame, &mut log);
+                            }
+                        }
+                        assert!(expected.starts_with(&log));
+                        // Loss ends. Deliver the retained flight in order
+                        // twice, then check both bytes and journal drainage.
+                        for frame in frames.iter().chain(&frames) {
+                            deliver(&mut receiver, net, frame, &mut log);
+                        }
+                        assert_eq!(log, expected, "{a_at} {b_at} {schedule} {net} {after}");
+                        for ack in fly(&mut receiver, real(net, A)) {
+                            sender.receive(real(net, B), &ack, |_| panic!()).unwrap();
+                        }
+                        assert_eq!(sender.queued(), 0);
+                        checked += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(checked, 11_250);
+}

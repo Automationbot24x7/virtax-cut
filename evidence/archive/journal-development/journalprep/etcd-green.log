@@ -1,0 +1,16 @@
+{"ok":false,"why":"expected three stopped writers with acknowledged counters"}
+{"ok":false,"why":"expected three stopped writers with acknowledged counters"}
+{"ok":false,"why":"expected three stopped writers with acknowledged counters"}
+{"counters":[{"key":"cut/w1","acked":1,"sent":1,"read":1},{"key":"cut/w2","acked":1,"sent":1,"read":1},{"key":"cut/w3","acked":1,"sent":1,"read":1}],"writes":3,"lost":0,"ahead":0,"stuck":0,"reconnects":0,"errors":0,"original":{"reconnects":0,"errors":0},"said":[],"members":3,"leaders":1,"terms":[7],"parent_terms":[7],"ok":true,"seamless":true}
+Empty state refused. Complete live counters accepted.
+    Checking thiserror v2.0.21
+guestd/src/relay/engine.rs:174:21: warning: methods called `from_*` usually take no `self`
+warning: `cut-guest` (bin "cut-guest") generated 1 warning
+guestd/src/relay/tests.rs:20:8: warning: manual implementation of `.is_multiple_of()`: help: replace with: `i.is_multiple_of(2)`
+warning: `cut-guest` (bin "cut-guest" test) generated 2 warnings (1 duplicate) (run `cargo clippy --fix --bin "cut-guest" -p cut-guest --tests -- ` to apply 1 suggestion)
+src/env.rs:216:5: warning: this `if` statement can be collapsed
+src/env.rs:735:9: warning: this `if` statement can be collapsed
+src/env.rs:736:13: warning: this `if` statement can be collapsed
+warning: `cut` (bin "vx-cut") generated 3 warnings (run `cargo clippy --fix --bin "vx-cut" -p cut -- ` to apply 3 suggestions)
+warning: `cut` (bin "vx-cut" test) generated 3 warnings (3 duplicates)
+    Finished `dev` profile [unoptimized] target(s) in 23.86s

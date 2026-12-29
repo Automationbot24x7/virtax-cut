@@ -1,0 +1,72 @@
+running 28 tests
+............................
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+jq: error (at <stdin>:0): null (null) and null (null) cannot be subtracted
+{"running":false,"writers":[]}
+{"ok":false,"why":"the writer gave no state"}
+{"writes":3,"lost":0,"ahead":0,"stuck":0,"reconnects":0,"errors":0,"original":{"reconnects":0,"errors":0},"said":[],"members":3,"leaders":1,"terms":[7],"parent_terms":[7],"ok":true,"seamless":true}
+Empty state refused. Complete live counters accepted.
+green
+   Compiling cut v0.1.0 (/home/ubuntu/cut-work/cut.iK0AfE)
+    Finished `dev` profile [unoptimized] target(s) in 5.71s
+true
+true
+race-a6b8135b: 3 members up in 13 s, reached by channel
+  cache mch_c8cf3dfe1a475cd2e435 at 10.64.0.2 as 10.200.0.1
+  red mch_f3bd680748fa2946c034 at 10.64.0.4 as 10.200.0.2
+  blue mch_9287095c5695412d0909 at 10.64.0.3 as 10.200.0.3
+cut ad567b5b10d43f8535c59438179f2c2b of race-a6b8135b: 3 points; held 1273 ms, captured in 292 ms, let go in 1273 ms, stored and sealed in 112 ms
+removed race-a6b8135b
+predicted winner -> delayed client {'red': 'blue', 'blue': 'red'}
+environment race-a6b8135b-red: 3 machines from cut ad567b5b10d43f8535c59438179f2c2b of race-a6b8135b (taken by cut), started in 1938 ms, addresses set in 653 ms
+  blue mch_213f25551f26c05861c3 at 10.64.0.2 as 10.200.0.3
+  cache mch_f827ae0c86084b9a7c14 at 10.64.0.3 as 10.200.0.1
+  red mch_d9351acab35eab230a91 at 10.64.0.4 as 10.200.0.2
+expected red VERSION 1.6.47
+VALUE seat 0 3
+red
+END STAT cmd_set 2
+environment race-a6b8135b-blue: 3 machines from cut ad567b5b10d43f8535c59438179f2c2b of race-a6b8135b (taken by cut), started in 2436 ms, addresses set in 715 ms
+  blue mch_0acc8d77eb53e1419dd1 at 10.64.0.6 as 10.200.0.3
+  cache mch_4348c38437997de55647 at 10.64.0.7 as 10.200.0.1
+  red mch_694d38780943396940ba at 10.64.0.5 as 10.200.0.2
+expected blue VERSION 1.6.47
+VALUE seat 0 4
+blue
+END STAT cmd_set 2
+removed race-a6b8135b-blue
+removed race-a6b8135b-red
+removed the 3 points of cut ad567b5b10d43f8535c59438179f2c2b
+race-080c52b2: 3 members up in 13 s, reached by service
+  cache mch_875710dad2f98c6c854b at 10.64.0.2 as 10.200.0.1
+  red mch_3a281c2c119eff443fdc at 10.64.0.4 as 10.200.0.2
+  blue mch_02f9dc88878ee68b6c30 at 10.64.0.3 as 10.200.0.3
+cut 7c1abd2d837aad3d4a48036bcdb2fd51 of race-080c52b2: 3 points; held 1624 ms, captured in 313 ms, let go in 2390 ms, stored and sealed in 1172 ms
+removed race-080c52b2
+predicted winner -> delayed client {'neither': None}
+environment race-080c52b2-neither: 3 machines from cut 7c1abd2d837aad3d4a48036bcdb2fd51 of race-080c52b2 (taken by cut), started in 3102 ms, addresses set in 465 ms
+  blue mch_2da3a982b20adea56ca1 at 10.64.0.2 as 10.200.0.3
+  cache mch_291991710c6522978f3c at 10.64.0.4 as 10.200.0.1
+  red mch_884146855ce5d89498b3 at 10.64.0.3 as 10.200.0.2
+expected neither VERSION 1.6.47
+END STAT cmd_set 0
+removed race-080c52b2-neither
+removed the 3 points of cut 7c1abd2d837aad3d4a48036bcdb2fd51
+channel ad567b5b10d43f8535c59438179f2c2b  red first → red, blue first → blue, two commands each
+service 7c1abd2d837aad3d4a48036bcdb2fd51  neither arrived, both fresh requests succeeded at reaching the cache

@@ -1,0 +1,55 @@
+{
+  "id": "de9799131bbb266150794c36e2fbb720",
+  "status": [
+    {
+      "expired": 0,
+      "held": true,
+      "ipv6": "fdca:7554::ac8:2",
+      "member": "receiver",
+      "peers": {
+        "10.200.0.1": "10.64.0.4"
+      },
+      "real": "10.64.0.5",
+      "relay": {
+        "delivered": 8,
+        "duplicates": 12,
+        "epoch": "65797196a10e43b1e362f9a21e1d0c9e",
+        "failure": "",
+        "out_of_order": 0,
+        "pending": 0,
+        "queued": 0,
+        "rejected": 1,
+        "replayed": 0,
+        "retries": 0,
+        "tun_drops": 0
+      },
+      "unwired": false,
+      "vip": "10.200.0.2"
+    },
+    {
+      "expired": 0,
+      "held": true,
+      "ipv6": "fdca:7554::ac8:1",
+      "member": "sender",
+      "peers": {
+        "10.200.0.2": "10.64.0.5"
+      },
+      "real": "10.64.0.4",
+      "relay": {
+        "delivered": 0,
+        "duplicates": 0,
+        "epoch": "65797196a10e43b1e362f9a21e1d0c9e",
+        "failure": "",
+        "out_of_order": 0,
+        "pending": 28,
+        "queued": 8,
+        "rejected": 1,
+        "replayed": 0,
+        "retries": 196,
+        "tun_drops": 0
+      },
+      "unwired": false,
+      "vip": "10.200.0.1"
+    }
+  ]
+}

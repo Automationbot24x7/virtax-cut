@@ -1,0 +1,13 @@
+ledger scope-31173-22080: 2 nodes up in 10 s, reached by channel
+  n1 mch_0046ac56f1aef91f6783 at 10.64.0.3 as 10.200.0.1
+  n2 mch_f4c6d2fd77ae498bd207 at 10.64.0.2 as 10.200.0.2
+ledger scope-31173-22080-proof-mine: 2 nodes up in 16 s, reached by channel
+  n1 mch_372182462ceac1a9c1d6 at 10.64.0.5 as 10.200.0.1
+  n2 mch_a89d6c579c1fce30f946 at 10.64.0.4 as 10.200.0.2
+removed 1 things an earlier run left behind
+  cut #1   capture 1010 ms  fork 2559+129  ms  talking after   86/264  ms    8607 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 0 ms between captures: 1 of 1 forks consistent
+rounds written to /home/ubuntu/cut-work/ownership-red.json
+Error: no machine in the cluster is labelled cut-env=scope-31173-22080-proof-mine
+unrelated environment deleted
+Error: there is no environment scope-31173-22080-proof-mine

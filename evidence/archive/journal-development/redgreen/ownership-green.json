@@ -1,0 +1,93 @@
+[
+  {
+    "round": 1,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 20,
+      "capture_ms": 157,
+      "release_ms": 1184,
+      "seal_ms": 23
+    },
+    "fork_start_ms": 2497,
+    "fork_wire_ms": 133,
+    "talk_ms": 225,
+    "fork_talk_ms": 285,
+    "fork_to_progress_ms": 2920,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 62,
+        "wall_us": 1137609,
+        "mono_us": 1305437,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 74,
+        "wall_us": 974901,
+        "mono_us": 1406387,
+        "backsteps": 0
+      }
+    },
+    "witness": {
+      "at": 1798571165642,
+      "env": "scope-27322-4997",
+      "epoch": "1e82b82b4ef4a632c61826e0abc645c3",
+      "how": "cut",
+      "id": "d737261f7b15ed4a2dc306949ed6139e",
+      "links": [
+        {
+          "from": "10.200.0.1",
+          "issued": 6340,
+          "issued_digest": "009985d86ff8b755fabc1231978f746c6e6ec11e7bf6664046ee9f39e18918bb",
+          "missing_at_receiver": 0,
+          "received": 6340,
+          "receiver_digest": "009985d86ff8b755fabc1231978f746c6e6ec11e7bf6664046ee9f39e18918bb",
+          "to": "10.200.0.2",
+          "transmitted": 6340,
+          "trimmed": 6339,
+          "trimmed_digest": "74d20854066858e1e7b140ddd61f38b13d3a28046ee13e33ddbd263220aba542"
+        },
+        {
+          "from": "10.200.0.2",
+          "issued": 6341,
+          "issued_digest": "9e2ce95ed45eed2dc902af2a58f64ae0165b89ecc70c27c776a0f1d4dd11d7e5",
+          "missing_at_receiver": 2,
+          "received": 6339,
+          "receiver_digest": "a38a19da05741510a0aa69fe36865a45d7fae716552f8ca097f52e93ac904dce",
+          "to": "10.200.0.1",
+          "transmitted": 6341,
+          "trimmed": 6339,
+          "trimmed_digest": "a38a19da05741510a0aa69fe36865a45d7fae716552f8ca097f52e93ac904dce"
+        }
+      ],
+      "points": [
+        {
+          "journal": "CiBkNzM3MjYxZjdiMTVlZDRhMmRjMzA2OTQ5ZWQ2MTM5ZRIgMWU4MmI4MmI0ZWY0YTYzMmM2MTgyNmUwYWJjNjQ1YzMaCjEwLjIwMC4wLjEiowEKCjEwLjIwMC4wLjIQwzEYxDEgxDEoxDEyIHTSCFQGaFjh57FA3dYfOLE9OigEbuE-M929JjIgq6VCOiAAmYXYb_i3Vfq8EjGXj3Rsbm7BHnv2ZkBG7p854YkYu0IgAJmF2G_4t1X6vBIxl490bG5uwR579mZARu6fOeGJGLtIwzFSIKOKGdoFdBUQoKpp_jaGWkXX-ucWVS-MoJf1LpOskE3O",
+          "member": "n1",
+          "point": "pnt_7fc66c63de8e6711186c",
+          "vip": "10.200.0.1"
+        },
+        {
+          "journal": "CiBkNzM3MjYxZjdiMTVlZDRhMmRjMzA2OTQ5ZWQ2MTM5ZRIgMWU4MmI4MmI0ZWY0YTYzMmM2MTgyNmUwYWJjNjQ1YzMaCjEwLjIwMC4wLjIiowEKCjEwLjIwMC4wLjEQwzEYwzEgxTEoxTEyIKOKGdoFdBUQoKpp_jaGWkXX-ucWVS-MoJf1LpOskE3OOiCjihnaBXQVEKCqaf42hlpF1_rnFlUvjKCX9S6TrJBNzkIgnizpXtRe7S3JAq8qWPZK4BZbiezHDCfHdqDx1N0R1-VIxDFSIACZhdhv-LdV-rwSMZePdGxubsEee_ZmQEbunznhiRi7",
+          "member": "n2",
+          "point": "pnt_0add820a1216ed10ffb3",
+          "vip": "10.200.0.2"
+        }
+      ],
+      "seal": "5264a96eade409701500ec6f33adac7d744ac18e9d3053e03233f7e037748f47",
+      "via": "channel",
+      "vnet": "10.200.0.0/24"
+    },
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 7459
+    }
+  }
+]

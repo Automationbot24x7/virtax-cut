@@ -1,0 +1,80 @@
+running 26 tests
+..........................
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cut v0.1.0 (/home/ubuntu/cut-work/cut.d6snhu)
+    Finished `dev` profile [unoptimized] target(s) in 5.58s
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+true
+true
+ledger scope-27322-4997: 2 nodes up in 10 s, reached by channel
+  n1 mch_e00573104e0480bbee17 at 10.64.0.3 as 10.200.0.1
+  n2 mch_06af799c25f6ffe0f598 at 10.64.0.2 as 10.200.0.2
+ledger scope-27322-4997-proof-mine: 2 nodes up in 13 s, reached by channel
+  n1 mch_3ccde8300219fd40f327 at 10.64.0.4 as 10.200.0.1
+  n2 mch_718f393a26cc6429cd48 at 10.64.0.5 as 10.200.0.2
+  cut #1   capture 1361 ms  fork 2497+133  ms  talking after  225/285  ms    7459 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 0 ms between captures: 1 of 1 forks consistent
+rounds written to /home/ubuntu/cut-work/ownership-green.json
+{
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 2538
+}
+Preserved the similarly named environment.
+ledger trial-185511: 2 nodes up in 11 s, reached by channel
+  n1 mch_a68b0dcd52168cf79126 at 10.64.0.2 as 10.200.0.1
+  n2 mch_e628b818d701c331c09f at 10.64.0.3 as 10.200.0.2
+ok    a fork's books are sound
+ok    and a fork of the fork's
+ok    a fork with the original's own name is refused
+ok    and the original is still there
+ok    a cut whose caller died is marked as not finished
+ok    and cannot be forked
+ok    its members talk again by themselves when the lease is over
+ok    while it lasts the next cut is refused, and says what to do
+ok    and after let-go the members talk again
+ok    a cut that was let go halfway is refused, though another holds
+ok    and the other's fork is sound
+ok    a cut that outlasts its lease is refused
+ok    and its points are gone
+ok    and one that leaves too little of it for a fork
+ok    a second cut at the same time is refused
+ok    and the first is not disturbed
+ok    a held member cannot go round the hold by a real address
+ok    its fork is sound
+ok    connections half open when a hold begins are not lost
+ok    nor are those opened while it does
+ok    nor the last words of those closed during it
+ok    in a fork the half-open ones are not lost either
+ok    nor are the others
+ok    nor the last words
+ok    an unheld channel capture is refused
+ok    a corrupt point journal cannot be restored
+ok    and that fork is gone
+ok    after all this the original's books are sound
+28 passed, 0 failed (reached by channel)

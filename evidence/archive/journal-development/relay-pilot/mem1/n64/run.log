@@ -1,0 +1,12 @@
+Tue Dec 29 18:47:22 UTC 2026
+vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.
+The cluster runs build 8879778c328afbbf.
+It applies changes by rules 14.
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  320 MiB  18 GiB  17.7 GiB  worker-0 320 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+NAME  IMAGE                              HOOKS
+cut   10.0.2.15:5000/cut-guest:channel5  after-start-from-point
+Terminated                 "$VX_CUT" ledger up --name timing --nodes "$n" --via channel

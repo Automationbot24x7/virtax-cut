@@ -1,0 +1,61 @@
+running 26 tests
+..........................
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cut-guest v0.1.0 (/home/ubuntu/cut-work/cut.reu5DG/guestd)
+   Compiling cut v0.1.0 (/home/ubuntu/cut-work/cut.reu5DG)
+    Finished `dev` profile [unoptimized] target(s) in 6.22s
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  320 MiB  18 GiB  17.7 GiB  worker-0 320 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+seed 9dab5a5643b0a9375b5150831639d7b5
+udp-c91bf1c7f4: 2 members up in 8 s, reached by channel
+  sender mch_dff666c19de0acb001c1 at 10.64.0.2 as 10.200.0.1
+  receiver mch_26d5e283f93aedab6880 at 10.64.0.3 as 10.200.0.2
+1 4 sent once
+Error: syntax error, unexpected '}', expecting newline or semicolon
+table inet test_loss { chain input { type filter hook input priority -380; policy accept; iifname "eth0" udp dport 42066 counter drop; } }
+                                                                                                                                         ^
+Error: syntax error, unexpected end of file
+table inet test_loss { chain input { type filter hook input priority -380; policy accept; iifname "eth0" udp dport 42066 counter drop; } }
+^
+removed udp-c91bf1c7f4
+Traceback (most recent call last):
+  File "/home/ubuntu/cut-work/cut.reu5DG/scripts/parcels.py", line 226, in <module>
+    run(args.out.resolve())
+    ~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/cut-work/cut.reu5DG/scripts/parcels.py", line 162, in run
+    nft(ids['sender'], BLACKHOLE)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/cut-work/cut.reu5DG/scripts/parcels.py", line 48, in nft
+    return guest(machine, 'sh', '-ec', NFT + ' ' + shlex.quote(statement))
+  File "/home/ubuntu/cut-work/cut.reu5DG/scripts/parcels.py", line 44, in guest
+    return command('vx', 'machine', 'exec', machine, '--no-terminal', '--', *map(str,args))
+  File "/home/ubuntu/cut-work/cut.reu5DG/scripts/parcels.py", line 31, in command
+    out = subprocess.run(argv, text=True, stdout=subprocess.PIPE, check=True, timeout=timeout, env=env)
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '('vx', 'machine', 'exec', 'mch_dff666c19de0acb001c1', '--no-terminal', '--', 'sh', '-ec', 's=/virtax/services/cut; $s/lib/ld-musl-*.so.1 --library-path $s/lib:$s/usr/lib $s/usr/sbin/nft \'table inet test_loss { chain input { type filter hook input priority -380; policy accept; iifname "eth0" udp dport 42066 counter drop; } }\'')' returned non-zero exit status 1.

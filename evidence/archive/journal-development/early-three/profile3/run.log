@@ -1,0 +1,58 @@
+Tue Dec 29 18:30:27 UTC 2026
+vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.
+The cluster runs build 8879778c328afbbf.
+It applies changes by rules 14.
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  320 MiB  18 GiB  17.7 GiB  worker-0 320 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+NAME  IMAGE                             HOOKS
+cut   10.0.2.15:5000/cut-guest:5090b1c  after-start-from-point
+ledger timing: 3 nodes up in 16 s, reached by service
+  n1 mch_6f983c62294838db3cfb at 10.64.0.2 as 10.200.0.1
+  n2 mch_5c4a56bc8cb4ea0f6dbd at 10.64.0.3 as 10.200.0.2
+  n3 mch_7d24e1c0df713bc10d7f at 10.64.0.4 as 10.200.0.3
+  cut #1   capture 3552 ms  fork 5234+552  ms  talking after  440/1078 ms    6612 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 2108 ms  fork 4983+510  ms  talking after 1013/1018 ms   18021 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 2254 ms  fork 4827+475  ms  talking after  946/1052 ms   29644 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #4   capture 2136 ms  fork 4741+498  ms  talking after 1012/1208 ms   41403 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #5   capture 1981 ms  fork 4557+537  ms  talking after 1016/1055 ms   53149 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 0 ms between captures: 5 of 5 forks consistent
+rounds written to /home/ubuntu/cut-work/profile3/ledger-3-cut-0.json
+{
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 58810
+}
+removed timing
+5 rounds, milliseconds        median       min       max
+All disks observed before their points in 5/5 rounds
+hold barrier                        46.8      41.1     133.3
+all capture RPCs accepted           15.4      13.5      16.7
+all boot disks ready               277.5      99.7     519.3
+last point returned                277.5      99.7     519.3
+original until running              13.4       7.3      18.6
+original release                  1737.0    1571.1    3142.8
+held through released             2137.3    1981.8    3553.7
+label seal                          24.5      15.6     396.7
+capture, precheck to end          2162.8    2010.3    3953.0
+original progress probe           1012.1     440.9    1016.7
+fork precheck                        3.8       2.8       6.5
+network                              9.6       5.6      29.5
+fetch points                         4.7       3.7       9.6
+disks since network ready           26.7      23.1      56.1
+machines since network ready      4816.4    4549.1    5204.5
+last map after last arrival        457.0     419.2     480.4
+fork release after maps             56.8      53.8      72.0
+fork incl. precheck               5307.0    5096.9    5792.9
+fork to confirmed progress        6452.2    6152.7    6871.9
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  320 MiB  18 GiB  17.7 GiB  worker-0 320 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 18:31:45 UTC 2026

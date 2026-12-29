@@ -1,0 +1,327 @@
+[
+  {
+    "round": 1,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 133,
+      "capture_ms": 277,
+      "release_ms": 3142,
+      "seal_ms": 396
+    },
+    "fork_start_ms": 5234,
+    "fork_wire_ms": 552,
+    "talk_ms": 440,
+    "fork_talk_ms": 1078,
+    "fork_to_progress_ms": 6871,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 350,
+        "wall_us": 3884892,
+        "mono_us": 4050012,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 341,
+        "wall_us": 3977828,
+        "mono_us": 4142948,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 318,
+        "wall_us": 3838225,
+        "mono_us": 3986749,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 315,
+        "wall_us": 3974246,
+        "mono_us": 4122765,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 315,
+        "wall_us": 3808404,
+        "mono_us": 4027342,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 315,
+        "wall_us": 3923486,
+        "mono_us": 4142423,
+        "backsteps": 0
+      }
+    },
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 6612
+    }
+  },
+  {
+    "round": 2,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 41,
+      "capture_ms": 352,
+      "release_ms": 1715,
+      "seal_ms": 15
+    },
+    "fork_start_ms": 4983,
+    "fork_wire_ms": 510,
+    "talk_ms": 1013,
+    "fork_talk_ms": 1018,
+    "fork_to_progress_ms": 6517,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 103,
+        "wall_us": 3047371,
+        "mono_us": 2875091,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 320,
+        "wall_us": 2109361,
+        "mono_us": 1937081,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 140,
+        "wall_us": 3127277,
+        "mono_us": 3023378,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 173,
+        "wall_us": 2104778,
+        "mono_us": 2000879,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 367,
+        "wall_us": 3437498,
+        "mono_us": 2932030,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 66,
+        "wall_us": 3402850,
+        "mono_us": 2897384,
+        "backsteps": 0
+      }
+    },
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 18021
+    }
+  },
+  {
+    "round": 3,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 47,
+      "capture_ms": 99,
+      "release_ms": 2108,
+      "seal_ms": 24
+    },
+    "fork_start_ms": 4827,
+    "fork_wire_ms": 475,
+    "talk_ms": 946,
+    "fork_talk_ms": 1052,
+    "fork_to_progress_ms": 6359,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 476,
+        "wall_us": 3326966,
+        "mono_us": 3100979,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 471,
+        "wall_us": 3306483,
+        "mono_us": 3080496,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 363,
+        "wall_us": 1581944,
+        "mono_us": 1730932,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 364,
+        "wall_us": 2957345,
+        "mono_us": 3106333,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 299,
+        "wall_us": 1372867,
+        "mono_us": 1805909,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 300,
+        "wall_us": 2651808,
+        "mono_us": 3084850,
+        "backsteps": 0
+      }
+    },
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 29644
+    }
+  },
+  {
+    "round": 4,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 46,
+      "capture_ms": 519,
+      "release_ms": 1571,
+      "seal_ms": 23
+    },
+    "fork_start_ms": 4741,
+    "fork_wire_ms": 498,
+    "talk_ms": 1012,
+    "fork_talk_ms": 1208,
+    "fork_to_progress_ms": 6452,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 366,
+        "wall_us": 1536494,
+        "mono_us": 1887049,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 366,
+        "wall_us": 2416517,
+        "mono_us": 2767072,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 411,
+        "wall_us": 3338163,
+        "mono_us": 3017490,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 409,
+        "wall_us": 3088170,
+        "mono_us": 2767497,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 425,
+        "wall_us": 3467345,
+        "mono_us": 3020487,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 423,
+        "wall_us": 2323153,
+        "mono_us": 1876295,
+        "backsteps": 0
+      }
+    },
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 41403
+    }
+  },
+  {
+    "round": 5,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 41,
+      "capture_ms": 203,
+      "release_ms": 1737,
+      "seal_ms": 25
+    },
+    "fork_start_ms": 4557,
+    "fork_wire_ms": 537,
+    "talk_ms": 1016,
+    "fork_talk_ms": 1055,
+    "fork_to_progress_ms": 6152,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 335,
+        "wall_us": 2081952,
+        "mono_us": 1974797,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 336,
+        "wall_us": 2969917,
+        "mono_us": 2862761,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 418,
+        "wall_us": 1892381,
+        "mono_us": 1933287,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 414,
+        "wall_us": 2812169,
+        "mono_us": 2853075,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 348,
+        "wall_us": 1640593,
+        "mono_us": 1958404,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 350,
+        "wall_us": 1744891,
+        "mono_us": 2062702,
+        "backsteps": 0
+      }
+    },
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 53149
+    }
+  }
+]

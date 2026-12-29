@@ -1,0 +1,44 @@
+running 28 tests
+............... 15/28
+ledger::tests::equal_and_opposite_balance_errors_do_not_cancel --- FAILED
+.... 20/28
+ledger::tests::stale_running_books_cannot_answer_a_stop_request --- FAILED
+.......
+failures:
+
+---- ledger::tests::equal_and_opposite_balance_errors_do_not_cancel stdout ----
+
+thread 'ledger::tests::equal_and_opposite_balance_errors_do_not_cancel' (186599) panicked at src/ledger.rs:474:9:
+assertion failed: !judge(&nodes, true).unwrap().ok
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ledger::tests::stale_running_books_cannot_answer_a_stop_request stdout ----
+
+thread 'ledger::tests::stale_running_books_cannot_answer_a_stop_request' (186604) panicked at src/ledger.rs:483:9:
+assertion failed: serde_json::from_value::<Node>(raw.take()).is_err()
+
+
+failures:
+    ledger::tests::equal_and_opposite_balance_errors_do_not_cancel
+    ledger::tests::stale_running_books_cannot_answer_a_stop_request
+
+test result: FAILED. 26 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p cut --bin vx-cut`
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 1 target failed:
+    `-p cut --bin vx-cut`

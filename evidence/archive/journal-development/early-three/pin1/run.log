@@ -1,0 +1,175 @@
+vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.
+The cluster runs build 8879778c328afbbf.
+It applies changes by rules 14.
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  320 MiB  18 GiB  17.7 GiB  worker-0 320 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 18:32:17 UTC 2026
+ledger retained: 3 nodes up in 15 s, reached by service
+  n1 mch_8fa9baa372d328cd0a0e at 10.64.0.2 as 10.200.0.1
+  n2 mch_b413c025bef3a1d300f5 at 10.64.0.3 as 10.200.0.2
+  n3 mch_3f4173a6581e47ed5dd8 at 10.64.0.4 as 10.200.0.3
+cut 1db5d50404 of retained: 3 points; held 123 ms, captured in 281 ms, let go in 2309 ms, stored and sealed in 24 ms
+Tue Dec 29 18:32:36 UTC 2026
+environment branch-1: 3 machines from cut 1db5d50404 of retained (taken by cut), started in 4134 ms, addresses set in 493 ms
+  n1 mch_683d161cc3f8cf4727bf at 10.64.0.5 as 10.200.0.1
+  n2 mch_f9b612052e557f14eb8c at 10.64.0.7 as 10.200.0.2
+  n3 mch_634b5c1cc71fa4490af3 at 10.64.0.6 as 10.200.0.3
+{
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 3111
+}
+removed branch-1
+Tue Dec 29 18:32:42 UTC 2026
+environment branch-2: 3 machines from cut 1db5d50404 of retained (taken by cut), started in 4505 ms, addresses set in 510 ms
+  n1 mch_4175e2e1a2d459ed6c0b at 10.64.0.5 as 10.200.0.1
+  n2 mch_587ce13c940a1750dc76 at 10.64.0.7 as 10.200.0.2
+  n3 mch_c2af8620737c26be5d49 at 10.64.0.6 as 10.200.0.3
+{
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 3463
+}
+removed branch-2
+Tue Dec 29 18:32:49 UTC 2026
+["pnt_47db7fa68d251179571a",{"on":[],"waiting":"worker-0 is fetching it","workers":1}]
+["pnt_71485bb1a251caf9a3b4",{"on":[],"waiting":"worker-0 is fetching it","workers":1}]
+["pnt_e3825c1ce52df006eeb2",{"on":[],"waiting":"worker-0 is fetching it","workers":1}]
+["pnt_47db7fa68d251179571a",{"on":["worker-0"],"workers":1}]
+["pnt_71485bb1a251caf9a3b4",{"on":[],"waiting":"worker-0 is fetching it","workers":1}]
+["pnt_e3825c1ce52df006eeb2",{"on":["worker-0"],"workers":1}]
+Tue Dec 29 18:32:55 UTC 2026
+environment branch-3: 3 machines from cut 1db5d50404 of retained (taken by cut), started in 4260 ms, addresses set in 448 ms
+  n1 mch_bf0064cd7ddadb77f99c at 10.64.0.5 as 10.200.0.1
+  n2 mch_81b61684646f64559802 at 10.64.0.6 as 10.200.0.2
+  n3 mch_4b6a041640cea974a187 at 10.64.0.7 as 10.200.0.3
+{
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 3021
+}
+removed branch-3
+Tue Dec 29 18:33:01 UTC 2026
+environment branch-4: 3 machines from cut 1db5d50404 of retained (taken by cut), started in 4029 ms, addresses set in 520 ms
+  n1 mch_d8d62f8da3ceb0df24ed at 10.64.0.7 as 10.200.0.1
+  n2 mch_fc7f6a31c064db637ae0 at 10.64.0.5 as 10.200.0.2
+  n3 mch_8e8881f5fb235c4a12bf at 10.64.0.6 as 10.200.0.3
+{
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 3286
+}
+removed branch-4
+Tue Dec 29 18:33:07 UTC 2026
+environment branch-5: 3 machines from cut 1db5d50404 of retained (taken by cut), started in 4284 ms, addresses set in 499 ms
+  n1 mch_89f33b117eddcf901b0d at 10.64.0.7 as 10.200.0.1
+  n2 mch_ce0625f597b102a66c95 at 10.64.0.6 as 10.200.0.2
+  n3 mch_feba9b5557ff4ac99d45 at 10.64.0.5 as 10.200.0.3
+{
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 3427
+}
+removed branch-5
+          ID: pnt_47db7fa68d251179571a
+        Name: retained-n1-1db5d50404
+     Machine: mch_8fa9baa372d328cd0a0e
+       Ready: yes
+        Kind: oci
+Architecture: x86-64
+  Processors: 1
+      Memory: 256 MiB
+       Disks: boot  dsk_642d179c989fd42ed80c
+      Labels: cut-at=1798569153692
+              cut-done=yes
+              cut-env=retained
+              cut-how=cut
+              cut-id=1db5d50404
+              cut-member=n1
+              cut-of=3
+              cut-via=service
+              cut-vip=10.200.0.1
+              cut-vnet=10.200.0.0/24
+
+          ID: pnt_71485bb1a251caf9a3b4
+        Name: retained-n3-1db5d50404
+     Machine: mch_3f4173a6581e47ed5dd8
+       Ready: yes
+        Kind: oci
+Architecture: x86-64
+  Processors: 1
+      Memory: 256 MiB
+       Disks: boot  dsk_7d700a9f6aac71b7fd46
+      Labels: cut-at=1798569153692
+              cut-done=yes
+              cut-env=retained
+              cut-how=cut
+              cut-id=1db5d50404
+              cut-member=n3
+              cut-of=3
+              cut-via=service
+              cut-vip=10.200.0.3
+              cut-vnet=10.200.0.0/24
+
+          ID: pnt_e3825c1ce52df006eeb2
+        Name: retained-n2-1db5d50404
+     Machine: mch_b413c025bef3a1d300f5
+       Ready: yes
+        Kind: oci
+Architecture: x86-64
+  Processors: 1
+      Memory: 256 MiB
+       Disks: boot  dsk_d4a5d7858b6176a6018d
+      Labels: cut-at=1798569153692
+              cut-done=yes
+              cut-env=retained
+              cut-how=cut
+              cut-id=1db5d50404
+              cut-member=n2
+              cut-of=3
+              cut-via=service
+              cut-vip=10.200.0.2
+              cut-vnet=10.200.0.0/24
+
+removed the 3 points of cut 1db5d50404
+{
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 40535
+}
+removed retained
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  320 MiB  18 GiB  17.7 GiB  worker-0 320 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 18:33:14 UTC 2026

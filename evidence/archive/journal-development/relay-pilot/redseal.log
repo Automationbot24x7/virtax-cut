@@ -1,0 +1,9 @@
+ledger tamper-12276-22925: 2 nodes up in 11 s, reached by service
+  n1 mch_37b9dccafb5f571c1bbd at 10.64.0.3 as 10.200.0.1
+  n2 mch_405ed05dd14afd2e63a6 at 10.64.0.2 as 10.200.0.2
+ERROR: forked a relabelled control: environment tamper-12276-22925-copy: 2 machines from cut 6260811166f4fadc518ee6fd3bd2c42d of tamper-12276-22925 (taken by pause), started in 2505 ms, addresses set in 311 ms
+  n1 mch_04a35e9825a50a029726 at 10.64.0.5 as 10.200.0.1
+  n2 mch_af6cd5789c5680abe365 at 10.64.0.4 as 10.200.0.2
+removed tamper-12276-22925-copy
+removed the 2 points of cut 6260811166f4fadc518ee6fd3bd2c42d
+removed tamper-12276-22925

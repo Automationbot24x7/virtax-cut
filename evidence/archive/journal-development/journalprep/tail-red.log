@@ -1,0 +1,23 @@
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.00s
+
+
+running 1 test
+relay::engine::damaged_local_tail_fails_before_opening --- FAILED
+
+failures:
+
+---- relay::engine::damaged_local_tail_fails_before_opening stdout ----
+
+thread 'relay::engine::damaged_local_tail_fails_before_opening' (193227) panicked at guestd/src/relay/engine.rs:32:5:
+assertion failed: e.open().is_err() && e.held
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    relay::engine::damaged_local_tail_fails_before_opening
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p cut-guest --bin cut-guest`

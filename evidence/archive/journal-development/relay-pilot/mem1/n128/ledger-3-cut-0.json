@@ -1,0 +1,197 @@
+[
+  {
+    "round": 1,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 20,
+      "capture_ms": 232,
+      "release_ms": 1592,
+      "seal_ms": 128
+    },
+    "fork_start_ms": 4221,
+    "fork_wire_ms": 169,
+    "talk_ms": 188,
+    "fork_talk_ms": 655,
+    "fork_to_progress_ms": 5049,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 192,
+        "wall_us": 1149829,
+        "mono_us": 1376466,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 188,
+        "wall_us": 1639796,
+        "mono_us": 1866434,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 129,
+        "wall_us": 1096362,
+        "mono_us": 1220249,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 131,
+        "wall_us": 1629965,
+        "mono_us": 1753851,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 51,
+        "wall_us": 1621887,
+        "mono_us": 1882779,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 52,
+        "wall_us": 1627889,
+        "mono_us": 1888780,
+        "backsteps": 0
+      }
+    },
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 4283
+    }
+  },
+  {
+    "round": 2,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 72,
+      "capture_ms": 372,
+      "release_ms": 1097,
+      "seal_ms": 20
+    },
+    "fork_start_ms": 3896,
+    "fork_wire_ms": 165,
+    "talk_ms": 280,
+    "fork_talk_ms": 527,
+    "fork_to_progress_ms": 4593,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 194,
+        "wall_us": 1888864,
+        "mono_us": 1451279,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 197,
+        "wall_us": 1792573,
+        "mono_us": 1354990,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 48,
+        "wall_us": 1526097,
+        "mono_us": 1543387,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 47,
+        "wall_us": 1588566,
+        "mono_us": 1605855,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 119,
+        "wall_us": 1282071,
+        "mono_us": 1292992,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 118,
+        "wall_us": 1461310,
+        "mono_us": 1472230,
+        "backsteps": 0
+      }
+    },
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 12548
+    }
+  },
+  {
+    "round": 3,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 34,
+      "capture_ms": 210,
+      "release_ms": 1236,
+      "seal_ms": 30
+    },
+    "fork_start_ms": 4178,
+    "fork_wire_ms": 249,
+    "talk_ms": 223,
+    "fork_talk_ms": 429,
+    "fork_to_progress_ms": 4862,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 121,
+        "wall_us": 966489,
+        "mono_us": 1440909,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 128,
+        "wall_us": 871422,
+        "mono_us": 1345842,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 36,
+        "wall_us": 1827065,
+        "mono_us": 1625436,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 39,
+        "wall_us": 1792029,
+        "mono_us": 1590400,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 116,
+        "wall_us": 1724310,
+        "mono_us": 1186812,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 60,
+        "wall_us": 1955845,
+        "mono_us": 1418346,
+        "backsteps": 0
+      }
+    },
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 20965
+    }
+  }
+]

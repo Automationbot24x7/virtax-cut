@@ -1,0 +1,32 @@
+{
+  "pnt_40423ed054b7ba6e1d64": {
+    "cut-at": "1798571539010",
+    "cut-done": "yes",
+    "cut-env": "udp-7098458ab9",
+    "cut-how": "cut",
+    "cut-id": "351dc08d87279a2da3d3a43e5e76fb49",
+    "cut-journal-00": "CiAzNTFkYzA4ZDg3Mjc5YTJkYTNkM2E0M2U1ZTc2ZmI0ORIgOWMxNjU5NmU5OGMzZDlkZTA5MWQ5Y2E3MWNiYzY0ZmMaCjEwLjIwMC4wLjIilgEKCjEwLjIwMC4wLjEyIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOiAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEIgAAAAAAAAAAAAAAAAAAAA",
+    "cut-journal-01": "AAAAAAAAAAAAAAAAAAAAAABICFIgna9in1nlWf91o9tPQ-_JO_tJDLlZdzqmgtKMRunGVQo",
+    "cut-member": "receiver",
+    "cut-of": "2",
+    "cut-seal": "d5a0b9bced0d036597ce42cc5fafafd23dabb0cb67b18133643276924276352d",
+    "cut-via": "channel",
+    "cut-vip": "10.200.0.2",
+    "cut-vnet": "10.200.0.0/24"
+  },
+  "pnt_4de285cd534abcf197cb": {
+    "cut-at": "1798571539010",
+    "cut-done": "yes",
+    "cut-env": "udp-7098458ab9",
+    "cut-how": "cut",
+    "cut-id": "351dc08d87279a2da3d3a43e5e76fb49",
+    "cut-journal-00": "CiAzNTFkYzA4ZDg3Mjc5YTJkYTNkM2E0M2U1ZTc2ZmI0ORIgOWMxNjU5NmU5OGMzZDlkZTA5MWQ5Y2E3MWNiYzY0ZmMaCjEwLjIwMC4wLjEinAEKCjEwLjIwMC4wLjIQBBgIIBAoGDIgxESYpTJnmR7tpG2ub_8fkgMnAe70mjkfanAYIUawJN06IJ2vYp9Z5Vn_daPbT0PvyTv7SQy5WXc6poLSjEbpxlUKQiCkgnOudoco",
+    "cut-journal-01": "hpGhbHXcZxa-pWGkxwI34PORCSZiQhsGWlIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "cut-member": "sender",
+    "cut-of": "2",
+    "cut-seal": "d5a0b9bced0d036597ce42cc5fafafd23dabb0cb67b18133643276924276352d",
+    "cut-via": "channel",
+    "cut-vip": "10.200.0.1",
+    "cut-vnet": "10.200.0.0/24"
+  }
+}

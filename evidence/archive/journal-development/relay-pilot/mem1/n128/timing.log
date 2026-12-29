@@ -1,0 +1,21 @@
+3 rounds, milliseconds        median       min       max
+All disks observed before their points in 3/3 rounds
+hold barrier                        34.0      20.8      72.0
+all capture RPCs accepted           11.8      11.3      11.9
+all boot disks ready               232.3     210.5     372.6
+last point returned                232.3     210.5     372.7
+original until running              11.3       6.0      14.4
+original release                  1235.6    1097.3    1592.3
+held through released             1542.2    1480.2    1845.6
+label seal                          30.1      20.5     128.9
+capture, precheck to end          1565.1    1512.9    1976.5
+original progress probe            223.4     188.5     280.8
+fork precheck                        3.6       3.5       4.6
+network                              5.6       5.3       6.0
+fetch points                         6.0       5.1       6.8
+disks since network ready           26.4      25.2      27.6
+machines since network ready      4172.4    3891.0    4215.1
+last map after last arrival        141.6     139.1     168.8
+fork release after maps             28.0      26.8      81.4
+fork incl. precheck               4393.9    4065.7    4433.2
+fork to confirmed progress        4862.8    4593.2    5049.3

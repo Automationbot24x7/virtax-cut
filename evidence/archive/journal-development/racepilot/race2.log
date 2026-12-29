@@ -1,0 +1,43 @@
+true
+true
+race-d80276bf: 3 members up in 19 s, reached by channel
+  cache mch_ac3ea9eba7c8bf9cae98 at 10.64.0.3 as 10.200.0.1
+  red mch_376826933f85bf6dee91 at 10.64.0.2 as 10.200.0.2
+  blue mch_78cf3955b09e29096c07 at 10.64.0.4 as 10.200.0.3
+cut f3a65bea3489a547ec86d6056c3c2c1d of race-d80276bf: 3 points; held 1372 ms, captured in 426 ms, let go in 1066 ms, stored and sealed in 646 ms
+removed race-d80276bf
+predicted winner -> delayed client {'red': 'blue', 'blue': 'red'}
+environment race-d80276bf-red: 3 machines from cut f3a65bea3489a547ec86d6056c3c2c1d of race-d80276bf (taken by cut), started in 2411 ms, addresses set in 689 ms
+  blue mch_8b13b14dfd1f4c5cf4f6 at 10.64.0.2 as 10.200.0.3
+  cache mch_3c998a574a44d63c5eec at 10.64.0.3 as 10.200.0.1
+  red mch_91e026f7000ea8e046cf at 10.64.0.4 as 10.200.0.2
+expected red VERSION 1.6.47
+VALUE seat 0 3
+red
+END STAT cmd_set 2
+environment race-d80276bf-blue: 3 machines from cut f3a65bea3489a547ec86d6056c3c2c1d of race-d80276bf (taken by cut), started in 2213 ms, addresses set in 601 ms
+  blue mch_16fccf5b4e52e7e1325c at 10.64.0.5 as 10.200.0.3
+  cache mch_fd91680f36a894c742f8 at 10.64.0.6 as 10.200.0.1
+  red mch_28c5fcc7ba4b96f41585 at 10.64.0.7 as 10.200.0.2
+expected blue VERSION 1.6.47
+VALUE seat 0 4
+blue
+END STAT cmd_set 2
+removed race-d80276bf-blue
+removed race-d80276bf-red
+removed the 3 points of cut f3a65bea3489a547ec86d6056c3c2c1d
+race-c05f0b64: 3 members up in 14 s, reached by service
+  cache mch_b5cd7a7121926952b11d at 10.64.0.3 as 10.200.0.1
+  red mch_d3089e82c80bae914756 at 10.64.0.4 as 10.200.0.2
+  blue mch_bb2976c752589fdb6739 at 10.64.0.2 as 10.200.0.3
+cut 784b0a29e43c4b030393b1b55aa29910 of race-c05f0b64: 3 points; held 1575 ms, captured in 310 ms, let go in 1869 ms, stored and sealed in 12 ms
+removed race-c05f0b64
+predicted winner -> delayed client {'neither': None}
+environment race-c05f0b64-neither: 3 machines from cut 784b0a29e43c4b030393b1b55aa29910 of race-c05f0b64 (taken by cut), started in 2647 ms, addresses set in 490 ms
+  blue mch_f56e859c569d5fff8a0a at 10.64.0.4 as 10.200.0.3
+  cache mch_53236e05eb8867796ab0 at 10.64.0.2 as 10.200.0.1
+  red mch_6c1ae7e840535745700a at 10.64.0.3 as 10.200.0.2
+expected neither VERSION 1.6.47
+END STAT cmd_set 0
+removed race-c05f0b64-neither
+removed the 3 points of cut 784b0a29e43c4b030393b1b55aa29910

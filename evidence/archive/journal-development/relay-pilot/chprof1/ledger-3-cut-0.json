@@ -1,0 +1,132 @@
+[
+  {
+    "round": 1,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 21,
+      "capture_ms": 266,
+      "release_ms": 1591,
+      "seal_ms": 555
+    },
+    "fork_start_ms": 4329,
+    "fork_wire_ms": 213,
+    "talk_ms": 140,
+    "fork_talk_ms": 660,
+    "fork_to_progress_ms": 5206,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 89,
+        "wall_us": 1747496,
+        "mono_us": 1945331,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 89,
+        "wall_us": 1762232,
+        "mono_us": 1960002,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 247,
+        "wall_us": 2090408,
+        "mono_us": 1981406,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 248,
+        "wall_us": 1887728,
+        "mono_us": 1778727,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 112,
+        "wall_us": 1690737,
+        "mono_us": 1963192,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 116,
+        "wall_us": 1454159,
+        "mono_us": 1726615,
+        "backsteps": 0
+      }
+    },
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 4431
+    }
+  },
+  {
+    "round": 2,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 40,
+      "capture_ms": 276,
+      "release_ms": 872,
+      "seal_ms": 187
+    },
+    "fork_start_ms": 3919,
+    "fork_wire_ms": 180,
+    "talk_ms": 148,
+    "fork_talk_ms": 601,
+    "fork_to_progress_ms": 4704,
+    "original_ack_gaps": {
+      "n1->n2": {
+        "samples": 87,
+        "wall_us": 1461629,
+        "mono_us": 1224307,
+        "backsteps": 0
+      },
+      "n1->n3": {
+        "samples": 89,
+        "wall_us": 1323682,
+        "mono_us": 1086361,
+        "backsteps": 0
+      },
+      "n2->n1": {
+        "samples": 46,
+        "wall_us": 1035150,
+        "mono_us": 1258403,
+        "backsteps": 0
+      },
+      "n2->n3": {
+        "samples": 43,
+        "wall_us": 1022203,
+        "mono_us": 1245458,
+        "backsteps": 0
+      },
+      "n3->n1": {
+        "samples": 71,
+        "wall_us": 1593521,
+        "mono_us": 1137826,
+        "backsteps": 0
+      },
+      "n3->n2": {
+        "samples": 72,
+        "wall_us": 1663428,
+        "mono_us": 1207733,
+        "backsteps": 0
+      }
+    },
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 12555
+    }
+  }
+]

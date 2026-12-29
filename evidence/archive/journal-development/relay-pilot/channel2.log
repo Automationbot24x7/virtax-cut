@@ -1,0 +1,45 @@
+   Compiling cut-proto v0.1.0 (/home/ubuntu/cut-work/cut.4sh6Qr/proto)
+    Finished `test` profile [unoptimized] target(s) in 1.30s
+     Running unittests src/lib.rs (/home/ubuntu/cut-next/target/x86_64-unknown-linux-musl/debug/build/cut-proto/3b7f43f16fb3a34a/out/cut_proto-3b7f43f16fb3a34a)
+
+running 7 tests
+test channel::tests::an_orphan_an_overtrim_and_equal_length_divergence_are_refused ... ok
+test channel::tests::failed_injection_never_produces_a_receipt ... ok
+test channel::tests::one_already_seen_one_in_flight_one_untransmitted ... ok
+test channel::tests::one_missing_or_changed_byte_is_detected_even_beyond_the_receipt ... ok
+test channel::tests::receipts_and_socket_writes_cannot_skip_the_interval ... ok
+test channel::tests::reject_missing_or_duplicated_members_and_mixed_epochs ... ok
+test channel::tests::all_short_prefixes_and_ack_delays_reconcile_after_cloning ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests cut_proto
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cut-proto v0.1.0 (/home/ubuntu/cut-work/cut.4sh6Qr/proto)
+   Compiling cut v0.1.0 (/home/ubuntu/cut-work/cut.4sh6Qr)
+   Compiling cut-guest v0.1.0 (/home/ubuntu/cut-work/cut.4sh6Qr/guestd)
+    Finished `test` profile [unoptimized] target(s) in 6.40s
+     Running unittests src/main.rs (/home/ubuntu/cut-next/target/x86_64-unknown-linux-musl/debug/build/cut/487a64e9ece6b393/out/vx_cut-487a64e9ece6b393)
+
+running 1 test
+test env::cut_ids_are_full_network_epochs ... FAILED
+
+failures:
+
+---- env::cut_ids_are_full_network_epochs stdout ----
+
+thread 'env::cut_ids_are_full_network_epochs' (16399) panicked at src/env.rs:718:5:
+assertion failed: cut_proto::channel::identity(&a).is_ok()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    env::cut_ids_are_full_network_epochs
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p cut --bin vx-cut`

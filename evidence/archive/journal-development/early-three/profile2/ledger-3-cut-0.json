@@ -1,0 +1,132 @@
+[
+  {
+    "round": 1,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 77,
+      "capture_ms": 246,
+      "release_ms": 2360,
+      "seal_ms": 16
+    },
+    "fork_start_ms": 4515,
+    "fork_wire_ms": 493,
+    "talk_ms": 653,
+    "fork_talk_ms": 762,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 5644
+    }
+  },
+  {
+    "round": 2,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 57,
+      "capture_ms": 294,
+      "release_ms": 1852,
+      "seal_ms": 11
+    },
+    "fork_start_ms": 3982,
+    "fork_wire_ms": 466,
+    "talk_ms": 869,
+    "fork_talk_ms": 1010,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 16204
+    }
+  },
+  {
+    "round": 3,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 45,
+      "capture_ms": 121,
+      "release_ms": 1712,
+      "seal_ms": 13
+    },
+    "fork_start_ms": 3778,
+    "fork_wire_ms": 488,
+    "talk_ms": 1069,
+    "fork_talk_ms": 1039,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 26402
+    }
+  },
+  {
+    "round": 4,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 51,
+      "capture_ms": 313,
+      "release_ms": 1907,
+      "seal_ms": 11
+    },
+    "fork_start_ms": 5043,
+    "fork_wire_ms": 750,
+    "talk_ms": 973,
+    "fork_talk_ms": 872,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 37036
+    }
+  },
+  {
+    "round": 5,
+    "mode": "cut",
+    "gap_ms": 0,
+    "capture": {
+      "hold_ms": 36,
+      "capture_ms": 476,
+      "release_ms": 2255,
+      "seal_ms": 1185
+    },
+    "fork_start_ms": 5345,
+    "fork_wire_ms": 643,
+    "talk_ms": 295,
+    "fork_talk_ms": 823,
+    "ok": true,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": 0,
+      "ok": true,
+      "reconnected": [],
+      "settled": true,
+      "torn": [],
+      "transfers": 48588
+    }
+  }
+]

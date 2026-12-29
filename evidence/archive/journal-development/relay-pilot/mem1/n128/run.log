@@ -1,0 +1,216 @@
+Tue Dec 29 18:45:51 UTC 2026
+vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.
+The cluster runs build 8879778c328afbbf.
+It applies changes by rules 14.
+true
+true
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  320 MiB  18 GiB  17.7 GiB  worker-0 320 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+NAME  IMAGE                              HOOKS
+cut   10.0.2.15:5000/cut-guest:channel5  after-start-from-point
+ledger timing: 3 nodes up in 13 s, reached by channel
+  n1 mch_db0fe24a7bf00f492c81 at 10.64.0.4 as 10.200.0.1
+  n2 mch_ad3db5e031e251dfdcf5 at 10.64.0.2 as 10.200.0.2
+  n3 mch_edf4a8bb93b68345fb60 at 10.64.0.3 as 10.200.0.3
+[
+  {
+    "expired": 0,
+    "held": false,
+    "ipv6": "fdca:7554::ac8:1",
+    "member": "n1",
+    "peers": {
+      "10.200.0.2": "10.64.0.2",
+      "10.200.0.3": "10.64.0.3"
+    },
+    "real": "10.64.0.4",
+    "relay": {
+      "delivered": 285,
+      "duplicates": 0,
+      "epoch": "bf515e17378485fa044788382be3e7ea",
+      "failure": "",
+      "out_of_order": 0,
+      "pending": 3,
+      "queued": 0,
+      "rejected": 1,
+      "replayed": 0,
+      "retries": 0,
+      "tun_drops": 0
+    },
+    "unwired": false,
+    "vip": "10.200.0.1"
+  },
+  {
+    "expired": 0,
+    "held": false,
+    "ipv6": "fdca:7554::ac8:2",
+    "member": "n2",
+    "peers": {
+      "10.200.0.1": "10.64.0.4",
+      "10.200.0.3": "10.64.0.3"
+    },
+    "real": "10.64.0.2",
+    "relay": {
+      "delivered": 295,
+      "duplicates": 0,
+      "epoch": "bf515e17378485fa044788382be3e7ea",
+      "failure": "",
+      "out_of_order": 0,
+      "pending": 1,
+      "queued": 0,
+      "rejected": 1,
+      "replayed": 0,
+      "retries": 0,
+      "tun_drops": 0
+    },
+    "unwired": false,
+    "vip": "10.200.0.2"
+  },
+  {
+    "expired": 0,
+    "held": false,
+    "ipv6": "fdca:7554::ac8:3",
+    "member": "n3",
+    "peers": {
+      "10.200.0.1": "10.64.0.4",
+      "10.200.0.2": "10.64.0.2"
+    },
+    "real": "10.64.0.3",
+    "relay": {
+      "delivered": 221,
+      "duplicates": 0,
+      "epoch": "bf515e17378485fa044788382be3e7ea",
+      "failure": "",
+      "out_of_order": 0,
+      "pending": 1,
+      "queued": 0,
+      "rejected": 1,
+      "replayed": 0,
+      "retries": 0,
+      "tun_drops": 0
+    },
+    "unwired": false,
+    "vip": "10.200.0.3"
+  }
+]
+  cut #1   capture 1844 ms  fork 4221+169  ms  talking after  188/655  ms    4283 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #2   capture 1541 ms  fork 3896+165  ms  talking after  280/527  ms   12548 transfers  off by        0  torn 0  errors 0  CONSISTENT
+  cut #3   capture 1480 ms  fork 4178+249  ms  talking after  223/429  ms   20965 transfers  off by        0  torn 0  errors 0  CONSISTENT
+cut with 0 ms between captures: 3 of 3 forks consistent
+rounds written to /home/ubuntu/cut-work/mem1/n128/ledger-3-cut-0.json
+{
+  "ok": true,
+  "settled": true,
+  "off_by": 0,
+  "torn": [],
+  "reconnected": [],
+  "errors": [],
+  "idle": [],
+  "transfers": 25663
+}
+[
+  {
+    "expired": 0,
+    "held": false,
+    "ipv6": "fdca:7554::ac8:1",
+    "member": "n1",
+    "peers": {
+      "10.200.0.2": "10.64.0.2",
+      "10.200.0.3": "10.64.0.3"
+    },
+    "real": "10.64.0.4",
+    "relay": {
+      "delivered": 14061,
+      "duplicates": 75,
+      "epoch": "bf515e17378485fa044788382be3e7ea",
+      "failure": "",
+      "out_of_order": 0,
+      "pending": 0,
+      "queued": 0,
+      "rejected": 4,
+      "replayed": 34,
+      "retries": 411,
+      "tun_drops": 0
+    },
+    "unwired": false,
+    "vip": "10.200.0.1"
+  },
+  {
+    "expired": 0,
+    "held": false,
+    "ipv6": "fdca:7554::ac8:2",
+    "member": "n2",
+    "peers": {
+      "10.200.0.1": "10.64.0.4",
+      "10.200.0.3": "10.64.0.3"
+    },
+    "real": "10.64.0.2",
+    "relay": {
+      "delivered": 13818,
+      "duplicates": 83,
+      "epoch": "bf515e17378485fa044788382be3e7ea",
+      "failure": "",
+      "out_of_order": 7,
+      "pending": 0,
+      "queued": 0,
+      "rejected": 3,
+      "replayed": 42,
+      "retries": 108,
+      "tun_drops": 0
+    },
+    "unwired": false,
+    "vip": "10.200.0.2"
+  },
+  {
+    "expired": 0,
+    "held": false,
+    "ipv6": "fdca:7554::ac8:3",
+    "member": "n3",
+    "peers": {
+      "10.200.0.1": "10.64.0.4",
+      "10.200.0.2": "10.64.0.2"
+    },
+    "real": "10.64.0.3",
+    "relay": {
+      "delivered": 13638,
+      "duplicates": 66,
+      "epoch": "bf515e17378485fa044788382be3e7ea",
+      "failure": "",
+      "out_of_order": 0,
+      "pending": 0,
+      "queued": 0,
+      "rejected": 3,
+      "replayed": 38,
+      "retries": 198,
+      "tun_drops": 0
+    },
+    "unwired": false,
+    "vip": "10.200.0.3"
+  }
+]
+removed timing
+3 rounds, milliseconds        median       min       max
+All disks observed before their points in 3/3 rounds
+hold barrier                        34.0      20.8      72.0
+all capture RPCs accepted           11.8      11.3      11.9
+all boot disks ready               232.3     210.5     372.6
+last point returned                232.3     210.5     372.7
+original until running              11.3       6.0      14.4
+original release                  1235.6    1097.3    1592.3
+held through released             1542.2    1480.2    1845.6
+label seal                          30.1      20.5     128.9
+capture, precheck to end          1565.1    1512.9    1976.5
+original progress probe            223.4     188.5     280.8
+fork precheck                        3.6       3.5       4.6
+network                              5.6       5.3       6.0
+fetch points                         6.0       5.1       6.8
+disks since network ready           26.4      25.2      27.6
+machines since network ready      4172.4    3891.0    4215.1
+last map after last arrival        141.6     139.1     168.8
+fork release after maps             28.0      26.8      81.4
+fork incl. precheck               4393.9    4065.7    4433.2
+fork to confirmed progress        4862.8    4593.2    5049.3
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  320 MiB  18 GiB  17.7 GiB  worker-0 320 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+Tue Dec 29 18:46:33 UTC 2026

@@ -1,0 +1,37 @@
+   Compiling tokio v1.55.0
+   Compiling regex-syntax v0.8.12
+   Compiling futures-task v0.3.34
+   Compiling bytes v1.12.2
+   Compiling prost v0.14.6
+   Compiling futures-util v0.3.34
+   Compiling tokio-util v0.7.20
+   Compiling regex-automata v0.4.19
+   Compiling h2 v0.4.21
+   Compiling futures-channel v0.3.34
+   Compiling regex v1.13.2
+   Compiling prost-types v0.14.6
+   Compiling hyper v1.13.1
+   Compiling prost-build v0.14.6
+   Compiling hyper-util v0.1.22
+   Compiling serde_core v1.0.230
+   Compiling tower v0.5.3
+   Compiling hyper-timeout v0.5.2
+   Compiling tonic-prost-build v0.14.11
+   Compiling tokio-stream v0.1.19
+   Compiling http-body-util v0.1.5
+   Compiling cut-proto v0.1.0 (/home/ubuntu/cut-work/cut.SVuUrY/proto)
+   Compiling tonic v0.14.11
+   Compiling tonic-prost v0.14.11
+   Compiling serde v1.0.230
+    Finished `test` profile [unoptimized] target(s) in 12.68s
+     Running unittests src/lib.rs (/home/ubuntu/cut-next/target/x86_64-unknown-linux-musl/debug/build/cut-proto/3b7f43f16fb3a34a/out/cut_proto-3b7f43f16fb3a34a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cut_proto
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,8 @@
+Tue Dec 29 18:48:51 UTC 2026
+COMMAND             ELAPSED
+vx-cut                01:28
+ID                        NAME       KIND  PHASE              CPUS  MEMORY  WORKER
+mch_75454ac9f979d9f19618  timing-n1  oci   stopped → running  1     64 MiB  worker-0
+mch_4825aed68cbc04ec3c8c  timing-n3  oci   stopped → running  1     64 MiB  worker-0
+mch_9c2f7983d59dcc4e6516  timing-n2  oci   stopped → running  1     64 MiB  worker-0
+Stopping the stuck 64 MiB boot trial

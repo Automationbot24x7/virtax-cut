@@ -3,10 +3,13 @@
 //! virtax's init starts this in every machine that has the service, and talks to it over a socket:
 //! its own two calls (`Configure`, `Hook`), and whatever `cut` asks through `vx machine call`.
 //!
-//! It keeps the member's address layer and its hold. Both live in the machine's kernel as nftables
-//! rules, so they are part of every point of the machine, and a fork wakes with them as they were.
+//! In channel mode the guest memory in a point carries the TUN device, the
+//! blocked relay and every unacknowledged packet. The older IPv4 transport
+//! uses nftables rules as its hold.
 //! The service brings its own `nft` and `ip`, beside itself in its image, so the machine's own
 //! image needs neither.
+
+mod relay;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -31,6 +34,9 @@ const ADDRESS_WAIT: Duration = Duration::from_secs(10);
 
 #[derive(Default)]
 struct State {
+    relay: Option<relay::Relay>,
+    source_hold: bool,
+    last_wire: Option<(WireRequest, WireAnswer)>,
     vnet: String,
     vip: String,
     real: String,
@@ -282,12 +288,64 @@ impl Woke {
 
 struct Api(Shared);
 
+impl State {
+    async fn wire_relay(&mut self, service: &Service, wire: WireRequest) -> Result<WireAnswer, Status> {
+        if let Some((old, answer)) = &self.last_wire
+            && wire == *old
+            && self.relay.as_ref().is_some_and(relay::Relay::same_machine)
+        {
+            return Ok(answer.clone());
+        }
+        let answer = if wire.fork {
+            let relay = self.relay.as_mut().ok_or_else(|| failed("missing relay in point"))?;
+            if self.vnet != wire.vnet || self.vip != wire.vip || wire.parent.is_empty()
+                || wire.parent != self.holder || !self.source_hold
+                || self.last_wire.as_ref().is_some_and(|(prev, _)| prev.holder == wire.holder)
+            {
+                return Err(failed("image was not held by the expected cut"));
+            }
+            let restored = relay.rewire(&wire)?;
+            WireAnswer { was_held: true, holder: self.holder.clone(), restored }
+        } else {
+            if self.relay.is_some() || !self.real.is_empty() || !wire.parent.is_empty() {
+                return Err(failed("already wired"));
+            }
+            self.relay = Some(relay::Relay::create(service, &wire).await?);
+            WireAnswer::default()
+        };
+        self.turn += 1;
+        self.source_hold = false;
+        self.ended = None;
+        self.vnet = wire.vnet.clone();
+        self.vip = wire.vip.clone();
+        self.real = wire.real.clone();
+        self.peers = wire.peers.clone().into_iter().collect();
+        self.holder = wire.holder.clone();
+        self.last_wire = Some((wire, answer.clone()));
+        Ok(answer)
+    }
+
+    fn finish(&mut self, ok: bool) {
+        self.turn += 1;
+        self.source_hold = false;
+        if !self.holder.is_empty() {
+            self.ended = Some((std::mem::take(&mut self.holder), ok));
+        }
+    }
+}
+
 #[tonic::async_trait]
 impl Member for Api {
     async fn wire(&self, request: Request<WireRequest>) -> Result<Response<WireAnswer>, Status> {
         let wire = request.into_inner();
         let service = &self.0;
         let mut state = service.state.lock().await;
+        if wire.channels {
+            return Ok(Response::new(state.wire_relay(service, wire).await?));
+        }
+        if state.relay.is_some() {
+            return Err(failed("cannot change a channel member's transport"));
+        }
         // Asked before anything is held again. When this machine was started from a point, the hook
         // has held it since, and what it found when it did is the answer.
         let (was_held, held_by) = match state.woke.as_mut().and_then(|woke| woke.answer(&wire.holder)) {
@@ -368,12 +426,30 @@ impl Member for Api {
     }
 
     async fn hold(&self, request: Request<HoldRequest>) -> Result<Response<HoldAnswer>, Status> {
-        let HoldRequest { lease_ms: lease, holder, vnet, reals, .. } = request.into_inner();
+        let HoldRequest { lease_ms: lease, holder, vnet, mut reals, channels } = request.into_inner();
         let service = &self.0;
         let mut state = service.state.lock().await;
-        if vnet.is_empty() {
+        if vnet.is_empty() || holder.is_empty() {
             return Err(Status::invalid_argument("held from what?"));
         }
+        if channels != state.relay.is_some() {
+            return Err(failed("missing relay or unexpected transport"));
+        }
+        let answer = if let Some(relay) = &state.relay {
+            cut_proto::channel::identity(&holder).map_err(failed)?;
+            let mut expected: Vec<_> = state.peers.values().cloned().collect();
+            expected.sort();
+            reals.sort();
+            if state.vnet != vnet || reals != expected {
+                return Err(failed("member topology has changed"));
+            }
+            if !state.holder.is_empty() || relay.held()?
+                || state.ended.as_ref().is_some_and(|(who,_)| who == &holder)
+            {
+                return Err(Status::failed_precondition("already held or stale hold"));
+            }
+            relay.hold()?
+        } else {
         // Not when the holder is not known, after this program was started again: then there is no
         // one to ask, and the one who held will find that its hold was broken.
         if service.held().await && !state.holder.is_empty() && state.holder != holder {
@@ -383,7 +459,10 @@ impl Member for Api {
             )));
         }
         service.hold(&vnet, reals.iter()).await?;
+            HoldAnswer::default()
+        };
         state.turn += 1;
+        state.source_hold = true;
         state.holder = holder;
         // Known from `Wire` already, unless this program was started again since.
         state.vnet = vnet;
@@ -394,18 +473,28 @@ impl Member for Api {
                 let mut state = service.state.lock().await;
                 // Only if nothing happened to the hold meanwhile: not let go, not taken again,
                 // and the machine not started from a point, where the hold is the fork's to end.
-                if state.turn == turn && service.release().await.is_ok() {
-                    state.turn += 1;
-                    state.ended = Some((std::mem::take(&mut state.holder), false));
+                if state.turn != turn || !state.source_hold { return; }
+                let released = match &state.relay {
+                    Some(relay) => relay.open(None, true).is_ok(),
+                    None => service.release().await.is_ok(),
+                };
+                if released {
+                    state.finish(false);
                     state.leases_run_out += 1;
                 }
             });
         }
-        Ok(Response::new(HoldAnswer::default()))
+        Ok(Response::new(answer))
     }
 
-    async fn fence(&self, _: Request<FenceRequest>) -> Result<Response<FenceAnswer>, Status> {
-        Err(Status::failed_precondition("this member is not using packet journals"))
+    async fn fence(&self, request: Request<FenceRequest>) -> Result<Response<FenceAnswer>, Status> {
+        let req = request.into_inner();
+        let state = self.0.state.lock().await;
+        if !state.source_hold || req.holder != state.holder {
+            return Err(Status::failed_precondition("no matching hold"));
+        }
+        let relay = state.relay.as_ref().ok_or_else(|| failed("missing relay"))?;
+        Ok(Response::new(FenceAnswer { book: Some(relay.fence(&req)?) }))
     }
 
     async fn release(
@@ -424,13 +513,18 @@ impl Member for Api {
         if !holder.is_empty() && !state.holder.is_empty() && state.holder != holder {
             return Ok(Response::new(ReleaseAnswer { was_held: false }));
         }
+        if let Some(relay) = &state.relay {
+            if state.holder.is_empty() || holder.is_empty() && !state.source_hold {
+                return Ok(Response::new(ReleaseAnswer { was_held: false }));
+            }
+            let owner = (state.source_hold && !holder.is_empty()).then_some(holder.as_str());
+            let was_held = relay.open(owner, state.source_hold)?;
+            state.finish(was_held && !holder.is_empty());
+            return Ok(Response::new(ReleaseAnswer { was_held }));
+        }
         let was_held = service.held().await && (holder.is_empty() || state.holder == holder);
         service.release().await?;
-        state.turn += 1;
-        if !state.holder.is_empty() {
-            let by_its_holder = was_held && !holder.is_empty();
-            state.ended = Some((std::mem::take(&mut state.holder), by_its_holder));
-        }
+        state.finish(was_held && !holder.is_empty());
         Ok(Response::new(ReleaseAnswer { was_held }))
     }
 
@@ -438,14 +532,17 @@ impl Member for Api {
         let service = &self.0;
         let state = service.state.lock().await;
         Ok(Response::new(StatusAnswer {
-            held: service.held().await,
-            forked: state.woke.as_ref().is_some_and(|woke| woke.wired_by.is_none()),
+            held: match &state.relay { Some(r) => r.held()?, None => service.held().await },
+            forked: match &state.relay {
+                Some(r) => !r.same_machine(),
+                None => state.woke.as_ref().is_some_and(|woke| woke.wired_by.is_none()),
+            },
             vnet: state.vnet.clone(),
             vip: state.vip.clone(),
             real: state.real.clone(),
             peers: state.peers.clone().into_iter().collect(),
             leases_run_out: state.leases_run_out,
-            relay: None,
+            relay: state.relay.as_ref().map(relay::Relay::stats).transpose()?,
         }))
     }
 }
@@ -467,6 +564,11 @@ impl Guest for Api {
         if request.into_inner().moment == Hook::AfterStartFromPoint as i32 {
             let service = &self.0;
             let mut state = service.state.lock().await;
+            // The held journal itself is the gate. A carried lease observes
+            // a new restore generation independently of this advisory hook.
+            if state.relay.is_some() {
+                return Ok(Response::new(HookAnswer { done: true }));
+            }
             // This is a fork. Whatever lease the hold had was the original's: here the hold ends
             // when the fork has been wired, and not before. Take it again in case the point was
             // taken without one, so that this member says nothing with the addresses of the

@@ -1,5 +1,7 @@
 # Cut
 
+[Replay the race](https://automationbot24x7.github.io/virtax-cut/) · [See the hosted proof](https://github.com/Automationbot24x7/virtax-cut/actions/runs/52599219106)
+
 **Fork a cluster with packets still in flight. Change which one arrives first.**
 
 Two clients send a single UDP request each to stock Memcached. Both try to claim the
@@ -29,7 +31,8 @@ are inside the senders' points. The one already processed is suppressed at the r
 With a checkout and Python 3.10 or newer, no cluster or dependencies required:
 
 ```sh
-python3 tools/check_race.py evidence/lab/race
+python3 evidence/summary.py
+python3 tools/check_race.py --require-lifecycle evidence/lab/observed/race
 python3 tools/check_seal.py evidence/lab/race/channel/cut.json --labels evidence/lab/race/channel/labels.json
 ```
 
@@ -116,7 +119,45 @@ in a third fork to demonstrate exactly where the guarantee ends.
 
 ## Results
 
-See the [evidence guide](evidence/README.md) for the run records and earlier failures.
+All recorded release rounds on **virtax 0.1.26**. Four fresh GitHub runners and
+one slower nested lab machine. One worker per cluster. The
+[evidence guide](evidence/README.md) links every run, including the cold starts.
+
+| Experiment | Observed result |
+| --- | --- |
+| One-shot Memcached race | 6 point groups produced both predicted winners. All 6 dropping controls lost both claims. |
+| IPv4 and IPv6 stream | Original and both unfiltered forks received all 32 packets in order on each runner. Each filtered fork missed exactly its predicted packet. |
+| TCP ledger, held | **28 of 28 balanced**, including both [eight-machine trials](evidence/lab/suite/ledger-8-cut-0.json). |
+| TCP ledger, sequential | **0 of 10 balanced**. Every error matches the differences in the individual books. |
+| Burst and pause controls | Both balanced in 2 of 2 trials each. |
+| Stock etcd | 3 of 3 held forks passed the counter check, 0 of 3 sequential forks did. Only 1 held fork passed the stricter check for an unchanged term and no new errors, reconnects or pending writes. |
+| [Regression search](evidence/lab/suite/bisect.log) | Found the seeded fault at snapshot 5 of 8. |
+| Cluster tests | 28 of 28 passed on each of [channel](evidence/lab/suite/cluster-channel.log), [service](evidence/lab/suite/cluster-service.log) and [exec](evidence/lab/suite/cluster-exec.log). |
+
+The matched ledger experiment uses the same transport, three machines and 200 ms
+between captures. With delivery held, all 8 copies balanced. With it open,
+all 8 broke. This comparison is separate from the zero-gap timing series.
+
+### How long is the interruption?
+
+Three-member journal ledger, no artificial gap. Median and full range in milliseconds.
+The source figure is the longest interval between observed application ACKs on any
+link per round. The fork figure includes startup, remapping and a successful
+progress probe on every link.
+
+| Host | Rounds | Longest source ACK gap | Fork to confirmed traffic |
+| --- | ---: | ---: | ---: |
+| GitHub-hosted Ubuntu 26.04 | 12 | 337.9 (201.4–540.9) | 492.0 (445.0–726.0) |
+| [Nested lab, two vCPUs](evidence/lab/suite/ledger-3-cut-0.json) | 4 | 1,592.8 (1,437.2–1,664.0) | 5,362 (5,139–5,484) |
+
+Larger groups cost more. In the lab the two eight-member forks took 25,366 and
+26,715 ms to confirm progress. The [profile](evidence/lab/suite/timing.log)
+separates machine creation, wiring and release times for three machines.
+
+The [relay unit test](guestd/src/relay/tests.rs) also enumerates 11,250 bounded
+delivery schedules in memory. It varies both hold times, deliveries and ACK loss,
+then compares every injected byte with the original stream after loss ends.
+This is a finite test of the Rust state transitions, separate from the live VM trials.
 
 **A failure we kept.** The 26 December implementation passed **0 of 5** eight-member
 rounds. [Raw failures](evidence/archive/sdk-0.1.16/earlier/26-december/ledger-8-cut-0.json).

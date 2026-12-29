@@ -39,7 +39,7 @@ def evidence(root):
                         a.get("writes", 0) > 0 and a["members"] == 3 and a["leaders"] == 1 and
                         len(a["terms"]) == 1 and a["lost"] == a["ahead"] == 0)
             else:
-                good = audit_ok(r["audit"]) and count(r["fork_talk_ms"])
+                good = audit_ok(r["audit"]) and count(r["fork_talk_ms"]) and count(r["talk_ms"])
             require(good is r["ok"], f"verdict disagrees with audit {path} #{i}")
             series[nodes, mode, int(gap)].append(r)
     return series

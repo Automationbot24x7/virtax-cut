@@ -155,17 +155,47 @@ pub async fn fault(client: &Client, env: &Env, node: &str) -> Result<()> {
     vx::put(client, &member.machine, "/cut/fault", b"", 0o644).await
 }
 
+type Acks = BTreeMap<(u32, u32), u64>;
+
+/// Each ledger is a complete directed graph on n1..nN. Comparing a pair of
+/// anonymous vectors can turn an absent or substituted peer into progress.
+fn acked(nodes: &[Node]) -> Option<Acks> {
+    let count = u32::try_from(nodes.len()).ok()?;
+    if count < 2 {
+        return None;
+    }
+    let mut book = BTreeMap::new();
+    for node in nodes {
+        if !(1..=count).contains(&node.node)
+            || node.out.len() != nodes.len() - 1 || node.inn.len() != nodes.len() - 1 {
+            return None;
+        }
+        for peer in 1..=count {
+            if peer == node.node { continue; }
+            let sent = node.out.get(&peer.to_string())?;
+            node.inn.get(&peer.to_string())?;
+            if sent.acked > sent.n || book.insert((node.node, peer), sent.acked).is_some() {
+                return None;
+            }
+        }
+    }
+    Some(book)
+}
+
+fn progressed(first: &Option<Acks>, nodes: &[Node]) -> bool {
+    let (Some(first), Some(now)) = (first, acked(nodes)) else { return false };
+    first.len() == now.len()
+        && first.iter().all(|(link, old)| now.get(link).is_some_and(|new| new > old))
+}
+
 /// How long until every connection of the ledger has carried something again: the time a hold
 /// costs after it has ended, while TCP waits to send again what was dropped. `None` when some
 /// connection stayed silent for 15 s, as torn ones do.
 pub async fn talking_again(client: &Client, env: &Env) -> Result<Option<u64>> {
-    let acked = |nodes: &[Node]| -> Vec<u64> {
-        nodes.iter().flat_map(|node| node.out.values().map(|sent| sent.acked)).collect()
-    };
     let at = std::time::Instant::now();
     // A machine whose capture was not waited for may still be stopped for it, and answers nothing.
     let mut tries = 0;
-    let first = loop {
+    let mut first = loop {
         match read(client, env).await {
             Ok(nodes) => break acked(&nodes),
             Err(error) if tries >= 50 => return Err(error),
@@ -176,13 +206,16 @@ pub async fn talking_again(client: &Client, env: &Env) -> Result<Option<u64>> {
         }
     };
     loop {
+        let now = read(client, env).await?;
         let ms = u64::try_from(at.elapsed().as_millis()).unwrap_or(u64::MAX);
-        let now = acked(&read(client, env).await?);
-        if now.len() == first.len() && now.iter().zip(&first).all(|(now, first)| now > first) {
-            return Ok(Some(ms));
-        }
         if ms > 15_000 {
             return Ok(None);
+        }
+        if progressed(&first, &now) {
+            return Ok(Some(ms));
+        }
+        if first.is_none() {
+            first = acked(&now);
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
@@ -256,7 +289,7 @@ fn judge(nodes: &[Node], is_settled: bool) -> Result<Audit> {
             }
         }
     }
-    let others = nodes.len() - 1;
+    let others = nodes.len().saturating_sub(1);
     let reconnected: Vec<String> = nodes
         .iter()
         .filter(|node| node.accepted != others || node.connected != others)
@@ -267,7 +300,7 @@ fn judge(nodes: &[Node], is_settled: bool) -> Result<Audit> {
             )
         })
         .collect();
-    let errors: Vec<String> = nodes
+    let mut errors: Vec<String> = nodes
         .iter()
         .flat_map(|node| {
             node.errors
@@ -275,6 +308,9 @@ fn judge(nodes: &[Node], is_settled: bool) -> Result<Audit> {
                 .map(move |error| format!("n{}: {error}", node.node))
         })
         .collect();
+    if acked(nodes).is_none() {
+        errors.push("incomplete or invalid directed graph of acknowledgements".to_owned());
+    }
     let idle = idle(nodes);
     Ok(Audit {
         ok: is_settled
@@ -320,6 +356,47 @@ mod tests {
                 }
             })
             .collect()
+    }
+
+    #[test]
+    fn empty_link_set_is_not_progress() {
+        assert!(!progressed(&acked(&[]), &[]));
+    }
+
+    #[test]
+    fn progress_is_measured_on_every_named_edge() {
+        let mut now = sound(12);
+        now.swap(0, 2);
+        assert!(progressed(&acked(&sound(10)), &now));
+        now[0].out.get_mut("2").unwrap().acked = 10;
+        assert!(!progressed(&acked(&sound(10)), &now));
+        now[0].out.get_mut("2").unwrap().acked = 13;
+        assert!(!progressed(&acked(&sound(10)), &now));
+    }
+
+    #[test]
+    fn replacing_a_peer_is_not_progress() {
+        let mut now = sound(11);
+        let old = now[0].out.remove("2").unwrap();
+        now[0].out.insert("4".into(), old);
+        assert!(!progressed(&acked(&sound(10)), &now));
+    }
+
+    #[test]
+    fn a_received_link_without_its_sender_fails() {
+        let mut now = sound(11);
+        now[0].inn.insert("4".into(), Received { n: 1, total: 10 });
+        assert!(!judge(&now, settled(&now)).is_ok_and(|audit| audit.ok));
+    }
+
+    #[test]
+    fn a_one_member_ledger_cannot_prove_a_network() {
+        let mut only = sound(1).remove(0);
+        only.out.clear();
+        only.inn.clear();
+        only.accepted = 0;
+        only.connected = 0;
+        assert!(!judge(&[only], true).is_ok_and(|audit| audit.ok));
     }
 
     #[test]

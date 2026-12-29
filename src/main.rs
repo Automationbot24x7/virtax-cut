@@ -373,6 +373,15 @@ async fn bisect(client: &Client, env: &env::Env, run_ms: u64, check: Check) -> R
     Ok(())
 }
 
+fn ledger_alive(original: Option<u64>, fork: Option<u64>) -> bool {
+    original.is_some() && fork.is_some()
+}
+
+#[test]
+fn a_silent_original_invalidates_a_live_fork_result() {
+    assert!(!ledger_alive(None, Some(5)));
+}
+
 /// Captures an environment, forks the cut, lets the fork run and checks it, `rounds` times over,
 /// and leaves nothing behind.
 async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) -> Result<()> {
@@ -411,9 +420,9 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
         env::destroy(client, &fork).await?;
         env::forget(client, &cut).await?;
         let (mut verdict, fork_talk_ms) = (verdict?, fork_talk_ms?);
-        if matches!(check, Check::Ledger) && verdict.ok && fork_talk_ms.is_none() {
+        if matches!(check, Check::Ledger) && verdict.ok && !ledger_alive(talk_ms, fork_talk_ms) {
             verdict.ok = false;
-            verdict.said.push_str("  a connection of the fork stayed silent");
+            verdict.said.push_str("  a connection of the original or fork stayed silent");
         }
         let talk = match (talk_ms, fork_talk_ms) {
             (Some(original), Some(fork)) => format!("talking after {original:>4}/{fork:<4} ms  "),

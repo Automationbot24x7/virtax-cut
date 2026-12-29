@@ -1,0 +1,10 @@
+Cut
+Apache License 2.0
+
+This distribution includes an adapted protocol definition from Virtax.
+Copyright (c) 2026 Azin Tech Operating Company B.V.
+
+proto/proto/guest.proto combines the Guest service from guest/init/proto/virtax/init/guest.proto
+with the Hook enum from init.proto. Both are covered by Apache-2.0 under Virtax's REUSE.toml.
+The upstream source is https://github.com/boxd-sh/virtax/tree/v0.1.26/guest/init/proto.
+No Virtax server, kernel or container image is distributed here.

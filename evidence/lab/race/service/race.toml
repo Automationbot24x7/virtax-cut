@@ -1,0 +1,19 @@
+# A private virtax network only. Start the cache after Cut has installed the VIP.
+name = "race-d4e112e9"
+[[member]]
+name = "cache"
+image = "docker.io/library/memcached:1.6-alpine"
+memory_mib = 128
+command = ["sh","-ec","while [ ! -f /tmp/start ]; do sleep 0.05; done; exec memcached -u memcache -m 8 -t 1 -p 11211 -U 11211 -l 127.0.0.1 -l {vip}"]
+[[member]]
+name = "red"
+image = "docker.io/library/python:3.12-alpine"
+memory_mib = 128
+command = ["sleep","1800"]
+files = { "/tmp/claim.py" = "claim.py" }
+[[member]]
+name = "blue"
+image = "docker.io/library/python:3.12-alpine"
+memory_mib = 128
+command = ["sleep","1800"]
+files = { "/tmp/claim.py" = "claim.py" }

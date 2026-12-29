@@ -1,0 +1,31 @@
+{
+  "at": 1798571831651,
+  "env": "race-d4e112e9",
+  "epoch": null,
+  "how": "cut",
+  "id": "fa90e7cec2a7afb79215685eb7f578fe",
+  "links": [],
+  "points": [
+    {
+      "journal": null,
+      "member": "blue",
+      "point": "pnt_ee10e694c7e51a76e9a9",
+      "vip": "10.200.0.3"
+    },
+    {
+      "journal": null,
+      "member": "cache",
+      "point": "pnt_4be8ab472fcebc561e5e",
+      "vip": "10.200.0.1"
+    },
+    {
+      "journal": null,
+      "member": "red",
+      "point": "pnt_d62f12a370c6cf4026dd",
+      "vip": "10.200.0.2"
+    }
+  ],
+  "seal": "b5e83af03b5a708352dcc78e3421af8afa0a9f3b25a0fffb982fb997392a5d2f",
+  "via": "service",
+  "vnet": "10.200.0.0/24"
+}

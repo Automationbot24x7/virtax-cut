@@ -1,0 +1,64 @@
+true
+true
+Virtax 0.1.26 is up!
+  control nodes: 1
+  joined learners: 2
+  state directory: ./.virtax-state
+  control API for callers: 10.0.2.15:7400
+  web console: http://10.255.255.251:7480
+NAME  IMAGE                              HOOKS
+cut   10.0.2.15:5000/cut-guest:journal1  after-start-from-point
+VOLUME  SIZE    USED     HANDED  FREE      WORKERS
+local   18 GiB  448 MiB  18 GiB  17.6 GiB  worker-0 448 MiB of 18 GiB
+Kept for new disks, points and memory: 4.5 GiB.
+race-9d047c09: 3 members up in 16 s, reached by channel
+  cache mch_7e43e47e8da653b1a59b at 10.64.0.2 as 10.200.0.1
+  red mch_1947ba68f9145379edeb at 10.64.0.3 as 10.200.0.2
+  blue mch_02c6cb674664aff5ceb2 at 10.64.0.4 as 10.200.0.3
+Clients exited. One increment applied. Both seat claims sent before capture.
+cut 1de13444b5db724d470d4e9de8941b02 of race-9d047c09: 3 points; held 135 ms, captured in 323 ms, let go in 995 ms, stored and sealed in 520 ms
+removed race-9d047c09
+predicted winner -> delayed client {'red': 'blue', 'blue': 'red'}
+environment race-9d047c09-red: 3 machines from cut 1de13444b5db724d470d4e9de8941b02 of race-9d047c09 (taken by cut), started in 2514 ms, addresses set in 900 ms
+  blue mch_9b40b0068aa7be2584bb at 10.64.0.2 as 10.200.0.3
+  cache mch_5bc55507150e876997ab at 10.64.0.3 as 10.200.0.1
+  red mch_c872f9b8cb9e77c32f01 at 10.64.0.4 as 10.200.0.2
+expected red VERSION 1.6.47
+VALUE seat 0 3
+red
+VALUE visits 0 1
+1
+END STAT cmd_set 3
+environment race-9d047c09-blue: 3 machines from cut 1de13444b5db724d470d4e9de8941b02 of race-9d047c09 (taken by cut), started in 2270 ms, addresses set in 784 ms
+  blue mch_021480e0ecfaa1bad2a7 at 10.64.0.5 as 10.200.0.3
+  cache mch_e98c9185024550a496e2 at 10.64.0.6 as 10.200.0.1
+  red mch_087a7e38dfb41438fda1 at 10.64.0.7 as 10.200.0.2
+expected blue VERSION 1.6.47
+VALUE seat 0 4
+blue
+VALUE visits 0 1
+1
+END STAT cmd_set 3
+removed race-9d047c09-blue
+removed race-9d047c09-red
+removed the 3 points of cut 1de13444b5db724d470d4e9de8941b02
+race-d4e112e9: 3 members up in 14 s, reached by service
+  cache mch_33b04b39d96ca58ce762 at 10.64.0.2 as 10.200.0.1
+  red mch_2a0546c98fe207518de7 at 10.64.0.3 as 10.200.0.2
+  blue mch_cacca59557f7072b4a7f at 10.64.0.4 as 10.200.0.3
+Clients exited. One increment applied. Both seat claims sent before capture.
+cut fa90e7cec2a7afb79215685eb7f578fe of race-d4e112e9: 3 points; held 93 ms, captured in 312 ms, let go in 1771 ms, stored and sealed in 14 ms
+removed race-d4e112e9
+predicted winner -> delayed client {'neither': None}
+environment race-d4e112e9-neither: 3 machines from cut fa90e7cec2a7afb79215685eb7f578fe of race-d4e112e9 (taken by cut), started in 2951 ms, addresses set in 556 ms
+  blue mch_65cfcb0d81eb7ce3057c at 10.64.0.2 as 10.200.0.3
+  cache mch_ba5b1763294a5e13af38 at 10.64.0.4 as 10.200.0.1
+  red mch_12eed806fab3223e5049 at 10.64.0.3 as 10.200.0.2
+expected neither VERSION 1.6.47
+VALUE visits 0 1
+1
+END STAT cmd_set 1
+removed race-d4e112e9-neither
+removed the 3 points of cut fa90e7cec2a7afb79215685eb7f578fe
+channel 1de13444b5db724d470d4e9de8941b02  red first -> red, blue first -> blue. Both adds arrived, visits=1.
+service fa90e7cec2a7afb79215685eb7f578fe  neither arrived. Both fresh requests reached the cache.

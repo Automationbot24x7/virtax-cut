@@ -44,12 +44,14 @@ def b64(text):
 def write(me):
     conn = None
     while True:
-        if not running:
+        with lock:
+            active = running
+            if active:
+                me["writing"] = me["acked"] + 1
+                number = me["writing"]
+        if not active:
             time.sleep(0.02)
             continue
-        with lock:
-            me["writing"] = me["acked"] + 1
-            number = me["writing"]
         body = json.dumps({"key": b64(me["key"]), "value": b64(str(number))})
         try:
             if conn is None:
@@ -87,10 +89,11 @@ def main():
     while True:
         try:
             with open(CTL) as f:
-                running = f.read().strip() != "stop"
+                active = f.read().strip() != "stop"
         except OSError:
-            running = True
+            active = True
         with lock:
+            running = active
             text = json.dumps({"running": running, "writers": writers})
         with open(STATE + ".tmp", "w") as f:
             f.write(text)

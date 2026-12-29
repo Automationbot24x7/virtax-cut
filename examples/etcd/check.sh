@@ -32,11 +32,18 @@ vx machine exec "$w" --no-terminal -- sh -c 'echo stop > /run/w/ctl' >/dev/null
 state='{}'
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do
   state=$(vx machine exec "$w" --no-terminal -- cat /run/w/state.json 2>/dev/null)
-  [ "$(printf '%s' "$state" | jq '[.writers[] | select(.writing != 0)] | length' 2>/dev/null)" = 0 ] && break
+  printf '%s' "$state" | jq -e '.running == false and all(.writers[]; .writing == 0)' >/dev/null 2>&1 && break
   sleep 0.5
 done
 
-lost=0 ahead=0 writes=0
+if ! printf '%s' "$state" | jq -e '
+  .running == false and ([.writers[].key] | sort) == ["cut/w1","cut/w2","cut/w3"]
+  and all(.writers[]; (.acked | type) == "number" and .acked >= 1
+      and (.writing == 0 or .writing == .acked + 1))' >/dev/null 2>&1; then
+  echo '{"ok":false,"why":"expected three stopped writers with acknowledged counters"}'
+  exit 1
+fi
+lost=0 ahead=0 writes=0 counters='[]'
 for key in $(printf '%s' "$state" | jq -r '.writers[].key'); do
   acked=$(printf '%s' "$state" | jq --arg key "$key" '.writers[] | select(.key == $key) | .acked')
   # A read through the fork's own cluster: it needs a leader and a majority to answer.
@@ -44,6 +51,8 @@ for key in $(printf '%s' "$state" | jq -r '.writers[].key'); do
   case $has in '' | *[!0-9]*) has=-1 ;; esac
   # A write still on its way may have landed already: that one the cluster may hold.
   sent=$(printf '%s' "$state" | jq --arg key "$key" '.writers[] | select(.key == $key) | [.acked, .writing] | max')
+  counters=$(printf '%s' "$counters" | jq -c --arg key "$key" --argjson lo "$acked" \
+    --argjson hi "$sent" --argjson read "$has" '.+[{key:$key,acked:$lo,sent:$hi,read:$read}]')
   writes=$((writes + acked))
   [ "$has" -lt "$acked" ] && lost=$((lost + acked - has))
   [ "$has" -gt "$sent" ] && ahead=$((ahead + has - sent))
@@ -68,10 +77,10 @@ parent_terms=$(term "$parent" | jq -c '[.[].Status.raftTerm] | unique' 2>/dev/nu
 [ -n "$parent_terms" ] || parent_terms='[]'
 
 verdict=$(printf '%s' "$state" | jq -c \
-  --argjson lost "$lost" --argjson ahead "$ahead" --argjson writes "$writes" \
+  --argjson counters "$counters" --argjson lost "$lost" --argjson ahead "$ahead" --argjson writes "$writes" \
   --argjson members "${members:-0}" --argjson leaders "${leaders:-0}" \
   --argjson terms "$terms" --argjson parent_terms "$parent_terms" --argjson before "$before" '{
-    writes: $writes, lost: $lost, ahead: $ahead,
+    counters: $counters, writes: $writes, lost: $lost, ahead: $ahead,
     stuck: ([.writers[] | select(.writing != 0)] | length),
     reconnects: ([([.writers[].reconnects] | add) - $before.reconnects, 0] | max),
     errors: ([([.writers[].errors[]] | length) - $before.errors, 0] | max),

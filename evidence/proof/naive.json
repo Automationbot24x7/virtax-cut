@@ -1,0 +1,66 @@
+[
+  {
+    "round": 1,
+    "mode": "naive",
+    "gap_ms": 200,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 1602,
+      "release_ms": 0
+    },
+    "fork_start_ms": 4561,
+    "fork_wire_ms": 532,
+    "talk_ms": 626,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": -12056816,
+      "ok": false,
+      "reconnected": [],
+      "settled": false,
+      "torn": [
+        "n1->n2: sent 8374 worth 4192583, received 4517 worth 2269742",
+        "n1->n3: sent 8420 worth 4205446, received 4683 worth 2324844",
+        "n2->n1: sent 8458 worth 4212116, received 4378 worth 2202953",
+        "n2->n3: sent 8458 worth 4226822, received 4533 worth 2265971",
+        "n3->n1: sent 8830 worth 4422762, received 4528 worth 2265823",
+        "n3->n2: sent 8805 worth 4419109, received 4598 worth 2292689"
+      ],
+      "transfers": 51345
+    }
+  },
+  {
+    "round": 2,
+    "mode": "naive",
+    "gap_ms": 200,
+    "capture": {
+      "hold_ms": 0,
+      "capture_ms": 1925,
+      "release_ms": 0
+    },
+    "fork_start_ms": 4314,
+    "fork_wire_ms": 578,
+    "talk_ms": 516,
+    "fork_talk_ms": null,
+    "ok": false,
+    "audit": {
+      "errors": [],
+      "idle": [],
+      "off_by": -12077145,
+      "ok": false,
+      "reconnected": [],
+      "settled": false,
+      "torn": [
+        "n1->n2: sent 14679 worth 7329207, received 10749 worth 5402246",
+        "n1->n3: sent 14736 worth 7366557, received 10940 worth 5471419",
+        "n2->n1: sent 14600 worth 7336677, received 10552 worth 5314761",
+        "n2->n3: sent 14603 worth 7385378, received 10718 worth 5392107",
+        "n3->n1: sent 14997 worth 7485628, received 10744 worth 5352633",
+        "n3->n2: sent 14943 worth 7487077, received 10775 worth 5380213"
+      ],
+      "transfers": 88558
+    }
+  }
+]

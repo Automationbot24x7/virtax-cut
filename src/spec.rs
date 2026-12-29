@@ -99,7 +99,10 @@ impl Spec {
         let size = 1u32 << (32 - bits);
         let first = u32::from(network);
         if first % size != 0 {
-            bail!("the range {} does not start at its first address", self.vnet);
+            bail!(
+                "the range {} does not start at its first address",
+                self.vnet
+            );
         }
         if self.members.is_empty() {
             bail!("an environment has at least one member");
@@ -117,9 +120,15 @@ impl Spec {
         for (member, nth) in self.members.iter().zip(1u32..) {
             let fits = !member.name.is_empty()
                 && member.name.len() <= 40
-                && member.name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+                && member
+                    .name
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-');
             if !fits {
-                bail!("a member's name is letters, digits and dashes: {:?}", member.name);
+                bail!(
+                    "a member's name is letters, digits and dashes: {:?}",
+                    member.name
+                );
             }
             let address = Ipv4Addr::from(first + nth).to_string();
             if addresses.insert(member.name.clone(), address).is_some() {
@@ -198,14 +207,20 @@ mod tests {
         let addresses = spec.addresses().unwrap();
         assert_eq!(addresses["a"], "10.200.0.1");
         assert_eq!(addresses["b"], "10.200.0.2");
-        assert_eq!((spec.members[0].memory_mib, spec.members[1].memory_mib), (256, 512));
+        assert_eq!(
+            (spec.members[0].memory_mib, spec.members[1].memory_mib),
+            (256, 512)
+        );
     }
 
     #[test]
     fn addresses_are_filled_in_and_other_braces_left_alone() {
         let spec = Spec::read(TWO).unwrap();
         let a = spec.filled(&spec.members[0]).unwrap();
-        assert_eq!(a.command, ["serve", "--me=10.200.0.1", "--peers=10.200.0.1,10.200.0.2"]);
+        assert_eq!(
+            a.command,
+            ["serve", "--me=10.200.0.1", "--peers=10.200.0.1,10.200.0.2"]
+        );
         assert_eq!(a.env["PEER"], "http://10.200.0.2:80/{id}");
     }
 
@@ -219,7 +234,8 @@ mod tests {
 
     #[test]
     fn a_range_too_small_for_the_members_is_refused() {
-        let text = format!("vnet = \"10.9.0.0/30\"\n{TWO}\n[[member]]\nname = \"c\"\nimage = \"x\"\n");
+        let text =
+            format!("vnet = \"10.9.0.0/30\"\n{TWO}\n[[member]]\nname = \"c\"\nimage = \"x\"\n");
         let error = Spec::read(&text).unwrap_err().to_string();
         assert!(error.contains("room for 2"), "{error}");
     }
@@ -233,7 +249,12 @@ mod tests {
     #[test]
     fn two_members_of_one_name_are_refused() {
         let text = TWO.replace("name = \"b\"", "name = \"a\"");
-        assert!(Spec::read(&text).unwrap_err().to_string().contains("two members"));
+        assert!(
+            Spec::read(&text)
+                .unwrap_err()
+                .to_string()
+                .contains("two members")
+        );
     }
 
     #[test]

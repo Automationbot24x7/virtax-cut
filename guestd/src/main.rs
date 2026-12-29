@@ -21,9 +21,8 @@ use cut_proto::guest::guest_server::{Guest, GuestServer};
 use cut_proto::guest::{ConfigureAnswer, ConfigureRequest, Hook, HookAnswer, HookRequest};
 use cut_proto::member::member_server::{Member, MemberServer};
 use cut_proto::member::{
-    FenceRequest, FenceAnswer,
-    HoldAnswer, HoldRequest, ReleaseAnswer, ReleaseRequest, StatusAnswer, StatusRequest,
-    WireAnswer, WireRequest,
+    FenceAnswer, FenceRequest, HoldAnswer, HoldRequest, ReleaseAnswer, ReleaseRequest,
+    StatusAnswer, StatusRequest, WireAnswer, WireRequest,
 };
 use tokio::io::AsyncWriteExt;
 use tokio::sync::Mutex;
@@ -110,11 +109,17 @@ impl Service {
     /// The dynamic loader in the image, if the tools there need one.
     fn loader(&self) -> Option<PathBuf> {
         let lib = self.root.join("lib");
-        std::fs::read_dir(lib).ok()?.flatten().map(|e| e.path()).find(|path| {
-            path.file_name()
-                .and_then(|name| name.to_str())
-                .is_some_and(|name| name.starts_with("ld-musl-") || name.starts_with("ld-linux"))
-        })
+        std::fs::read_dir(lib)
+            .ok()?
+            .flatten()
+            .map(|e| e.path())
+            .find(|path| {
+                path.file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| {
+                        name.starts_with("ld-musl-") || name.starts_with("ld-linux")
+                    })
+            })
     }
 
     /// A command that runs one of the image's programs with the image's own libraries, whatever
@@ -146,7 +151,12 @@ impl Service {
     async fn ip(&self, args: &[&str]) -> Result<String, Status> {
         let mut command = self.tool("bin/busybox");
         // Outside the image the fallback is `busybox` too, and `ip` is its applet either way.
-        let out = command.arg("ip").args(args).output().await.map_err(failed)?;
+        let out = command
+            .arg("ip")
+            .args(args)
+            .output()
+            .await
+            .map_err(failed)?;
         if !out.status.success() {
             return Err(failed(format!(
                 "ip {}: {}",
@@ -242,8 +252,14 @@ impl Service {
             let addresses = self.ip(&["-4", "-o", "addr", "show"]).await?;
             let route = self.ip(&["-4", "route", "show", "default"]).await?;
             let words: Vec<&str> = route.split_whitespace().collect();
-            let gateway = words.iter().position(|w| *w == "via").and_then(|at| words.get(at + 1));
-            let device = words.iter().position(|w| *w == "dev").and_then(|at| words.get(at + 1));
+            let gateway = words
+                .iter()
+                .position(|w| *w == "via")
+                .and_then(|at| words.get(at + 1));
+            let device = words
+                .iter()
+                .position(|w| *w == "dev")
+                .and_then(|at| words.get(at + 1));
             if addresses.contains(&format!(" {real}/"))
                 && let (Some(gateway), Some(device)) = (gateway, device)
             {
@@ -289,7 +305,11 @@ impl Woke {
 struct Api(Shared);
 
 impl State {
-    async fn wire_relay(&mut self, service: &Service, wire: WireRequest) -> Result<WireAnswer, Status> {
+    async fn wire_relay(
+        &mut self,
+        service: &Service,
+        wire: WireRequest,
+    ) -> Result<WireAnswer, Status> {
         if let Some((old, answer)) = &self.last_wire
             && wire == *old
             && self.relay.as_ref().is_some_and(relay::Relay::same_machine)
@@ -297,15 +317,28 @@ impl State {
             return Ok(answer.clone());
         }
         let answer = if wire.fork {
-            let relay = self.relay.as_mut().ok_or_else(|| failed("missing relay in point"))?;
-            if self.vnet != wire.vnet || self.vip != wire.vip || wire.parent.is_empty()
-                || wire.parent != self.holder || !self.source_hold
-                || self.last_wire.as_ref().is_some_and(|(prev, _)| prev.holder == wire.holder)
+            let relay = self
+                .relay
+                .as_mut()
+                .ok_or_else(|| failed("missing relay in point"))?;
+            if self.vnet != wire.vnet
+                || self.vip != wire.vip
+                || wire.parent.is_empty()
+                || wire.parent != self.holder
+                || !self.source_hold
+                || self
+                    .last_wire
+                    .as_ref()
+                    .is_some_and(|(prev, _)| prev.holder == wire.holder)
             {
                 return Err(failed("image was not held by the expected cut"));
             }
             let restored = relay.rewire(&wire)?;
-            WireAnswer { was_held: true, holder: self.holder.clone(), restored }
+            WireAnswer {
+                was_held: true,
+                holder: self.holder.clone(),
+                restored,
+            }
         } else {
             if self.relay.is_some() || !self.real.is_empty() || !wire.parent.is_empty() {
                 return Err(failed("already wired"));
@@ -348,14 +381,26 @@ impl Member for Api {
         }
         // Asked before anything is held again. When this machine was started from a point, the hook
         // has held it since, and what it found when it did is the answer.
-        let (was_held, held_by) = match state.woke.as_mut().and_then(|woke| woke.answer(&wire.holder)) {
+        let (was_held, held_by) = match state
+            .woke
+            .as_mut()
+            .and_then(|woke| woke.answer(&wire.holder))
+        {
             Some(found) => found,
             None => {
                 // Wired before, and now by another: this is a fork the hook has not told of yet.
                 state.ahead_of_hook = !state.real.is_empty();
                 let held = service.held().await;
-                let by = if held { state.holder.clone() } else { String::new() };
-                state.woke = Some(Woke { held, by: by.clone(), wired_by: Some(wire.holder.clone()) });
+                let by = if held {
+                    state.holder.clone()
+                } else {
+                    String::new()
+                };
+                state.woke = Some(Woke {
+                    held,
+                    by: by.clone(),
+                    wired_by: Some(wire.holder.clone()),
+                });
                 (held, by)
             }
         };
@@ -369,7 +414,11 @@ impl Member for Api {
         let (gateway, device) = service.way_out(&wire.real).await?;
         let vip = format!("{}/32", wire.vip);
         // The virtual address may be there already, in a fork or on a second wiring.
-        if !service.ip(&["-4", "-o", "addr", "show", "dev", "lo"]).await?.contains(&format!(" {vip}")) {
+        if !service
+            .ip(&["-4", "-o", "addr", "show", "dev", "lo"])
+            .await?
+            .contains(&format!(" {vip}"))
+        {
             service.ip(&["addr", "add", &vip, "dev", "lo"]).await?;
         }
         service
@@ -383,19 +432,29 @@ impl Member for Api {
         // This route stays, counts only when there is no other, and leads nowhere: what takes it is
         // lost in silence, as in a hold.
         service
-            .ip(&["route", "replace", &wire.vnet, "dev", "lo", "metric", "4096", "src", &wire.vip])
+            .ip(&[
+                "route", "replace", &wire.vnet, "dev", "lo", "metric", "4096", "src", &wire.vip,
+            ])
             .await?;
         let pairs = |from_virtual: bool| {
             wire.peers
                 .iter()
                 .map(|(vip, real)| {
-                    if from_virtual { format!("{vip} : {real}") } else { format!("{real} : {vip}") }
+                    if from_virtual {
+                        format!("{vip} : {real}")
+                    } else {
+                        format!("{real} : {vip}")
+                    }
                 })
                 .collect::<Vec<_>>()
                 .join(", ")
         };
         let elements = |pairs: String| {
-            if pairs.is_empty() { String::new() } else { format!("elements = {{ {pairs} }}") }
+            if pairs.is_empty() {
+                String::new()
+            } else {
+                format!("elements = {{ {pairs} }}")
+            }
         };
         // One transaction: no packet is ever rewritten with half of the old maps and half of the new.
         service
@@ -422,11 +481,21 @@ impl Member for Api {
         state.vip = wire.vip;
         state.real = wire.real;
         state.peers = wire.peers.into_iter().collect();
-        Ok(Response::new(WireAnswer { was_held, holder: held_by, restored: None }))
+        Ok(Response::new(WireAnswer {
+            was_held,
+            holder: held_by,
+            restored: None,
+        }))
     }
 
     async fn hold(&self, request: Request<HoldRequest>) -> Result<Response<HoldAnswer>, Status> {
-        let HoldRequest { lease_ms: lease, holder, vnet, mut reals, channels } = request.into_inner();
+        let HoldRequest {
+            lease_ms: lease,
+            holder,
+            vnet,
+            mut reals,
+            channels,
+        } = request.into_inner();
         let service = &self.0;
         let mut state = service.state.lock().await;
         if vnet.is_empty() || holder.is_empty() {
@@ -443,22 +512,23 @@ impl Member for Api {
             if state.vnet != vnet || reals != expected {
                 return Err(failed("member topology has changed"));
             }
-            if !state.holder.is_empty() || relay.held()?
-                || state.ended.as_ref().is_some_and(|(who,_)| who == &holder)
+            if !state.holder.is_empty()
+                || relay.held()?
+                || state.ended.as_ref().is_some_and(|(who, _)| who == &holder)
             {
                 return Err(Status::failed_precondition("already held or stale hold"));
             }
             relay.hold()?
         } else {
-        // Not when the holder is not known, after this program was started again: then there is no
-        // one to ask, and the one who held will find that its hold was broken.
-        if service.held().await && !state.holder.is_empty() && state.holder != holder {
-            return Err(Status::failed_precondition(format!(
-                "this member is held by {} already",
-                state.holder
-            )));
-        }
-        service.hold(&vnet, reals.iter()).await?;
+            // Not when the holder is not known, after this program was started again: then there is no
+            // one to ask, and the one who held will find that its hold was broken.
+            if service.held().await && !state.holder.is_empty() && state.holder != holder {
+                return Err(Status::failed_precondition(format!(
+                    "this member is held by {} already",
+                    state.holder
+                )));
+            }
+            service.hold(&vnet, reals.iter()).await?;
             HoldAnswer::default()
         };
         state.turn += 1;
@@ -473,7 +543,9 @@ impl Member for Api {
                 let mut state = service.state.lock().await;
                 // Only if nothing happened to the hold meanwhile: not let go, not taken again,
                 // and the machine not started from a point, where the hold is the fork's to end.
-                if state.turn != turn || !state.source_hold { return; }
+                if state.turn != turn || !state.source_hold {
+                    return;
+                }
                 let released = match &state.relay {
                     Some(relay) => relay.open(None, true).is_ok(),
                     None => service.release().await.is_ok(),
@@ -493,8 +565,13 @@ impl Member for Api {
         if !state.source_hold || req.holder != state.holder {
             return Err(Status::failed_precondition("no matching hold"));
         }
-        let relay = state.relay.as_ref().ok_or_else(|| failed("missing relay"))?;
-        Ok(Response::new(FenceAnswer { book: Some(relay.fence(&req)?) }))
+        let relay = state
+            .relay
+            .as_ref()
+            .ok_or_else(|| failed("missing relay"))?;
+        Ok(Response::new(FenceAnswer {
+            book: Some(relay.fence(&req)?),
+        }))
     }
 
     async fn release(
@@ -508,7 +585,9 @@ impl Member for Api {
             && !holder.is_empty()
             && *whose == holder
         {
-            return Ok(Response::new(ReleaseAnswer { was_held: *was_held }));
+            return Ok(Response::new(ReleaseAnswer {
+                was_held: *was_held,
+            }));
         }
         if !holder.is_empty() && !state.holder.is_empty() && state.holder != holder {
             return Ok(Response::new(ReleaseAnswer { was_held: false }));
@@ -532,10 +611,16 @@ impl Member for Api {
         let service = &self.0;
         let state = service.state.lock().await;
         Ok(Response::new(StatusAnswer {
-            held: match &state.relay { Some(r) => r.held()?, None => service.held().await },
+            held: match &state.relay {
+                Some(r) => r.held()?,
+                None => service.held().await,
+            },
             forked: match &state.relay {
                 Some(r) => !r.same_machine(),
-                None => state.woke.as_ref().is_some_and(|woke| woke.wired_by.is_none()),
+                None => state
+                    .woke
+                    .as_ref()
+                    .is_some_and(|woke| woke.wired_by.is_none()),
             },
             vnet: state.vnet.clone(),
             vip: state.vip.clone(),
@@ -579,8 +664,16 @@ impl Guest for Api {
             }
             state.turn += 1;
             let held = service.held().await;
-            let by = if held { state.holder.clone() } else { String::new() };
-            state.woke = Some(Woke { held, by, wired_by: None });
+            let by = if held {
+                state.holder.clone()
+            } else {
+                String::new()
+            };
+            state.woke = Some(Woke {
+                held,
+                by,
+                wired_by: None,
+            });
             if !state.vnet.is_empty() {
                 service.hold(&state.vnet, state.peers.values()).await?;
             }
@@ -625,14 +718,22 @@ mod tests {
 
     #[test]
     fn a_caller_that_asks_again_is_told_the_same() {
-        let mut woke = Woke { held: true, by: "cut".to_owned(), wired_by: None };
+        let mut woke = Woke {
+            held: true,
+            by: "cut".to_owned(),
+            wired_by: None,
+        };
         assert_eq!(woke.answer("fork"), Some((true, "cut".to_owned())));
         assert_eq!(woke.answer("fork"), Some((true, "cut".to_owned())));
     }
 
     #[test]
     fn what_a_machine_was_copied_from_does_not_answer_for_it() {
-        let mut woke = Woke { held: true, by: "cut".to_owned(), wired_by: Some("fork".to_owned()) };
+        let mut woke = Woke {
+            held: true,
+            by: "cut".to_owned(),
+            wired_by: Some("fork".to_owned()),
+        };
         assert_eq!(woke.answer("fork of the fork"), None);
     }
 }

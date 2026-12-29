@@ -84,6 +84,8 @@ def check(folder):
         require(record['id']==w['id'],'different test cut')
         a,b = relays(record,True,epoch)
         require((a['pending'],a['queued'],b['delivered'])==(pending,tail,8),'wrong held frontier')
+    digest = bytes(a['tail_digest'])
+    require(len(digest)==32 and any(digest),'missing local tail digest')
 
     seen = set()
     live_addresses = set()
@@ -103,6 +105,7 @@ def check(folder):
             require(before['id']==w['id'], 'wrong point group')
             a,b = relays(before,True,branch)
             require((a['pending'],a['queued'],b['delivered'])==(28,8,8),'different restored channels')
+            require(bytes(a['tail_digest'])==digest,'different tail at restore')
             live_addresses.update(s['real'] for s in info['status'])
         for name in ('sender','receiver'):
             require(info[name]['generation']==('0 booted' if role=='original' else '1 carried'),

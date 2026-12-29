@@ -15,7 +15,10 @@ impl Search {
     /// A row whose first cut was found good and whose last was found bad. `None` when the row is
     /// too short to have both.
     pub fn of(len: usize) -> Option<Self> {
-        (len >= 2).then(|| Self { good: 0, bad: len - 1 })
+        (len >= 2).then(|| Self {
+            good: 0,
+            bad: len - 1,
+        })
     }
 
     /// The cut to look at next, or `None` when the last good one and the first bad one are
@@ -27,7 +30,11 @@ impl Search {
     /// Takes in what looking at a cut found.
     pub fn found(&mut self, nth: usize, is_good: bool) {
         debug_assert!(self.good < nth && nth < self.bad);
-        if is_good { self.good = nth } else { self.bad = nth }
+        if is_good {
+            self.good = nth
+        } else {
+            self.bad = nth
+        }
     }
 
     pub fn last_good(&self) -> usize {
@@ -55,7 +62,10 @@ mod tests {
                 }
                 assert_eq!(search.first_bad(), first_bad);
                 assert_eq!(search.last_good(), first_bad - 1);
-                assert!(looks <= (len - 1).ilog2() + 1, "{looks} looks at {len} cuts");
+                assert!(
+                    looks <= (len - 1).ilog2() + 1,
+                    "{looks} looks at {len} cuts"
+                );
             }
         }
     }

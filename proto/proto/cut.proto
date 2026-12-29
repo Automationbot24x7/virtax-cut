@@ -143,4 +143,6 @@ message RelayStats {
   uint64 retries = 9;
   uint64 out_of_order = 10;
   uint64 queued = 11;
+  // Local sends after the fence, outside the immutable point labels.
+  bytes tail_digest = 12;
 }

@@ -70,7 +70,9 @@ fn observations(nodes: &[Node], mark: &str) -> Option<BTreeMap<String, Gaps>> {
     for (src, dst) in book.keys() {
         let sender = nodes.iter().find(|n| n.node == *src)?;
         let gaps = sender.probe.links.get(&dst.to_string())?;
-        if gaps.samples == 0 { return None; }
+        if gaps.samples == 0 {
+            return None;
+        }
         result.insert(format!("n{src}->n{dst}"), gaps.clone());
     }
     Some(result)
@@ -79,12 +81,17 @@ fn observations(nodes: &[Node], mark: &str) -> Option<BTreeMap<String, Gaps>> {
 /// Start a fresh measurement window before each round. See at least two
 /// acknowledgements per link before the first hold request.
 pub async fn arm(client: &Client, env: &Env, mark: &str) -> Result<()> {
-    try_join_all(env.members.iter().map(|m| {
-        vx::put(client, &m.machine, "/cut/run/probe", mark.as_bytes(), 0o644)
-    })).await?;
+    try_join_all(
+        env.members
+            .iter()
+            .map(|m| vx::put(client, &m.machine, "/cut/run/probe", mark.as_bytes(), 0o644)),
+    )
+    .await?;
     let at = std::time::Instant::now();
     loop {
-        if observations(&read(client, env).await?, mark).is_some() { return Ok(()); }
+        if observations(&read(client, env).await?, mark).is_some() {
+            return Ok(());
+        }
         if at.elapsed() > Duration::from_secs(15) {
             bail!("not all links carried acknowledgements before the round");
         }
@@ -221,11 +228,15 @@ fn acked(nodes: &[Node]) -> Option<Acks> {
     let mut book = BTreeMap::new();
     for node in nodes {
         if !(1..=count).contains(&node.node)
-            || node.out.len() != nodes.len() - 1 || node.inn.len() != nodes.len() - 1 {
+            || node.out.len() != nodes.len() - 1
+            || node.inn.len() != nodes.len() - 1
+        {
             return None;
         }
         for peer in 1..=count {
-            if peer == node.node { continue; }
+            if peer == node.node {
+                continue;
+            }
             let sent = node.out.get(&peer.to_string())?;
             node.inn.get(&peer.to_string())?;
             if sent.acked > sent.n || book.insert((node.node, peer), sent.acked).is_some() {
@@ -237,9 +248,13 @@ fn acked(nodes: &[Node]) -> Option<Acks> {
 }
 
 fn progressed(first: &Option<Acks>, nodes: &[Node]) -> bool {
-    let (Some(first), Some(now)) = (first, acked(nodes)) else { return false };
+    let (Some(first), Some(now)) = (first, acked(nodes)) else {
+        return false;
+    };
     first.len() == now.len()
-        && first.iter().all(|(link, old)| now.get(link).is_some_and(|new| new > old))
+        && first
+            .iter()
+            .all(|(link, old)| now.get(link).is_some_and(|new| new > old))
 }
 
 /// How long until every connection of the ledger has carried something again: the time a hold
@@ -302,9 +317,12 @@ fn settled(nodes: &[Node]) -> bool {
 /// The nodes are left stopped: [`run`] starts them again.
 pub async fn audit(client: &Client, env: &Env) -> Result<Audit> {
     let stop = format!("stop-{}", env::new_id()?);
-    try_join_all(env.members.iter().map(|member| {
-        vx::put(client, &member.machine, "/cut/ctl", stop.as_bytes(), 0o644)
-    })).await?;
+    try_join_all(
+        env.members
+            .iter()
+            .map(|member| vx::put(client, &member.machine, "/cut/ctl", stop.as_bytes(), 0o644)),
+    )
+    .await?;
     let stopped = |nodes: &[Node]| nodes.iter().all(|n| n.control == stop);
     let mut nodes = read(client, env).await?;
     let mut is_settled = stopped(&nodes) && settled(&nodes);
@@ -317,7 +335,9 @@ pub async fn audit(client: &Client, env: &Env) -> Result<Audit> {
         nodes = read(client, env).await?;
         is_settled = stopped(&nodes) && settled(&nodes);
     }
-    if !stopped(&nodes) { bail!("not every ledger member acknowledged this stop request"); }
+    if !stopped(&nodes) {
+        bail!("not every ledger member acknowledged this stop request");
+    }
     judge(&nodes, is_settled)
 }
 
@@ -374,7 +394,10 @@ fn judge(nodes: &[Node], is_settled: bool) -> Result<Audit> {
         let expected = START + node.inn.values().map(|s| s.total).sum::<i64>()
             - node.out.values().map(|s| s.total).sum::<i64>();
         if node.balance != expected {
-            errors.push(format!("n{}: balance {}, local books imply {expected}", node.node, node.balance));
+            errors.push(format!(
+                "n{}: balance {}, local books imply {expected}",
+                node.node, node.balance
+            ));
         }
     }
     let idle = idle(nodes);
@@ -413,10 +436,27 @@ mod tests {
                     balance: START,
                     out: others
                         .clone()
-                        .map(|peer| (peer.to_string(), Sent { n: each, total: worth, acked: each }))
+                        .map(|peer| {
+                            (
+                                peer.to_string(),
+                                Sent {
+                                    n: each,
+                                    total: worth,
+                                    acked: each,
+                                },
+                            )
+                        })
                         .collect(),
                     inn: others
-                        .map(|peer| (peer.to_string(), Received { n: each, total: worth }))
+                        .map(|peer| {
+                            (
+                                peer.to_string(),
+                                Received {
+                                    n: each,
+                                    total: worth,
+                                },
+                            )
+                        })
                         .collect(),
                     errors: Vec::new(),
                     accepted: 2,
@@ -433,7 +473,13 @@ mod tests {
         for n in &mut nodes {
             n.probe.id = "round".into();
             for peer in n.out.keys() {
-                n.probe.links.insert(peer.clone(), Gaps { samples: 1, ..Gaps::default() });
+                n.probe.links.insert(
+                    peer.clone(),
+                    Gaps {
+                        samples: 1,
+                        ..Gaps::default()
+                    },
+                );
             }
         }
         assert_eq!(observations(&nodes, "round").unwrap().len(), 6);
@@ -557,7 +603,9 @@ mod tests {
     #[test]
     fn a_node_that_reported_an_error_fails_the_audit() {
         let mut nodes = sound(500);
-        nodes[0].errors.push("in from 2: ConnectionResetError".to_owned());
+        nodes[0]
+            .errors
+            .push("in from 2: ConnectionResetError".to_owned());
         assert!(!judge(&nodes, true).unwrap().ok);
     }
 

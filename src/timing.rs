@@ -11,5 +11,8 @@ pub fn mark(what: &str, member: &str) {
     }) else {
         return;
     };
-    eprintln!("cut-trace\t{}\t{what}\t{member}", start.elapsed().as_micros());
+    eprintln!(
+        "cut-trace\t{}\t{what}\t{member}",
+        start.elapsed().as_micros()
+    );
 }

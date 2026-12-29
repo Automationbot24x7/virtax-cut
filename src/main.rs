@@ -69,7 +69,11 @@ async fn reach(client: &Client, name: &str, asked: Reach) -> Result<Via> {
     if env::load_env(client, name).await.is_ok() {
         bail!("there is an environment {name} already");
     }
-    let has_service = client.guest_services().get(cut_proto::SERVICE).await.is_ok();
+    let has_service = client
+        .guest_services()
+        .get(cut_proto::SERVICE)
+        .await
+        .is_ok();
     Ok(match asked {
         Reach::Exec => Via::Exec,
         Reach::Service | Reach::Channel if !has_service => bail!(
@@ -313,7 +317,11 @@ impl Check {
                     .await
                     .map_err(|error| anyhow::anyhow!("running {program}: {error}"))?;
                 let printed = String::from_utf8_lossy(&out.stdout);
-                let last = printed.lines().rev().find(|line| !line.trim().is_empty()).unwrap_or("");
+                let last = printed
+                    .lines()
+                    .rev()
+                    .find(|line| !line.trim().is_empty())
+                    .unwrap_or("");
                 Ok(Verdict {
                     ok: out.status.success(),
                     said: last.chars().take(90).collect(),
@@ -348,7 +356,11 @@ async fn look(
 async fn bisect(client: &Client, env: &env::Env, run_ms: u64, check: Check) -> Result<()> {
     let cuts = env::cuts_of(client, &env.name).await?;
     let Some(mut search) = bisect::Search::of(cuts.len()) else {
-        bail!("{} has {} cuts, and a search needs two or more", env.name, cuts.len());
+        bail!(
+            "{} has {} cuts, and a search needs two or more",
+            env.name,
+            cuts.len()
+        );
     };
     println!(
         "{} cuts of {}, from {} to {} UTC",
@@ -407,7 +419,13 @@ fn a_silent_original_invalidates_a_live_fork_result() {
 /// Captures an environment, forks the cut, lets the fork run and checks it, `rounds` times over,
 /// and leaves nothing behind.
 async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) -> Result<()> {
-    let Rounds { rounds, mode, gap_ms, run_ms, out } = rounds;
+    let Rounds {
+        rounds,
+        mode,
+        gap_ms,
+        run_ms,
+        out,
+    } = rounds;
     let how: How = mode.into();
     if matches!(check, Check::Ledger) {
         // An audit without --resume leaves the transfers stopped, and a still ledger is sound
@@ -427,7 +445,9 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
         timing::mark("original-probed", "-");
         let original_ack_gaps = if matches!(check, Check::Ledger) {
             Some(ledger::gaps(client, env, &mark).await?)
-        } else { None };
+        } else {
+            None
+        };
         // Use the public restore path, including deserialization of the stored labels.
         let cut = env::load_cut(client, &cut.id).await?;
         let name = format!("job-{PROOF}-{}-{round}", cut.id);
@@ -454,7 +474,9 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
         let (mut verdict, fork_talk_ms) = (verdict?, fork_talk_ms?);
         if matches!(check, Check::Ledger) && verdict.ok && !ledger_alive(talk_ms, fork_talk_ms) {
             verdict.ok = false;
-            verdict.said.push_str("  a connection of the original or fork stayed silent");
+            verdict
+                .said
+                .push_str("  a connection of the original or fork stayed silent");
         }
         let talk = match (talk_ms, fork_talk_ms) {
             (Some(original), Some(fork)) => format!("talking after {original:>4}/{fork:<4} ms  "),
@@ -522,17 +544,34 @@ async fn main() -> Result<()> {
         }
         Command::Inspect { cut } => {
             let cut = env::load_cut(&client, &cut).await?;
-            println!("{}", serde_json::to_string_pretty(&channels::inspect(&cut)?)?);
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&channels::inspect(&cut)?)?
+            );
         }
         Command::Stats { env } => {
             let env = env::load_env(&client, &env).await?;
-            println!("{}", serde_json::to_string_pretty(&channels::stats(&client, &env).await?)?);
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&channels::stats(&client, &env).await?)?
+            );
         }
-        Command::Capture { env, mode, gap_ms, lease_ms, while_held, after_fence } => {
+        Command::Capture {
+            env,
+            mode,
+            gap_ms,
+            lease_ms,
+            while_held,
+            after_fence,
+        } => {
             let env = env::load_env(&client, &env).await?;
             let gap = Duration::from_millis(gap_ms);
-            let hooks = env::CaptureHooks { held: while_held.as_deref(), fenced: after_fence.as_deref() };
-            let (cut, times) = env::capture_with(&client, &env, mode.into(), gap, lease_ms, None, hooks).await?;
+            let hooks = env::CaptureHooks {
+                held: while_held.as_deref(),
+                fenced: after_fence.as_deref(),
+            };
+            let (cut, times) =
+                env::capture_with(&client, &env, mode.into(), gap, lease_ms, None, hooks).await?;
             println!(
                 "cut {} of {}: {} points; held {} ms, captured in {} ms, let go in {} ms, stored and sealed in {} ms",
                 cut.id,
@@ -544,9 +583,15 @@ async fn main() -> Result<()> {
                 times.seal_ms
             );
         }
-        Command::Fork { cut, name, anyway, before_release } => {
+        Command::Fork {
+            cut,
+            name,
+            anyway,
+            before_release,
+        } => {
             let cut = env::load_cut(&client, &cut).await?;
-            let (env, started, wired) = env::fork_with(&client, &cut, &name, anyway, before_release.as_deref()).await?;
+            let (env, started, wired) =
+                env::fork_with(&client, &cut, &name, anyway, before_release.as_deref()).await?;
             println!(
                 "environment {name}: {} machines from cut {} of {} (taken by {}), started in {started} ms, addresses set in {wired} ms",
                 env.members.len(),
@@ -555,7 +600,10 @@ async fn main() -> Result<()> {
                 cut.how
             );
             for member in &env.members {
-                println!("  {} {} at {} as {}", member.name, member.machine, member.real, member.vip);
+                println!(
+                    "  {} {} at {} as {}",
+                    member.name, member.machine, member.real, member.vip
+                );
             }
         }
         Command::Destroy { env } => {
@@ -590,10 +638,18 @@ async fn main() -> Result<()> {
                 via.word()
             );
             for member in &env.members {
-                println!("  {} {} at {} as {}", member.name, member.machine, member.real, member.vip);
+                println!(
+                    "  {} {} at {} as {}",
+                    member.name, member.machine, member.real, member.vip
+                );
             }
         }
-        Command::Ledger(Ledger::Up { name, nodes, via, memory_mib }) => {
+        Command::Ledger(Ledger::Up {
+            name,
+            nodes,
+            via,
+            memory_mib,
+        }) => {
             let via = reach(&client, &name, via).await?;
             let at = Instant::now();
             let env = ledger::up(&client, &name, nodes, via, memory_mib).await?;
@@ -603,7 +659,10 @@ async fn main() -> Result<()> {
                 via.word()
             );
             for member in &env.members {
-                println!("  {} {} at {} as {}", member.name, member.machine, member.real, member.vip);
+                println!(
+                    "  {} {} at {} as {}",
+                    member.name, member.machine, member.real, member.vip
+                );
             }
         }
         Command::Ledger(Ledger::Audit { env, resume }) => {
@@ -627,7 +686,12 @@ async fn main() -> Result<()> {
             let env = env::load_env(&client, &env).await?;
             prove(&client, &env, rounds, Check::Command(check)).await?;
         }
-        Command::Keep { env, every_s, take, newest } => {
+        Command::Keep {
+            env,
+            every_s,
+            take,
+            newest,
+        } => {
             let env = env::load_env(&client, &env).await?;
             let mut every = tokio::time::interval(Duration::from_secs(every_s.max(1)));
             every.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
@@ -661,11 +725,17 @@ async fn main() -> Result<()> {
         Command::Ledger(Ledger::Fault { env, node }) => {
             let env = env::load_env(&client, &env).await?;
             ledger::fault(&client, &env, &node).await?;
-            println!("{node} adds one more than it is sent from {} UTC on", env::clock(env::now_ms()));
+            println!(
+                "{node} adds one more than it is sent from {} UTC on",
+                env::clock(env::now_ms())
+            );
         }
         Command::Members { env } => {
             for member in env::load_env(&client, &env).await?.members {
-                println!("{} {} {} {}", member.name, member.machine, member.vip, member.real);
+                println!(
+                    "{} {} {} {}",
+                    member.name, member.machine, member.vip, member.real
+                );
             }
         }
     }

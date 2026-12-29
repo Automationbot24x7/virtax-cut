@@ -12,7 +12,9 @@ from check_parcels import check
 
 def run(src):
     check(src)
+    source = json.loads((src/'input.json').read_text())['source']
     cases = [
+        (source+'-a-restore',lambda s:next(m for m in s['status'] if m['member']=='sender')['relay'].update(tail_digest=[0]*32)),
         ('A',lambda s:s['receiver']['rows'].pop()),
         ('B',lambda s:s['receiver']['rows'].reverse()),
         ('C',lambda s:s['receiver']['rows'].extend(s['receiver']['rows'][:1])),

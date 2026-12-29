@@ -89,7 +89,9 @@ pub async fn state_file(client: &Client, machine: &MachineId, path: &str) -> Res
         }
         bail!("incomplete state file in {machine}")
     };
-    tokio::time::timeout(ANSWER_WITHIN, read).await.context("reading state file")?
+    tokio::time::timeout(ANSWER_WITHIN, read)
+        .await
+        .context("reading state file")?
 }
 
 /// The address virtax gave the machine's first net, and that net's name.
@@ -128,7 +130,11 @@ where
         let once = async {
             let mut answers = client
                 .machine(machine)
-                .call(cut_proto::SERVICE, method.as_str(), tokio_stream::once(bytes.clone()))
+                .call(
+                    cut_proto::SERVICE,
+                    method.as_str(),
+                    tokio_stream::once(bytes.clone()),
+                )
                 .await?;
             let answer = answers
                 .next()

@@ -6,18 +6,22 @@ use std::{collections::BTreeMap, net::Ipv4Addr};
 const A: Ipv4Addr = Ipv4Addr::new(10, 200, 0, 1);
 const B: Ipv4Addr = Ipv4Addr::new(10, 200, 0, 2);
 const OWNER: &str = "aa4434411753321333eebc1a000010ae";
-fn real(n: u8, ip: Ipv4Addr) -> Ipv4Addr { Ipv4Addr::new(10, 7, n, ip.octets()[3]) }
-fn route(n: u8, ip: Ipv4Addr) -> BTreeMap<Ipv4Addr, Ipv4Addr> { [(ip, real(n,ip))].into() }
+fn real(n: u8, ip: Ipv4Addr) -> Ipv4Addr {
+    Ipv4Addr::new(10, 7, n, ip.octets()[3])
+}
+fn route(n: u8, ip: Ipv4Addr) -> BTreeMap<Ipv4Addr, Ipv4Addr> {
+    [(ip, real(n, ip))].into()
+}
 fn pair() -> (Engine, Engine) {
-    let mut a = Engine::new(A, 1, &route(1,B)).unwrap();
-    let mut b = Engine::new(B, 1, &route(1,A)).unwrap();
+    let mut a = Engine::new(A, 1, &route(1, B)).unwrap();
+    let mut b = Engine::new(B, 1, &route(1, A)).unwrap();
     a.open().unwrap();
     b.open().unwrap();
-    (a,b)
+    (a, b)
 }
 fn ip(i: u8) -> Vec<u8> {
     let mut packet;
-    if i % 2 == 0 {
+    if i.is_multiple_of(2) {
         packet = vec![0; 40];
         packet[0] = 0x60;
         packet[5] = 1;
@@ -35,75 +39,97 @@ fn ip(i: u8) -> Vec<u8> {
 }
 fn fly(e: &mut Engine, dest: Ipv4Addr) -> Vec<Vec<u8>> {
     let mut frames = Vec::new();
-    e.flush(|d,bytes| { assert_eq!(d,dest); frames.push(bytes.to_vec()); true });
+    e.flush(|d, bytes| {
+        assert_eq!(d, dest);
+        frames.push(bytes.to_vec());
+        true
+    });
     frames
 }
 fn fence(remote: HoldAnswer) -> FenceRequest {
     let mut receipts = remote.receipts;
     receipts[0].peer = remote.member;
-    FenceRequest { epoch: remote.epoch, receipts, holder: OWNER.into() }
+    FenceRequest {
+        epoch: remote.epoch,
+        receipts,
+        holder: OWNER.into(),
+    }
 }
 
 #[test]
 fn two_images_replay_unacked_prefix_missing_suffix_and_local_tail() {
     let (mut a, mut b) = pair();
     // First delivered, second lost in flight. The ACK is lost too.
-    for i in 1..=2 { a.from_tun(&ip(i)).unwrap(); }
-    let old = fly(&mut a, real(1,B));
-    b.receive(real(1,A), &old[0], |_| Ok(())).unwrap();
+    for i in 1..=2 {
+        a.admit(&ip(i)).unwrap();
+    }
+    let old = fly(&mut a, real(1, B));
+    b.receive(real(1, A), &old[0], |_| Ok(())).unwrap();
     let ah = a.freeze().unwrap();
     let bh = b.freeze().unwrap();
-    b.receive(real(1,A), &old[1], |_| panic!()).unwrap();
-    a.from_tun(&ip(3)).unwrap();
-    assert!(fly(&mut a,real(1,B)).is_empty());
+    b.receive(real(1, A), &old[1], |_| panic!()).unwrap();
+    a.admit(&ip(3)).unwrap();
+    assert!(fly(&mut a, real(1, B)).is_empty());
     let ab = a.fence(&fence(bh)).unwrap();
     let bb = b.fence(&fence(ah)).unwrap();
     verify(&[ab.clone(), bb.clone()], OWNER).unwrap();
     let edge = &ab.edges[0];
-    assert_eq!((edge.trimmed,edge.received_by_peer,edge.transmitted,edge.issued),(0,1,2,3));
-    a.from_tun(&ip(4)).unwrap();
+    assert_eq!(
+        (
+            edge.trimmed,
+            edge.received_by_peer,
+            edge.transmitted,
+            edge.issued
+        ),
+        (0, 1, 2, 3)
+    );
+    a.admit(&ip(4)).unwrap();
     assert_eq!(a.report().queued, 1);
 
     for n in [1u8, 2, 3] {
-        let (mut a,mut b) = (a.clone(),b.clone());
+        let (mut a, mut b) = (a.clone(), b.clone());
         assert_eq!(a.check_image(OWNER).unwrap(), ab);
         assert_eq!(b.check_image(OWNER).unwrap(), bb);
         if n != 1 {
-            a.remap(n.into(),&route(n,B)).unwrap();
-            b.remap(n.into(),&route(n,A)).unwrap();
+            a.remap(n.into(), &route(n, B)).unwrap();
+            b.remap(n.into(), &route(n, A)).unwrap();
         }
         a.open().unwrap();
         b.open().unwrap();
-        let frames = fly(&mut a, real(n,B));
+        let frames = fly(&mut a, real(n, B));
         let mut received = vec![];
         if n != 1 {
             // Even an address reused by the new branch can't smuggle
             // an old epoch into the receiver's kernel.
-            b.receive(real(n,A), &old[1], |_| panic!()).unwrap();
+            b.receive(real(n, A), &old[1], |_| panic!()).unwrap();
             assert_eq!(b.report().rejected, 1);
         }
-        for i in [0,2,1,1,2,3] {
-            b.receive(real(n,A), &frames[i], |bytes| {received.push(bytes.to_vec()); Ok(())}).unwrap();
+        for i in [0, 2, 1, 1, 2, 3] {
+            b.receive(real(n, A), &frames[i], |bytes| {
+                received.push(bytes.to_vec());
+                Ok(())
+            })
+            .unwrap();
         }
-        assert_eq!(received, [ip(2),ip(3),ip(4)]);
+        assert_eq!(received, [ip(2), ip(3), ip(4)]);
         assert_eq!(a.report().replayed, 4);
         assert_eq!(b.report().duplicates, 2);
         assert_eq!(b.report().out_of_order, 1);
-        let ack = fly(&mut b,real(n,A));
-        a.receive(real(n,B), &ack[0], |_| panic!()).unwrap();
+        let ack = fly(&mut b, real(n, A));
+        a.receive(real(n, B), &ack[0], |_| panic!()).unwrap();
         assert_eq!(a.queued(), 0);
     }
 }
 
 #[test]
 fn no_false_witness_on_failure() {
-    let (mut a,mut b) = pair();
-    a.from_tun(&ip(1)).unwrap();
-    let packet = fly(&mut a,real(1,B)).pop().unwrap();
-    assert!(b.receive(real(1,A), &packet, |_| Err("full")).is_err());
+    let (mut a, mut b) = pair();
+    a.admit(&ip(1)).unwrap();
+    let packet = fly(&mut a, real(1, B)).pop().unwrap();
+    assert!(b.receive(real(1, A), &packet, |_| Err("full")).is_err());
     let bh = b.freeze().unwrap();
     assert_eq!(bh.receipts[0].received, 0);
-    assert!(a.remap(2,&route(2,B)).is_err());
+    assert!(a.remap(2, &route(2, B)).is_err());
     a.freeze().unwrap();
     let req = fence(bh);
     let mut bad = req.clone();
@@ -122,15 +148,17 @@ fn bounded_even_after_fence() {
     let (mut a, mut b) = pair();
     a.freeze().unwrap();
     a.fence(&fence(b.freeze().unwrap())).unwrap();
-    for _ in 0..MAX_PACKETS { a.from_tun(&ip(1)).unwrap(); }
+    for _ in 0..MAX_PACKETS {
+        a.admit(&ip(1)).unwrap();
+    }
     assert!(!a.can_read());
-    assert!(a.from_tun(&ip(1)).is_err());
+    assert!(a.admit(&ip(1)).is_err());
     assert_eq!(a.queued(), MAX_PACKETS);
 }
 
 #[test]
 fn never_open_a_faulted_branch() {
-    let (mut a,_) = pair();
+    let (mut a, _) = pair();
     a.freeze().unwrap();
     a.record_failure("failed before commit");
     assert!(a.open().is_err());

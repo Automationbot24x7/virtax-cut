@@ -9,18 +9,26 @@ fn make_link() -> (Link, Link) {
     let (mut tx, mut rx) = (Link::default(), Link::default());
     for n in 1..=4 {
         tx.push(&[n]).unwrap();
-        if n <= 3 { tx.sent(n as u64).unwrap(); }
+        if n <= 3 {
+            tx.sent(n as u64).unwrap();
+        }
         if n <= 2 {
             rx.accept(n as u64, &[n], || Ok(())).unwrap();
-            if n == 1 { tx.acknowledge(rx.prefix()).unwrap(); }
+            if n == 1 {
+                tx.acknowledge(rx.prefix()).unwrap();
+            }
         }
     }
     (tx, rx)
 }
 
 fn book(own: &str, other: &str, a: &Link, b: &Link) -> Book {
-    Book { holder: ID.into(), epoch: EPOCH.into(), member: own.into(),
-           edges: vec![a.edge(&b.receipt(other.into())).unwrap()] }
+    Book {
+        holder: ID.into(),
+        epoch: EPOCH.into(),
+        member: own.into(),
+        edges: vec![a.edge(&b.receipt(other.into())).unwrap()],
+    }
 }
 
 #[test]
@@ -30,7 +38,10 @@ fn one_already_seen_one_in_flight_one_untransmitted() {
     let ba = book(B, A, &rx, &tx);
     verify(&[ab.clone(), ba.clone()], ID).unwrap();
     let e = &ab.edges[0];
-    assert_eq!((e.trimmed, e.received_by_peer, e.transmitted, e.issued), (1, 2, 3, 4));
+    assert_eq!(
+        (e.trimmed, e.received_by_peer, e.transmitted, e.issued),
+        (1, 2, 3, 4)
+    );
     assert_eq!(tx.retained(), 3);
     for _ in 0..4 {
         let (mut t, mut r) = (tx.clone(), rx.clone());
@@ -38,7 +49,11 @@ fn one_already_seen_one_in_flight_one_untransmitted() {
         for n in [4, 2, 3, 3, 2, 4, 4] {
             t.sent(n).unwrap();
             let bytes = t.packet(n).unwrap();
-            r.accept(n, bytes, || { accepted.push(bytes[0]); Ok(()) }).unwrap();
+            r.accept(n, bytes, || {
+                accepted.push(bytes[0]);
+                Ok(())
+            })
+            .unwrap();
         }
         assert_eq!(accepted, [3, 4]);
         t.acknowledge(r.prefix()).unwrap();
@@ -132,25 +147,36 @@ fn all_short_prefixes_and_ack_delays_reconcile_after_cloning() {
                     for n in 1..=issued {
                         let bytes = n.to_be_bytes();
                         tx.push(&bytes).unwrap();
-                        if n <= sent { tx.sent(n).unwrap(); }
+                        if n <= sent {
+                            tx.sent(n).unwrap();
+                        }
                         if n <= seen {
                             rx.accept(n, &bytes, || Ok(())).unwrap();
-                            if n == trimmed { tx.acknowledge(rx.prefix()).unwrap(); }
+                            if n == trimmed {
+                                tx.acknowledge(rx.prefix()).unwrap();
+                            }
                         }
                     }
                     let e = tx.edge(&rx.receipt(B.into())).unwrap();
                     assert_eq!(e.issued - e.received_by_peer, issued - seen);
                     for tail in 0..=2 {
                         let (mut t, mut r) = (tx.clone(), rx.clone());
-                        for n in issued+1..=issued+tail { t.push(&n.to_be_bytes()).unwrap(); }
+                        for n in issued + 1..=issued + tail {
+                            t.push(&n.to_be_bytes()).unwrap();
+                        }
                         let mut actual = vec![];
-                        for n in t.base()+1..=t.end() {
+                        for n in t.base() + 1..=t.end() {
                             t.sent(n).unwrap();
                             let bytes = t.packet(n).unwrap();
-                            r.accept(n, bytes, || { actual.push(n); Ok(()) }).unwrap();
-                            r.accept(n, bytes, || panic!("duplicate injection")).unwrap();
+                            r.accept(n, bytes, || {
+                                actual.push(n);
+                                Ok(())
+                            })
+                            .unwrap();
+                            r.accept(n, bytes, || panic!("duplicate injection"))
+                                .unwrap();
                         }
-                        assert_eq!(actual, (seen + 1..=issued+tail).collect::<Vec<_>>());
+                        assert_eq!(actual, (seen + 1..=issued + tail).collect::<Vec<_>>());
                         t.acknowledge(r.prefix()).unwrap();
                         assert_eq!(t.retained(), 0);
                     }

@@ -1,0 +1,9 @@
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.181s
+
+OK
+channel d3e06c8632aa941d1aa7eb6bbc75bb82  red first -> red, blue first -> blue. Both adds arrived, visits=1.
+service 55af92e6906b096de8c5ff7a0986ea8c  neither arrived. Both fresh requests reached the cache.
+true
+true

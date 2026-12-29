@@ -1,0 +1,67 @@
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.012s
+
+OK
+vx 0.1.26, built from e16fa162809ef631bdc10aac1d9501f014ade150.
+The cluster runs build 8879778c328afbbf.
+It applies changes by rules 14.
+NAME  IMAGE                              HOOKS
+cut   10.0.2.15:5000/cut-guest:journal1  after-start-from-point
+true
+race-859fcebc: 3 members up in 14 s, reached by channel
+  cache mch_574ad8e67adc85967a17 at 10.64.0.3 as 10.200.0.1
+  red mch_98747d63a880d7f5fc92 at 10.64.0.4 as 10.200.0.2
+  blue mch_44cb5685a788aa85b03f at 10.64.0.2 as 10.200.0.3
+Clients exited. One increment applied. Both seat claims sent before capture.
+cut d3e06c8632aa941d1aa7eb6bbc75bb82 of race-859fcebc: 3 points; held 121 ms, captured in 323 ms, let go in 1413 ms, stored and sealed in 13 ms
+removed race-859fcebc
+No claim processes before capture. No machines before the first fork.
+predicted winner -> delayed client {'red': 'blue', 'blue': 'red'}
+environment race-859fcebc-red: 3 machines from cut d3e06c8632aa941d1aa7eb6bbc75bb82 of race-859fcebc (taken by cut), started in 2633 ms, addresses set in 858 ms
+  blue mch_4560761fb1fb548175d0 at 10.64.0.2 as 10.200.0.3
+  cache mch_b59da069b6aca1356e73 at 10.64.0.4 as 10.200.0.1
+  red mch_4703d3e4047a3fd98462 at 10.64.0.3 as 10.200.0.2
+expected red VERSION 1.6.47
+VALUE seat 0 3
+red
+VALUE visits 0 1
+1
+END STAT cmd_set 3
+environment race-859fcebc-blue: 3 machines from cut d3e06c8632aa941d1aa7eb6bbc75bb82 of race-859fcebc (taken by cut), started in 2668 ms, addresses set in 889 ms
+  blue mch_c71f12239ecbaad471e1 at 10.64.0.7 as 10.200.0.3
+  cache mch_5293c9dbf343b6098d10 at 10.64.0.6 as 10.200.0.1
+  red mch_4cda10329755a9d9eb1a at 10.64.0.5 as 10.200.0.2
+expected blue VERSION 1.6.47
+VALUE seat 0 4
+blue
+VALUE visits 0 1
+1
+END STAT cmd_set 3
+removed race-859fcebc-blue
+removed race-859fcebc-red
+removed the 3 points of cut d3e06c8632aa941d1aa7eb6bbc75bb82
+race-f32f3d8c: 3 members up in 14 s, reached by service
+  cache mch_d17bf80fa79697a84e65 at 10.64.0.4 as 10.200.0.1
+  red mch_792176e23c96d45f779e at 10.64.0.3 as 10.200.0.2
+  blue mch_fea996dd34ab33cb4186 at 10.64.0.2 as 10.200.0.3
+Clients exited. One increment applied. Both seat claims sent before capture.
+cut 55af92e6906b096de8c5ff7a0986ea8c of race-f32f3d8c: 3 points; held 98 ms, captured in 202 ms, let go in 1749 ms, stored and sealed in 11 ms
+removed race-f32f3d8c
+No claim processes before capture. No machines before the first fork.
+predicted winner -> delayed client {'neither': None}
+environment race-f32f3d8c-neither: 3 machines from cut 55af92e6906b096de8c5ff7a0986ea8c of race-f32f3d8c (taken by cut), started in 3024 ms, addresses set in 528 ms
+  blue mch_de3f5a891782b6e148d4 at 10.64.0.2 as 10.200.0.3
+  cache mch_8d12ac57678b6fa2bdca at 10.64.0.3 as 10.200.0.1
+  red mch_6ffc1d7cc030292a5b37 at 10.64.0.4 as 10.200.0.2
+expected neither VERSION 1.6.47
+VALUE visits 0 1
+1
+END STAT cmd_set 1
+removed race-f32f3d8c-neither
+removed the 3 points of cut 55af92e6906b096de8c5ff7a0986ea8c
+Traceback (most recent call last):
+  File "./tools/check_race.py", line 157, in <module>
+    check(folder,args.require_lifecycle)
+                 ^^^^
+NameError: name 'args' is not defined

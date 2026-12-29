@@ -1,0 +1,8 @@
+{
+  "cut": "d3e06c8632aa941d1aa7eb6bbc75bb82",
+  "delays": {
+    "blue": "red",
+    "red": "blue"
+  },
+  "via": "channel"
+}

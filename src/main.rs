@@ -114,6 +114,9 @@ enum Command {
         /// Local test executable to run after all holds, before the journal fence
         #[arg(long)]
         while_held: Option<std::path::PathBuf>,
+        /// Local test executable to run after the packet fence, before snapshots
+        #[arg(long)]
+        after_fence: Option<std::path::PathBuf>,
     },
     /// Start a new environment from a cut, on a network of its own
     Fork {
@@ -188,6 +191,9 @@ enum Ledger {
         name: String,
         #[arg(long, default_value_t = 3)]
         nodes: u32,
+        /// Guest memory per ledger member
+        #[arg(long, default_value_t = 128)]
+        memory_mib: u64,
         /// How cut reaches into the nodes: its guest service when the cluster has it, else by
         /// running nft in them
         #[arg(long, value_enum, default_value = "auto")]
@@ -248,6 +254,7 @@ struct Round {
     fork_talk_ms: Option<u64>,
     fork_to_progress_ms: Option<u64>,
     original_ack_gaps: Option<std::collections::BTreeMap<String, ledger::Gaps>>,
+    witness: serde_json::Value,
     ok: bool,
     audit: serde_json::Value,
 }
@@ -476,6 +483,7 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
             fork_talk_ms,
             fork_to_progress_ms,
             original_ack_gaps,
+            witness: channels::inspect(&cut)?,
             ok: verdict.ok,
             audit: verdict.audit,
         });
@@ -523,10 +531,11 @@ async fn main() -> Result<()> {
             let env = env::load_env(&client, &env).await?;
             println!("{}", serde_json::to_string_pretty(&channels::stats(&client, &env).await?)?);
         }
-        Command::Capture { env, mode, gap_ms, lease_ms, while_held } => {
+        Command::Capture { env, mode, gap_ms, lease_ms, while_held, after_fence } => {
             let env = env::load_env(&client, &env).await?;
             let gap = Duration::from_millis(gap_ms);
-            let (cut, times) = env::capture_with(&client, &env, mode.into(), gap, lease_ms, None, while_held.as_deref()).await?;
+            let hooks = env::CaptureHooks { held: while_held.as_deref(), fenced: after_fence.as_deref() };
+            let (cut, times) = env::capture_with(&client, &env, mode.into(), gap, lease_ms, None, hooks).await?;
             println!(
                 "cut {} of {}: {} points; held {} ms, captured in {} ms, let go in {} ms, stored and sealed in {} ms",
                 cut.id,
@@ -587,10 +596,10 @@ async fn main() -> Result<()> {
                 println!("  {} {} at {} as {}", member.name, member.machine, member.real, member.vip);
             }
         }
-        Command::Ledger(Ledger::Up { name, nodes, via }) => {
+        Command::Ledger(Ledger::Up { name, nodes, via, memory_mib }) => {
             let via = reach(&client, &name, via).await?;
             let at = Instant::now();
-            let env = ledger::up(&client, &name, nodes, via).await?;
+            let env = ledger::up(&client, &name, nodes, via, memory_mib).await?;
             println!(
                 "ledger {name}: {nodes} nodes up in {} s, reached by {}",
                 at.elapsed().as_secs(),

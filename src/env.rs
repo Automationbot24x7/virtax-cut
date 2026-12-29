@@ -563,7 +563,7 @@ async fn wire_all(client: &Client, env: &Env, of_cut: Option<&Cut>, hook: Option
                 .collect::<Result<Vec<Book>>>()?;
             channels::check_fork(parent, &restored)?;
         }
-        if let Some(path) = hook { run_hook(path, &env.name, cut).await?; }
+        if let Some(path) = hook { run_hook(path, &env.name, cut, "restore").await?; }
     }
     let kept =
         try_join_all(env.members.iter().map(|member| release(client, env.via, member, &holder)))
@@ -896,20 +896,27 @@ pub async fn capture(
     lease_ms: u32,
     purpose: Option<&str>,
 ) -> Result<(Cut, CaptureTimes)> {
-    capture_with(client,env,how,gap,lease_ms,purpose,None).await
+    capture_with(client,env,how,gap,lease_ms,purpose,CaptureHooks::default()).await
 }
 
-async fn run_hook(path: &Path, env: &str, cut: &str) -> Result<()> {
+#[derive(Default)]
+pub struct CaptureHooks<'a> {
+    pub held: Option<&'a Path>,
+    pub fenced: Option<&'a Path>,
+}
+
+async fn run_hook(path: &Path, env: &str, cut: &str, phase:&str) -> Result<()> {
     let result = tokio::time::timeout(Duration::from_secs(30), tokio::process::Command::new(path)
-        .env("VX_CUT", std::env::current_exe()?).env("CUT_ID",cut)
+        .env("VX_CUT", std::env::current_exe()?).env("CUT_ID",cut).env("CUT_PHASE",phase)
         .arg(env).kill_on_drop(true).status()).await.context("local test hook timed out")??;
     if !result.success() { bail!("test hook {} returned {result}", path.display()); }
     Ok(())
 }
 
 pub async fn capture_with(client:&Client,env:&Env,how:How,gap:Duration,lease_ms:u32,purpose:Option<&str>,
-                          hook: Option<&Path>) -> Result<(Cut,CaptureTimes)> {
-    if how != How::Cut && (hook.is_some() || env.via == Via::Channel) {
+                          hooks: CaptureHooks<'_>) -> Result<(Cut,CaptureTimes)> {
+    if hooks.fenced.is_some() && env.via != Via::Channel { bail!("--after-fence needs channel mode"); }
+    if how != How::Cut && (hooks.held.is_some() || env.via == Via::Channel) {
         bail!("channel mode and --while-held require a held capture. Use --via service for plain controls");
     }
     mark("capture", "-");
@@ -924,7 +931,7 @@ pub async fn capture_with(client:&Client,env:&Env,how:How,gap:Duration,lease_ms:
     let mut points = Vec::new();
     let mut books = vec![];
     let taken = match how {
-        How::Cut => taking.held(lease_ms, &mut points, &mut books, hook).await,
+        How::Cut => taking.held(lease_ms, &mut points, &mut books, hooks).await,
         How::Naive | How::Burst => taking.in_turn(&mut points).await,
         How::Pause => taking.paused(&mut points).await,
     };
@@ -1094,7 +1101,7 @@ impl Taking<'_> {
 
     /// The way this program is for: hold every member, capture them, let go.
     async fn held(&self, lease_ms: u32, points: &mut Vec<CutPoint>, books: &mut Vec<Book>,
-                  hook: Option<&Path>) -> Result<CaptureTimes> {
+                  hooks: CaptureHooks<'_>) -> Result<CaptureTimes> {
         let (client, env, holder) = (self.client, self.env, self.id);
         let let_go = || join_all(env.members.iter().map(|member| release(client, env.via, member, holder)));
         let mut times = CaptureTimes::default();
@@ -1108,10 +1115,11 @@ impl Taking<'_> {
                 .await;
         let prepared = async {
             let answers = held.into_iter().collect::<Result<Vec<_>>>()?;
-            if let Some(path) = hook { run_hook(path,&env.name,holder).await?; }
+            if let Some(path) = hooks.held { run_hook(path,&env.name,holder,"held").await?; }
             if env.via == Via::Channel {
                 mark("fence","-");
                 *books = channels::fence(client,env,&answers,holder).await?;
+                if let Some(path) = hooks.fenced { run_hook(path,&env.name,holder,"tail").await?; }
             }
             Ok::<_,anyhow::Error>(())
         }.await;

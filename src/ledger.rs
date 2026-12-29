@@ -118,7 +118,7 @@ pub struct Audit {
 
 /// Brings up a ledger of `nodes` machines as the environment `name`, and waits until every
 /// connection has carried a transfer.
-pub async fn up(client: &Client, name: &str, nodes: u32, via: Via) -> Result<Env> {
+pub async fn up(client: &Client, name: &str, nodes: u32, via: Via, memory_mib: u64) -> Result<Env> {
     if !(2..=200).contains(&nodes) {
         bail!("a ledger has 2 to 200 nodes");
     }
@@ -130,7 +130,7 @@ pub async fn up(client: &Client, name: &str, nodes: u32, via: Via) -> Result<Env
                 name: format!("n{node}"),
                 image: IMAGE.to_owned(),
                 cpus: 1,
-                memory_mib: 256,
+                memory_mib,
                 command: ["sh", "-c", WAIT].map(str::to_owned).to_vec(),
                 args: Vec::new(),
                 env: [("NODE", node), ("NODES", nodes)]

@@ -1,0 +1,66 @@
+   Compiling cut v0.1.0
+    Finished `test` profile [unoptimized] target(s) in 9.98s
+     Running unittests src/main.rs
+
+running 21 tests
+test bisect::tests::a_row_of_one_has_no_place_to_find ... ok
+test a_silent_original_invalidates_a_live_fork_result ... FAILED
+test ledger::tests::a_node_that_reported_an_error_fails_the_audit ... ok
+test bisect::tests::every_place_in_every_row_is_found_and_in_few_looks ... ok
+test ledger::tests::a_one_member_ledger_cannot_prove_a_network ... FAILED
+test ledger::tests::a_receiver_ahead_of_its_sender_is_torn ... ok
+test ledger::tests::a_received_link_without_its_sender_fails ... FAILED
+test ledger::tests::a_reconnection_fails_the_audit_even_when_the_money_adds_up ... ok
+test ledger::tests::a_transfer_in_flight_is_not_settled ... ok
+test ledger::tests::books_nobody_wrote_in_prove_nothing ... ok
+test ledger::tests::books_that_did_not_settle_fail_even_if_they_add_up ... ok
+test ledger::tests::empty_link_set_is_not_progress ... FAILED
+test ledger::tests::replacing_a_peer_is_not_progress ... FAILED
+test ledger::tests::sound_books_pass ... ok
+test spec::tests::a_member_that_is_not_there_cannot_be_named ... ok
+test spec::tests::a_range_too_small_for_the_members_is_refused ... ok
+test spec::tests::a_range_that_does_not_start_at_its_first_address_is_refused ... ok
+test spec::tests::a_word_the_file_format_does_not_know_is_refused ... ok
+test spec::tests::addresses_are_filled_in_and_other_braces_left_alone ... ok
+test spec::tests::members_get_the_addresses_of_the_range_in_order ... ok
+test spec::tests::two_members_of_one_name_are_refused ... ok
+
+failures:
+
+---- a_silent_original_invalidates_a_live_fork_result stdout ----
+
+thread 'a_silent_original_invalidates_a_live_fork_result' (5858) panicked at src/main.rs:382:5:
+assertion failed: !ledger_alive(None, Some(5))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ledger::tests::a_one_member_ledger_cannot_prove_a_network stdout ----
+
+thread 'ledger::tests::a_one_member_ledger_cannot_prove_a_network' (5862) panicked at src/ledger.rs:357:9:
+assertion failed: !judge(&[only], true).is_ok_and(|audit| audit.ok)
+
+---- ledger::tests::a_received_link_without_its_sender_fails stdout ----
+
+thread 'ledger::tests::a_received_link_without_its_sender_fails' (5863) panicked at src/ledger.rs:347:9:
+assertion failed: !judge(&now, settled(&now)).is_ok_and(|audit| audit.ok)
+
+---- ledger::tests::empty_link_set_is_not_progress stdout ----
+
+thread 'ledger::tests::empty_link_set_is_not_progress' (5869) panicked at src/ledger.rs:332:9:
+assertion failed: !progressed(&acked(&[]), &[])
+
+---- ledger::tests::replacing_a_peer_is_not_progress stdout ----
+
+thread 'ledger::tests::replacing_a_peer_is_not_progress' (5870) panicked at src/ledger.rs:340:9:
+assertion failed: !progressed(&acked(&sound(10)), &now)
+
+
+failures:
+    a_silent_original_invalidates_a_live_fork_result
+    ledger::tests::a_one_member_ledger_cannot_prove_a_network
+    ledger::tests::a_received_link_without_its_sender_fails
+    ledger::tests::empty_link_set_is_not_progress
+    ledger::tests::replacing_a_peer_is_not_progress
+
+test result: FAILED. 16 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p cut --bin vx-cut`

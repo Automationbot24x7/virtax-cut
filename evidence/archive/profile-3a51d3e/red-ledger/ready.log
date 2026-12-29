@@ -1,0 +1,17 @@
+ledger points-17879-21361: 2 nodes up in 9 s, reached by service
+  n1 mch_43d95a3bc95c33bfc58b at 10.64.0.2 as 10.200.0.1
+  n2 mch_4109231a307ecad6dbef at 10.64.0.3 as 10.200.0.2
+cut bb0de7ad37 of points-17879-21361: 2 points; held 0 ms, captured in 31 ms, let go in 0 ms
+[
+  {
+    "id": "pnt_3547b4b0443fbbec97b3",
+    "ready": false,
+    "done": "yes"
+  },
+  {
+    "id": "pnt_c353e2f00fed6007c93e",
+    "ready": false,
+    "done": "yes"
+  }
+]
+false

@@ -8,7 +8,8 @@ import re
 import shutil
 import sys
 import time
-from parcels import CUT, ROOT, command, guest, nft, save
+from parcels import BLACKHOLE, CUT, NFT, ROOT, command, guest, nft, save
+import shlex
 
 HERE = Path(__file__).resolve()
 CLIENTS = ('red', 'blue')
@@ -28,12 +29,59 @@ def observe(machine, count):
     # Only loopback TCP reads. No second writer and no network probe across the cut.
     for _ in range(60):
         text = guest(machine, 'sh', '-ec',
-                     r"printf 'version\r\nget seat\r\nstats\r\nquit\r\n' | nc -w 2 127.0.0.1 11211")
+                     r"printf 'version\r\nget seat visits\r\nstats\r\nquit\r\n' | nc -w 2 127.0.0.1 11211")
         fields = dict(re.findall(r'^STAT (\w+) (\d+)$', text, re.M))
-        if int(fields['cmd_set']) >= count:
+        if int(fields['cmd_set']) >= 1+count:
             return text
         time.sleep(0.05)
     raise ValueError(f'cache expected {count} commands: {text}')
+
+
+def cache_filter(ids, rule):
+    return command('vx','machine','exec',ids['cache'],'--user','0','--no-terminal','--',
+                   'sh','-ec',NFT+' '+shlex.quote(rule))
+
+
+def inject(ids, channel):
+    # The increment reaches the cache. Keep its receipt away from red.
+    if channel:
+        nft(ids['red'], BLACKHOLE)
+    visit = guest(ids['red'],'python','/tmp/claim.py','visit')
+    for _ in range(50):
+        before = observe(ids['cache'],0)
+        if 'STAT incr_hits 1\n' in before:
+            break
+        time.sleep(0.05)
+    else:
+        raise ValueError('cache never saw the increment')
+    # Lose both adds at cache ingress, after sendto returned successfully.
+    cache_filter(ids, BLACKHOLE if channel else BLACKHOLE.replace('42066','11211'))
+    sent = {k:guest(ids[k], 'python', '/tmp/claim.py', k) for k in CLIENTS}
+    time.sleep(0.35)
+    rec = dict(sent=sent,visit=visit,before=before,
+               partition=cache_filter(ids,'list table inet test_loss'))
+    if channel:
+        rec['acks'] = nft(ids['red'],'list table inet test_loss')
+    return rec
+
+
+def finish(ids, name):
+    # Keep ACKs blocked until the repeated increment has been observed in the
+    # tunnel. Memcached itself must still have seen precisely one increment.
+    for _ in range(80):
+        now = json.loads(command(CUT,'stats',name))
+        if any(m['member']=='cache' and m['relay']['duplicates'] for m in now):
+            break
+        time.sleep(0.05)
+    else:
+        raise ValueError('lost receipt never provoked a duplicate')
+    nft(ids['red'],'delete table inet test_loss')
+    for _ in range(80):
+        now = json.loads(command(CUT,'stats',name))
+        if all(m['relay']['pending']==0 for m in now):
+            return now
+        time.sleep(0.05)
+    raise ValueError('the channels did not drain')
 
 
 def hook(name):
@@ -41,13 +89,11 @@ def hook(name):
     folder = Path(os.environ['RACE_DIR'])
     record = dict(id=os.environ['CUT_ID'], ids=ids)
     if os.environ['CUT_PHASE'] == 'held':
-        # Each command returns only once the remote process has exited.
-        record['sent'] = {k:guest(ids[k], 'python', '/tmp/claim.py', k) for k in CLIENTS}
         record['empty'] = observe(ids['cache'], 0)
         if os.environ['TRANSPORT'] == 'channel':
             for _ in range(60):
                 status = json.loads(command(CUT, 'stats', name))
-                if all(m['held'] and m['relay']['pending']==int(m['member'] in CLIENTS) for m in status):
+                if all(m['held'] and m['relay']['pending']=={'red':2,'blue':1,'cache':0}[m['member']] for m in status):
                     break
                 time.sleep(0.05)
             else:
@@ -60,6 +106,7 @@ def hook(name):
             late = os.environ['DELAY_CLIENT']
             nft(ids[late], DELAY)
             record['delayed'] = late
+        cache_filter(ids,'delete table inet test_loss')
         record['empty'] = observe(ids['cache'],0)
         save(folder/(name+'-closed.json'),record)
 
@@ -81,7 +128,13 @@ def run(folder, via):
         guest(ids['cache'],'touch','/tmp/start')
         guest(ids['cache'],'sh','-ec',
               'for i in $(seq 1 80); do nc -z 127.0.0.1 11211 && exit 0; sleep 0.1; done; exit 1')
+        reply = guest(ids['cache'],'sh','-ec',
+                      r"printf 'set visits 0 0 1\r\n0\r\nquit\r\n' | nc -w 2 127.0.0.1 11211")
+        if reply != 'STORED':
+            raise ValueError(reply)
         save(folder/'start.json',dict(ids=ids,empty=observe(ids['cache'],0)))
+        save(folder/'sent.json',inject(ids,channel))
+        print('Clients exited. One increment applied. Both seat claims sent before capture.',flush=True)
         result = command(CUT,'capture',name,'--while-held',HERE,env=ctx)
         print(result,flush=True)
         cut = re.search(r'^cut ([a-f0-9]{32}) ',result,re.M).group(1)
@@ -90,8 +143,10 @@ def run(folder, via):
         labels = {p['point']:json.loads(command('vx','point','get',p['point'],'--json'))['labels']
                   for p in w['points']}
         save(folder/'labels.json',labels)
-        time.sleep(0.3)
-        save(folder/'original.json',dict(final=observe(ids['cache'],2 if channel else 0)))
+        cache_filter(ids,'delete table inet test_loss')
+        status = finish(ids,name) if channel else []
+        time.sleep(0.6)
+        save(folder/'original.json',dict(status=status,final=observe(ids['cache'],2 if channel else 0)))
         print(command(CUT,'destroy',name),flush=True)
         active.remove(name)
         branches = {'red':'blue','blue':'red'} if channel else {'neither':None}
@@ -109,11 +164,10 @@ def run(folder, via):
                 rec['gate'] = nft(ids[late],'list table inet delay_one')
                 nft(ids[late],'delete table inet delay_one')
                 observe(ids['cache'],2)
+                rec['status'] = finish(ids,fork)
             time.sleep(0.6)
             rec['final'] = observe(ids['cache'],2 if channel else 0)
-            if channel:
-                rec['status'] = json.loads(command(CUT,'stats',fork))
-            else:
+            if not channel:
                 # Only after recording the empty control, run fresh clients on
                 # its open network. A dead server would also report no winner.
                 rec['positive'] = {k:guest(ids[k], 'python', '/tmp/claim.py', k) for k in CLIENTS}

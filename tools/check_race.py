@@ -11,18 +11,21 @@ VIPS = {'cache':'10.200.0.1', 'red':'10.200.0.2', 'blue':'10.200.0.3'}
 ORDERS = {'red':'blue','blue':'red'}
 
 
-def observe(text, count, allowed):
+def observe(text, count, allowed, visits=1):
     first, *stats = text.split('\nSTAT ')
     require(stats and stats[-1].endswith('\nEND'), 'truncated stats')
     props = dict(row.split('\n')[0].split(' ',1) for row in stats)
     require(first.startswith('VERSION 1.6.') and first.splitlines()[0]=='VERSION '+props['version'],
             'missing memcached version')
     seen = first.splitlines()[1:]
+    require(seen[-3:]==['VALUE visits 0 1',str(visits),'END'] and int(props['incr_hits'])==visits,
+            'the unacknowledged increment was lost or duplicated')
+    seen = seen[:-3]+['END']
     value = None if seen==['END'] else seen[1]
     require(value in allowed and (not value or seen==[f'VALUE seat 0 {len(value)}',value,'END']),
             'wrong or malformed winner')
-    require(int(props['cmd_set'])==count and int(props['curr_items'])==int(count>0)
-            and int(props['total_items'])==int(count>0) and not int(props['evictions']),
+    require(int(props['cmd_set'])==1+count and int(props['curr_items'])==1+int(count>0)
+            and int(props['total_items'])==1+int(count>0) and not int(props['evictions']),
             'unexpected write, loss or eviction')
     return value
 
@@ -39,8 +42,12 @@ def relay(snapshot, closed):
         require(m['held'] is closed and not m['unwired'] and m['expired']==0 and not s['failure']
                 and s['tun_drops']==0 and s['epoch']==epoch and peers==m['peers']
                 and m['vip']==VIPS[role], 'unhealthy or mixed network')
-        expected = (int(closed and role!='cache'), 2*int(not closed and role=='cache'),
-                    int(not closed and role!='cache'))
+        pending = {'cache':0,'red':2,'blue':1}[role]
+        expected = (pending if closed else 0,
+                    (1 if closed else 3) if role=='cache' else 0,
+                    0 if closed else pending)
+        if not closed and role=='cache':
+            require(s['duplicates']>=1, 'missing duplicate attempt at cache')
         require((s['pending'],s['delivered'],s['replayed'])==expected and not s['queued'],
                 'wrong retained, injected or replayed packet count')
     return epoch
@@ -63,16 +70,29 @@ def check(folder):
         require(seal(w,get('labels'))==((6,2) if channel else (0,0)), 'wrong links')
         require({p['member']:p['vip'] for p in w['points']}==VIPS, 'wrong VIPs')
         identity(held['ids'],start['ids'])
-        for snapshot in [start,held]:
-            observe(snapshot['empty'],0,[None])
-        require(held['sent']==requests, 'wrong UDP commands')
+        sent = get('sent')
+        observe(start['empty'],0,[None],0)
+        observe(held['empty'],0,[None])
+        observe(sent['before'],0,[None])
+        require(sent['sent']==requests and bytes.fromhex(sent['visit'])==
+                b'\0\1\0\0\0\1\0\0incr visits 1 noreply\r\n','wrong UDP commands')
+        port = 42066 if channel else 11211
+        def dropped(text):
+            match = re.search(fr'iifname "eth0" udp dport {port} counter packets (\d+) bytes \d+ drop',text)
+            require(match,'absent partition rule')
+            return int(match[1])
+        require(dropped(sent['partition'])>=2,'neither a real partition nor both claims')
         if channel:
+            require(dropped(sent['acks'])>=1,'never lost a receipt')
             require(relay(held,True)==w['epoch'],'wrong source epoch')
             epochs.add(w['epoch'])
             for link in w['links']:
-                expected = int(link['to']==VIPS['cache'])
-                require(link['issued']==expected and link['transmitted']==0,
-                        'claim had already escaped, or was never journalled')
+                expected = (0,0,0,0)
+                if link['to']==VIPS['cache']:
+                    expected = (0,1,2,2) if link['from']==VIPS['red'] else (0,0,1,1)
+                require(tuple(link[k] for k in ('trimmed','received','transmitted','issued'))==expected,
+                        'need an applied increment with no receipt and two sent, undelivered claims')
+            require(relay(get('original'),False)==w['epoch'],'original changed generation')
         observe(get('original')['final'], 2 if channel else 0, ORDERS if channel else [None])
         branches = ORDERS if channel else {'neither':None}
         require(get('prediction')==dict(cut=w['id'],via=mode,delays=branches),'wrong predictions')
@@ -96,8 +116,8 @@ def check(folder):
                 observe(obj['final'],0,[None])
                 require(obj['positive']==requests,'different positive control')
                 observe(obj['open'],2,ORDERS)
-        print(f'{mode} {w["id"]}  ' + ('red first → red, blue first → blue, two commands each'
-                                      if channel else 'neither arrived, both fresh requests succeeded at reaching the cache'))
+        print(f'{mode} {w["id"]}  ' + ('red first -> red, blue first -> blue. Both adds arrived, visits=1.'
+                                      if channel else 'neither arrived. Both fresh requests reached the cache.'))
 
 
 if __name__=='__main__':

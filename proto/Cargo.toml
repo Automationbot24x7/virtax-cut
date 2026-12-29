@@ -7,6 +7,8 @@ description = "The messages between cut and its guest service, and the part of v
 
 [dependencies]
 prost = "0.14"
+ring = "0.17"
+serde = { version = "1", features = ["derive"] }
 tonic = { version = "0.14", default-features = false, features = ["codegen", "transport"] }
 tonic-prost = "0.14"
 

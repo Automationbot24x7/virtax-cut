@@ -251,6 +251,7 @@ name = "cut-guest"
 version = "0.1.0"
 dependencies = [
  "cut-proto",
+ "libc",
  "tokio",
  "tokio-stream",
  "tonic",
@@ -262,6 +263,8 @@ version = "0.1.0"
 dependencies = [
  "prost",
  "protoc-bin-vendored",
+ "ring",
+ "serde",
  "tonic",
  "tonic-prost",
  "tonic-prost-build",

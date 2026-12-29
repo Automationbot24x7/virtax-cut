@@ -18,6 +18,7 @@ use cut_proto::guest::guest_server::{Guest, GuestServer};
 use cut_proto::guest::{ConfigureAnswer, ConfigureRequest, Hook, HookAnswer, HookRequest};
 use cut_proto::member::member_server::{Member, MemberServer};
 use cut_proto::member::{
+    FenceRequest, FenceAnswer,
     HoldAnswer, HoldRequest, ReleaseAnswer, ReleaseRequest, StatusAnswer, StatusRequest,
     WireAnswer, WireRequest,
 };
@@ -363,11 +364,11 @@ impl Member for Api {
         state.vip = wire.vip;
         state.real = wire.real;
         state.peers = wire.peers.into_iter().collect();
-        Ok(Response::new(WireAnswer { was_held, holder: held_by }))
+        Ok(Response::new(WireAnswer { was_held, holder: held_by, restored: None }))
     }
 
     async fn hold(&self, request: Request<HoldRequest>) -> Result<Response<HoldAnswer>, Status> {
-        let HoldRequest { lease_ms: lease, holder, vnet, reals } = request.into_inner();
+        let HoldRequest { lease_ms: lease, holder, vnet, reals, .. } = request.into_inner();
         let service = &self.0;
         let mut state = service.state.lock().await;
         if vnet.is_empty() {
@@ -400,7 +401,11 @@ impl Member for Api {
                 }
             });
         }
-        Ok(Response::new(HoldAnswer {}))
+        Ok(Response::new(HoldAnswer::default()))
+    }
+
+    async fn fence(&self, _: Request<FenceRequest>) -> Result<Response<FenceAnswer>, Status> {
+        Err(Status::failed_precondition("this member is not using packet journals"))
     }
 
     async fn release(
@@ -440,6 +445,7 @@ impl Member for Api {
             real: state.real.clone(),
             peers: state.peers.clone().into_iter().collect(),
             leases_run_out: state.leases_run_out,
+            relay: None,
         }))
     }
 }

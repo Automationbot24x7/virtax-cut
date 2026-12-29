@@ -341,6 +341,7 @@ async fn wire(
                 .map(|other| (other.vip.clone(), other.real.clone()))
                 .collect(),
             holder: holder.to_owned(),
+            ..WireRequest::default()
         };
         mark("wire-call", &member.name);
         let answer: WireAnswer = vx::call(client, &member.machine, "Wire", &request, true).await?;
@@ -505,7 +506,7 @@ pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path
 /// This hold has no lease. Should this program die here, the fork stays silent: some of its members
 /// may still have the original's maps, and are better not heard.
 pub async fn wire_all(client: &Client, env: &Env, of_cut: Option<&str>) -> Result<()> {
-    let holder = new_id();
+    let holder = new_id()?;
     let cut = of_cut.unwrap_or("none");
     let held =
         try_join_all(env.members.iter().map(|member| wire(client, env, member, &holder, cut)))
@@ -566,7 +567,7 @@ async fn hold(
         .collect();
     let held = if env.via == Via::Service {
         let request =
-            HoldRequest { lease_ms, holder: holder.to_owned(), vnet: env.vnet.clone(), reals };
+            HoldRequest { lease_ms, holder: holder.to_owned(), vnet: env.vnet.clone(), reals, channels: false };
         vx::call::<_, HoldAnswer>(client, &member.machine, "Hold", &request, false).await.map(|_| ())
     } else {
         let mut script = format!(
@@ -710,11 +711,19 @@ pub async fn cuts_of(client: &Client, env: &str) -> Result<Vec<Cut>> {
     Ok(cuts)
 }
 
-fn new_id() -> String {
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |since| since.as_nanos());
-    format!("{:010x}", nanos & 0xff_ffff_ffff)
+#[test]
+fn cut_ids_are_full_network_epochs() {
+    let a = new_id().unwrap();
+    let b = new_id().unwrap();
+    assert!(cut_proto::channel::identity(&a).is_ok());
+    assert_ne!(a, b);
+}
+
+fn new_id() -> Result<String> {
+    use std::io::Read;
+    let mut bytes = [0; 16];
+    std::fs::File::open("/dev/urandom")?.read_exact(&mut bytes)?;
+    Ok(format!("{:032x}", u128::from_be_bytes(bytes)))
 }
 
 async fn capture_one(
@@ -851,7 +860,7 @@ pub async fn capture(
 ) -> Result<(Cut, CaptureTimes)> {
     mark("capture", "-");
     room_for(client, env.members.len(), "a cut").await?;
-    let id = new_id();
+    let id = new_id()?;
     let when = now_ms();
     let disk_barrier = how == How::Cut && std::env::var_os("CUT_FULL_WAIT").is_none()
         && client.version().await.is_ok_and(|version| {

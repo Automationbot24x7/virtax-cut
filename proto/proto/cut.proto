@@ -10,6 +10,9 @@ service Member {
   rpc Wire(WireRequest) returns (WireAnswer);
   // Stops the member's packets to its peers before they leave it.
   rpc Hold(HoldRequest) returns (HoldAnswer);
+  // With all receivers frozen, check each peer's receipt against our retained
+  // packets and close the outgoing journal at a stable sequence number.
+  rpc Fence(FenceRequest) returns (FenceAnswer);
   // Lets them leave again, if the hold is still the caller's.
   rpc Release(ReleaseRequest) returns (ReleaseAnswer);
   rpc Status(StatusRequest) returns (StatusAnswer);
@@ -26,6 +29,10 @@ message WireRequest {
   map<string, string> peers = 4;
   // Whose hold it is from now on, whoever's it was.
   string holder = 5;
+  bool channels = 6;
+  // Empty for a new environment. A verified fork must name its parent cut.
+  string parent = 7;
+  bool fork = 8;
 }
 
 message WireAnswer {
@@ -34,6 +41,7 @@ message WireAnswer {
   bool was_held = 1;
   // Whose hold that was: of a member of a fork, the cut's its point was taken by.
   string holder = 2;
+  Book restored = 3;
 }
 
 message HoldRequest {
@@ -48,9 +56,54 @@ message HoldRequest {
   // addresses, for a program that does not use the virtual ones.
   string vnet = 3;
   repeated string reals = 4;
+  bool channels = 5;
 }
 
-message HoldAnswer {}
+message Receipt {
+  // The other member's virtual address.
+  string peer = 1;
+  uint64 received = 2;
+  bytes digest = 3;
+}
+
+message HoldAnswer {
+  repeated Receipt receipts = 1;
+  string epoch = 2;
+  string member = 3;
+}
+
+message FenceRequest {
+  string holder = 1;
+  string epoch = 2;
+  // For each destination, how many of our packets it has injected.
+  repeated Receipt receipts = 3;
+}
+
+// For each peer, the first four numbers describe packets we originate.
+// The last two fields describe packets we receive from the same peer.
+message Edge {
+  string peer = 1;
+  uint64 trimmed = 2;
+  uint64 received_by_peer = 3;
+  uint64 transmitted = 4;
+  uint64 issued = 5;
+  bytes trimmed_digest = 6;
+  bytes at_peer = 7;
+  bytes issued_digest = 8;
+  uint64 received = 9;
+  bytes received_digest = 10;
+}
+
+message Book {
+  string holder = 1;
+  string epoch = 2;
+  string member = 3;
+  repeated Edge edges = 4;
+}
+
+message FenceAnswer {
+  Book book = 1;
+}
 
 message ReleaseRequest {
   // Whose hold to end. Empty: whoever's it is.
@@ -75,4 +128,19 @@ message StatusAnswer {
   map<string, string> peers = 6;
   // Holds that ended because their lease ran out, not because they were let go.
   uint64 leases_run_out = 7;
+  RelayStats relay = 8;
+}
+
+message RelayStats {
+  string epoch = 1;
+  uint64 delivered = 2;
+  uint64 replayed = 3;
+  uint64 duplicates = 4;
+  uint64 rejected = 5;
+  uint64 pending = 6;
+  uint64 tun_drops = 7;
+  string failure = 8;
+  uint64 retries = 9;
+  uint64 out_of_order = 10;
+  uint64 queued = 11;
 }

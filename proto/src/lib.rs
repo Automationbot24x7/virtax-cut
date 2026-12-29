@@ -6,6 +6,8 @@ pub mod guest {
     tonic::include_proto!("virtax.init");
 }
 
+pub mod channel;
+
 /// What `cut` asks of a member of an environment.
 pub mod member {
     tonic::include_proto!("cut.v1");

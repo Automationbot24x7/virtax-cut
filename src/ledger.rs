@@ -42,6 +42,57 @@ struct Node {
     errors: Vec<String>,
     accepted: usize,
     connected: usize,
+    #[serde(default)]
+    probe: Probe,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+struct Probe {
+    id: String,
+    links: BTreeMap<String, Gaps>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct Gaps {
+    samples: u64,
+    wall_us: u64,
+    mono_us: u64,
+    backsteps: u64,
+}
+
+fn observations(nodes: &[Node], mark: &str) -> Option<BTreeMap<String, Gaps>> {
+    let book = acked(nodes)?;
+    if mark.is_empty() || nodes.iter().any(|node| node.probe.id != mark) {
+        return None;
+    }
+    let mut result = BTreeMap::new();
+    for (src, dst) in book.keys() {
+        let sender = nodes.iter().find(|n| n.node == *src)?;
+        let gaps = sender.probe.links.get(&dst.to_string())?;
+        if gaps.samples == 0 { return None; }
+        result.insert(format!("n{src}->n{dst}"), gaps.clone());
+    }
+    Some(result)
+}
+
+/// Start a fresh measurement window before each round. See at least two
+/// acknowledgements per link before the first hold request.
+pub async fn arm(client: &Client, env: &Env, mark: &str) -> Result<()> {
+    try_join_all(env.members.iter().map(|m| {
+        vx::put(client, &m.machine, "/cut/run/probe", mark.as_bytes(), 0o644)
+    })).await?;
+    let at = std::time::Instant::now();
+    loop {
+        if observations(&read(client, env).await?, mark).is_some() { return Ok(()); }
+        if at.elapsed() > Duration::from_secs(15) {
+            bail!("not all links carried acknowledgements before the round");
+        }
+        tokio::time::sleep(Duration::from_millis(40)).await;
+    }
+}
+
+pub async fn gaps(client: &Client, env: &Env, mark: &str) -> Result<BTreeMap<String, Gaps>> {
+    observations(&read(client, env).await?, mark).context("missing acknowledgement gap samples")
 }
 
 /// What an audit of a ledger found.
@@ -223,8 +274,8 @@ pub async fn talking_again(client: &Client, env: &Env) -> Result<Option<u64>> {
 
 async fn read(client: &Client, env: &Env) -> Result<Vec<Node>> {
     try_join_all(env.members.iter().map(|member| async move {
-        let text = vx::sh(client, &member.machine, "cat /cut/run/state.json").await?;
-        serde_json::from_str::<Node>(&text)
+        let text = vx::state_file(client, &member.machine, "/cut/run/state.json").await?;
+        serde_json::from_slice::<Node>(&text)
             .with_context(|| format!("reading the state of {}", member.name))
     }))
     .await
@@ -353,9 +404,25 @@ mod tests {
                     errors: Vec::new(),
                     accepted: 2,
                     connected: 2,
+                    probe: Probe::default(),
                 }
             })
             .collect()
+    }
+
+    #[test]
+    fn measurements_need_a_fresh_sample_from_every_link() {
+        let mut nodes = sound(4);
+        for n in &mut nodes {
+            n.probe.id = "round".into();
+            for peer in n.out.keys() {
+                n.probe.links.insert(peer.clone(), Gaps { samples: 1, ..Gaps::default() });
+            }
+        }
+        assert_eq!(observations(&nodes, "round").unwrap().len(), 6);
+        assert!(observations(&nodes, "last").is_none());
+        nodes[0].probe.links.remove("2");
+        assert!(observations(&nodes, "round").is_none());
     }
 
     #[test]

@@ -68,6 +68,30 @@ pub async fn put(
     Ok(())
 }
 
+/// Read an atomic state file over Virtax FS, without starting a shell.
+/// Treat a truncated stream as a failed observation even if it contains JSON.
+pub async fn state_file(client: &Client, machine: &MachineId, path: &str) -> Result<Vec<u8>> {
+    let read = async {
+        let mut response = client.machine(machine).fs().read(path, None, None).await?;
+        let mut bytes = Vec::new();
+        while let Some(next) = response.next().await {
+            match next? {
+                virtax::Read::Chunk(part) => {
+                    if bytes.len() + part.len() > 4 * 1024 * 1024 {
+                        bail!("oversized state file in {machine}");
+                    }
+                    bytes.extend(part);
+                }
+                virtax::Read::End { sent } if sent.get() == bytes.len() as u64 => return Ok(bytes),
+                virtax::Read::End { .. } => break,
+                _ => {}
+            }
+        }
+        bail!("incomplete state file in {machine}")
+    };
+    tokio::time::timeout(ANSWER_WITHIN, read).await.context("reading state file")?
+}
+
 /// The address virtax gave the machine's first net, and that net's name.
 pub fn first_net(machine: &Machine) -> Result<(String, String)> {
     let net = machine

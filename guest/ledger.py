@@ -28,8 +28,10 @@ faulty = False
 # In memory, not on the disk: the state is written many times a second, and a disk that is
 # written that often grows a layer of the pool with every write.
 STATE = "/cut/run/state.json"
+PROBE = "/cut/run/probe"
 
 lock = threading.Lock()
+last = {}
 state = {
     "node": ME,
     "balance": START,
@@ -38,6 +40,7 @@ state = {
     "errors": [],
     "accepted": 0,
     "connected": 0,
+    "probe": {"id": "", "links": {}},
 }
 rnd = random.SystemRandom()
 
@@ -60,7 +63,15 @@ def dump():
     global faulty
     while True:
         faulty = os.path.exists(FAULT)
+        try:
+            with open(PROBE) as f:
+                mark = f.read().strip()
+        except OSError:
+            mark = ""
         with lock:
+            if mark and mark != state["probe"]["id"]:
+                state["probe"] = {"id": mark, "links": {}}
+                last.clear()
             text = json.dumps(state)
         try:
             with open(STATE + ".tmp", "w") as f:
@@ -110,6 +121,21 @@ def acks(conn, peer, mine):
         for line in lines(conn):
             with lock:
                 mine["acked"] = int(line)
+                if state["probe"]["id"]:
+                    # A guest clock may be stepped when carried or resumed. Keep
+                    # both readings and record any backwards real-time adjustment.
+                    now = time.time_ns(), time.monotonic_ns()
+                    prior = last.get(peer)
+                    if prior is not None:
+                        sample = state["probe"]["links"].setdefault(peer, {
+                            "samples": 0, "wall_us": 0, "mono_us": 0, "backsteps": 0
+                        })
+                        wall, mono = now[0] - prior[0], now[1] - prior[1]
+                        sample["samples"] += 1
+                        sample["wall_us"] = max(sample["wall_us"], (wall + 999) // 1000)
+                        sample["mono_us"] = max(sample["mono_us"], (mono + 999) // 1000)
+                        sample["backsteps"] += int(wall < 0)
+                    last[peer] = now
     except Exception as e:
         fail(f"acks from {peer}: {e!r}")
 

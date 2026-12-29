@@ -228,10 +228,12 @@ struct Round {
     capture: env::CaptureTimes,
     fork_start_ms: u64,
     fork_wire_ms: u64,
-    /// From the end of the hold until every connection had carried something again, in the
-    /// original and in the fork. Only the ledger can say.
+    /// Probe durations after capture and fork return. These are separate
+    /// from the measured ACK gaps and the end-to-end fork time below.
     talk_ms: Option<u64>,
     fork_talk_ms: Option<u64>,
+    fork_to_progress_ms: Option<u64>,
+    original_ack_gaps: Option<std::collections::BTreeMap<String, ledger::Gaps>>,
     ok: bool,
     audit: serde_json::Value,
 }
@@ -399,12 +401,20 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
     let mut all = Vec::new();
     for round in 1..=rounds {
         let gap = Duration::from_millis(gap_ms);
+        let mark = format!("{}-{round}", env::now_ms());
+        if matches!(check, Check::Ledger) {
+            ledger::arm(client, env, &mark).await?;
+        }
         let (cut, capture) =
             env::capture(client, env, how, gap, env::LEASE_MS, Some(PROOF)).await?;
         let talk_ms = check.talking_again(client, env).await?;
         timing::mark("original-probed", "-");
+        let original_ack_gaps = if matches!(check, Check::Ledger) {
+            Some(ledger::gaps(client, env, &mark).await?)
+        } else { None };
         let name = format!("{}-{PROOF}-{}-{round}", env.name, how.word());
         // Of any kind: finding out what comes of the unsound ones is what this is for.
+        let fork_at = Instant::now();
         let forked = env::fork(client, &cut, &name, true).await;
         let (fork, fork_start_ms, fork_wire_ms) = match forked {
             Ok(forked) => forked,
@@ -414,6 +424,10 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
             }
         };
         let fork_talk_ms = check.talking_again(client, &fork).await;
+        let fork_to_progress_ms = match &fork_talk_ms {
+            Ok(Some(_)) => Some(fork_at.elapsed().as_millis() as u64),
+            _ => None,
+        };
         timing::mark("fork-probed", "-");
         tokio::time::sleep(Duration::from_millis(run_ms)).await;
         let verdict = check.of(client, env, &fork).await;
@@ -446,6 +460,8 @@ async fn prove(client: &Client, env: &env::Env, rounds: Rounds, check: Check) ->
             fork_wire_ms,
             talk_ms,
             fork_talk_ms,
+            fork_to_progress_ms,
+            original_ack_gaps,
             ok: verdict.ok,
             audit: verdict.audit,
         });
@@ -490,13 +506,14 @@ async fn main() -> Result<()> {
             let gap = Duration::from_millis(gap_ms);
             let (cut, times) = env::capture(&client, &env, mode.into(), gap, lease_ms, None).await?;
             println!(
-                "cut {} of {}: {} points; held {} ms, captured in {} ms, let go in {} ms",
+                "cut {} of {}: {} points; held {} ms, captured in {} ms, let go in {} ms, stored and sealed in {} ms",
                 cut.id,
                 env.name,
                 cut.points.len(),
                 times.hold_ms,
                 times.capture_ms,
-                times.release_ms
+                times.release_ms,
+                times.seal_ms
             );
         }
         Command::Fork { cut, name, anyway } => {

@@ -4,13 +4,16 @@
 set -euo pipefail
 umask 077
 die() { printf '%s\n' "$*" >&2; exit 1; }
-[[ $1 == --disposable && $# == 2 ]] || die 'usage: scripts/one-host.sh --disposable NEW-DIRECTORY'
+[[ $# == 2 && $1 == --disposable ]] || die 'usage: scripts/one-host.sh --disposable NEW-DIRECTORY'
 [[ $(id -u) != 0 && $(uname -m) == x86_64 ]] || die 'Run as a sudo-capable user on x86-64.'
 sudo -n true
 src=$(cd "$(dirname "$0")/.." && pwd)
 out=$(realpath -m "$2")
 [[ ! -e "$out" ]] || die 'Give an unused output path.'
-sudo test ! -e /var/lib/virtax && sudo test ! -e /etc/virtax || die 'Use a fresh host.'
+if ! sudo test ! -e /var/lib/virtax || ! sudo test ! -e /etc/virtax; then
+  die 'Use a fresh host.'
+fi
+# shellcheck source=/dev/null
 os=$(. /etc/os-release && echo "$ID-$VERSION_ID")
 [[ $os = ubuntu-26.04 ]] || die "Tested on Ubuntu 26.04. Found $os."
 kernel=$(uname -r)
@@ -42,7 +45,7 @@ sudo env DEBIAN_FRONTEND=noninteractive apt-get -qy install --no-install-recomme
   libssl-dev iptables dkms "linux-headers-$kernel"
 sudo systemctl start ssh.socket || sudo systemctl start ssh.service
 # A key for this host talking to itself. No cloud key or workflow secret.
-mkdir -p -m 700 "$HOME/.ssh"
+mkdir -p "$HOME/.ssh"  # umask 077
 ssh-keygen -q -t ed25519 -N '' -f "$work/self"
 auth="$HOME/.ssh/authorized_keys"
 (printf 'from="%s" ' "$ip"; cat self.pub) >> "$auth"

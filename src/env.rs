@@ -6,7 +6,9 @@
 //! Nothing is kept outside the cluster: what belongs together is found again
 //! by the labels on the machines and the points.
 
+use std::path::Path;
 use std::time::{Duration, Instant};
+use crate::channels;
 
 use anyhow::{Context, Result, anyhow, bail};
 use futures::future::{join_all, try_join_all};
@@ -16,7 +18,7 @@ use virtax::{
 };
 
 use cut_proto::member::{
-    HoldAnswer, HoldRequest, ReleaseAnswer, ReleaseRequest, WireAnswer, WireRequest,
+    Book, HoldAnswer, HoldRequest, ReleaseAnswer, ReleaseRequest, WireAnswer, WireRequest,
 };
 
 use crate::spec::Spec;
@@ -63,6 +65,8 @@ pub enum Via {
     Exec,
     /// Through cut's guest service, which virtax puts in the machine and which brings its own tools.
     Service,
+    /// TUN packet journals and per-cut receipts in the guest service.
+    Channel,
 }
 
 impl Via {
@@ -70,12 +74,14 @@ impl Via {
         match self {
             Self::Exec => "exec",
             Self::Service => "service",
+            Self::Channel => "channel",
         }
     }
 
     fn of(labels: &std::collections::BTreeMap<String, String>) -> Self {
         match labels.get(L_VIA).map(String::as_str) {
             Some("service") => Self::Service,
+            Some("channel") => Self::Channel,
             _ => Self::Exec,
         }
     }
@@ -116,6 +122,7 @@ pub struct Cut {
     /// Every point is there, and the cut was found sound when it was taken.
     pub done: bool,
     pub points: Vec<CutPoint>,
+    pub books: Vec<Book>,
 }
 
 /// How the points of a cut are taken.
@@ -257,11 +264,21 @@ pub async fn list_envs(client: &Client) -> Result<Vec<(String, usize)>> {
 
 /// The cut of that id, from the labels of the points in the cluster.
 pub async fn load_cut(client: &Client, id: &str) -> Result<Cut> {
+    read_cut(client, id, true).await
+}
+
+/// Forget can still remove an incomplete or corrupt set, scoped by exact ID.
+pub async fn for_removal(client:&Client,id:&str) -> Result<Cut> {
+    read_cut(client,id,false).await
+}
+
+async fn read_cut(client: &Client,id:&str, verify: bool) -> Result<Cut> {
     let points = client.points().list().await?;
-    let mine: Vec<_> = points
+    let mut mine: Vec<_> = points
         .iter()
         .filter(|point| point.labels.get(L_CUT).map(String::as_str) == Some(id))
         .collect();
+    mine.sort_by_key(|p| p.labels.get(L_MEMBER));
     let Some(first) = mine.first() else {
         bail!("no point in the cluster is labelled {L_CUT}={id}");
     };
@@ -279,18 +296,28 @@ pub async fn load_cut(client: &Client, id: &str) -> Result<Cut> {
         env: label(first, L_ENV)?,
         vnet: label(first, L_VNET)?,
         how: label(first, L_HOW)?,
-        done: mine.iter().all(|point| point.labels.contains_key(L_DONE))
+        done: verify && mine.iter().all(|point| point.labels.get(L_DONE).is_some_and(|s|s=="yes"))
             && first.labels.get(L_OF).and_then(|of| of.parse().ok()) == Some(mine.len()),
         points: Vec::new(),
+        books: Vec::new(),
     };
-    for point in mine {
+    for point in &mine {
+        if cut.done {
+            for key in [L_AT,L_ENV,L_OF,L_VNET,L_VIA,L_HOW,channels::SEAL] {
+                if label(first,key)? != label(point,key)? { bail!("inconsistent {key} in sealed points"); }
+            }
+            require_usable(&point.state,point.doubtful.as_deref())?;
+            if cut.via == Via::Channel { cut.books.push(channels::unpack(&point.labels)?); }
+        }
         cut.points.push(CutPoint {
             member: label(point, L_MEMBER)?,
             vip: label(point, L_VIP)?,
             point: point.id.clone(),
         });
     }
-    cut.points.sort_by(|a, b| a.member.cmp(&b.member));
+    if cut.done && channels::fingerprint(&cut)? != label(first,channels::SEAL)? {
+        bail!("cut {id} failed its seal check: point metadata or journal changed");
+    }
     Ok(cut)
 }
 
@@ -322,14 +349,14 @@ async fn wire(
     member: &Member,
     holder: &str,
     of_cut: &str,
-) -> Result<bool> {
+) -> Result<(bool, Option<Book>)> {
     let peers: Vec<String> = env
         .members
         .iter()
         .filter(|other| other.name != member.name)
         .map(|other| format!("{}={}", other.vip, other.real))
         .collect();
-    if env.via == Via::Service {
+    if env.via != Via::Exec {
         let request = WireRequest {
             vnet: env.vnet.clone(),
             vip: member.vip.clone(),
@@ -341,12 +368,14 @@ async fn wire(
                 .map(|other| (other.vip.clone(), other.real.clone()))
                 .collect(),
             holder: holder.to_owned(),
-            ..WireRequest::default()
+            channels: env.via == Via::Channel,
+            parent: if of_cut == "none" { String::new() } else { of_cut.to_string() },
+            fork: of_cut != "none",
         };
         mark("wire-call", &member.name);
         let answer: WireAnswer = vx::call(client, &member.machine, "Wire", &request, true).await?;
         mark("wired", &member.name);
-        return Ok(answer.was_held && answer.holder == of_cut);
+        return Ok((answer.was_held && answer.holder == of_cut, answer.restored));
     }
     // Whether the member was held by the cut when this began is said first.
     let script = format!(
@@ -358,7 +387,7 @@ async fn wire(
         peers.join(" ")
     );
     let said = vx::sh(client, &member.machine, &script).await?;
-    Ok(said.lines().next() == Some("held"))
+    Ok((said.lines().next() == Some("held"), None))
 }
 
 /// The disk an image's machines are copied from, made the first time the image is used.
@@ -378,6 +407,9 @@ async fn image_disk(client: &Client, image: &str) -> Result<virtax::DiskId> {
 /// later, so a member's program must be one that tries again when a peer is not there yet. Every
 /// program that talks over a network is.
 pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path) -> Result<Env> {
+    if via == Via::Channel && spec.members.len() > cut_proto::channel::MAX_MEMBERS {
+        bail!("a packet journal supports at most 32 members");
+    }
     let addresses = spec.addresses()?;
     not_taken(client, &spec.name).await?;
     room_for(client, spec.members.len(), "the environment").await?;
@@ -409,7 +441,7 @@ pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path
                 .label(L_MEMBER, member.name.as_str())
                 .label(L_VIP, vip.as_str())
                 .net(Net::new("eth0", network));
-            if via == Via::Service {
+            if via != Via::Exec {
                 create = create.service(UsesService::new(cut_proto::SERVICE));
             }
             // virtax keeps the image's arguments when only the command is replaced, which would
@@ -480,7 +512,7 @@ pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path
             }))
             .await?;
         }
-        wire_all(client, &env, None).await?;
+        wire_all(client, &env, None, None).await?;
         Ok::<_, anyhow::Error>(env)
     }
     .await;
@@ -505,18 +537,18 @@ pub async fn up(client: &Client, spec: &Spec, via: Via, beside: &std::path::Path
 ///
 /// This hold has no lease. Should this program die here, the fork stays silent: some of its members
 /// may still have the original's maps, and are better not heard.
-pub async fn wire_all(client: &Client, env: &Env, of_cut: Option<&str>) -> Result<()> {
+async fn wire_all(client: &Client, env: &Env, of_cut: Option<&Cut>, hook: Option<&Path>) -> Result<()> {
     let holder = new_id()?;
-    let cut = of_cut.unwrap_or("none");
+    let cut = of_cut.map_or("none", |c| c.id.as_str());
     let held =
         try_join_all(env.members.iter().map(|member| wire(client, env, member, &holder, cut)))
             .await?;
-    if of_cut.is_some() {
+    if let Some(parent) = of_cut {
         let free: Vec<&str> = env
             .members
             .iter()
             .zip(&held)
-            .filter(|(_, held)| !**held)
+            .filter(|(_, held)| !held.0)
             .map(|(member, _)| member.name.as_str())
             .collect();
         if !free.is_empty() {
@@ -526,6 +558,12 @@ pub async fn wire_all(client: &Client, env: &Env, of_cut: Option<&str>) -> Resul
                 env.name
             );
         }
+        if env.via == Via::Channel {
+            let restored = held.into_iter().map(|(_,book)| book.context("restored journal missing"))
+                .collect::<Result<Vec<Book>>>()?;
+            channels::check_fork(parent, &restored)?;
+        }
+        if let Some(path) = hook { run_hook(path, &env.name, cut).await?; }
     }
     let kept =
         try_join_all(env.members.iter().map(|member| release(client, env.via, member, &holder)))
@@ -556,7 +594,7 @@ async fn hold(
     member: &Member,
     lease_ms: u32,
     holder: &str,
-) -> Result<()> {
+) -> Result<HoldAnswer> {
     // The others' real addresses as well as the virtual net: a program that found out a real one
     // could speak past the hold with it, and nothing would tell.
     let reals: Vec<String> = env
@@ -565,10 +603,10 @@ async fn hold(
         .filter(|other| other.name != member.name)
         .map(|other| other.real.clone())
         .collect();
-    let held = if env.via == Via::Service {
+    let held = if env.via != Via::Exec {
         let request =
-            HoldRequest { lease_ms, holder: holder.to_owned(), vnet: env.vnet.clone(), reals, channels: false };
-        vx::call::<_, HoldAnswer>(client, &member.machine, "Hold", &request, false).await.map(|_| ())
+            HoldRequest { lease_ms, holder: holder.to_owned(), vnet: env.vnet.clone(), reals, channels: env.via == Via::Channel };
+        vx::call::<_, HoldAnswer>(client, &member.machine, "Hold", &request, false).await
     } else {
         let mut script = format!(
             // `create` fails when the table is there: then the member is held already. Held packets
@@ -597,7 +635,7 @@ async fn hold(
                 end_of(holder)
             ));
         }
-        vx::sh(client, &member.machine, &script).await.map(|_| ())
+        vx::sh(client, &member.machine, &script).await.map(|_| HoldAnswer::default())
     };
     held.with_context(|| {
         format!(
@@ -650,7 +688,7 @@ async fn release(client: &Client, via: Via, member: &Member, holder: &str) -> Re
             Via::Exec => vx::sh(client, &member.machine, &script)
                 .await
                 .map(|said| said.trim() == "held"),
-            Via::Service => vx::call::<_, ReleaseAnswer>(
+            Via::Service | Via::Channel => vx::call::<_, ReleaseAnswer>(
                 client,
                 &member.machine,
                 "Release",
@@ -858,6 +896,22 @@ pub async fn capture(
     lease_ms: u32,
     purpose: Option<&str>,
 ) -> Result<(Cut, CaptureTimes)> {
+    capture_with(client,env,how,gap,lease_ms,purpose,None).await
+}
+
+async fn run_hook(path: &Path, env: &str, cut: &str) -> Result<()> {
+    let result = tokio::time::timeout(Duration::from_secs(30), tokio::process::Command::new(path)
+        .env("VX_CUT", std::env::current_exe()?).env("CUT_ID",cut)
+        .arg(env).kill_on_drop(true).status()).await.context("local test hook timed out")??;
+    if !result.success() { bail!("test hook {} returned {result}", path.display()); }
+    Ok(())
+}
+
+pub async fn capture_with(client:&Client,env:&Env,how:How,gap:Duration,lease_ms:u32,purpose:Option<&str>,
+                          hook: Option<&Path>) -> Result<(Cut,CaptureTimes)> {
+    if how != How::Cut && (hook.is_some() || env.via == Via::Channel) {
+        bail!("channel mode and --while-held require a held capture. Use --via service for plain controls");
+    }
     mark("capture", "-");
     room_for(client, env.members.len(), "a cut").await?;
     let id = new_id()?;
@@ -868,15 +922,21 @@ pub async fn capture(
         });
     let taking = Taking { client, env, id: &id, when, how, gap, purpose, disk_barrier };
     let mut points = Vec::new();
+    let mut books = vec![];
     let taken = match how {
-        How::Cut => taking.held(lease_ms, &mut points).await,
+        How::Cut => taking.held(lease_ms, &mut points, &mut books, hook).await,
         How::Naive | How::Burst => taking.in_turn(&mut points).await,
         How::Pause => taking.paused(&mut points).await,
+    };
+    points.sort_by(|a,b| a.member.cmp(&b.member));
+    let cut = Cut {
+        id: id.clone(), at: when, via: env.via, env: env.name.clone(), vnet: env.vnet.clone(),
+        how: how.word().to_owned(), done: true, points, books,
     };
     mark("seal", "-");
     let seal_start = Instant::now();
     let sealed = match taken {
-        Ok(mut times) => seal(client, &points).await.map(|()| {
+        Ok(mut times) => seal(client, &cut).await.map(|()| {
             times.seal_ms = ms(seal_start);
             times
         }),
@@ -889,16 +949,6 @@ pub async fn capture(
             discard(client, &id).await;
             return Err(error);
         }
-    };
-    let cut = Cut {
-        id,
-        at: when,
-        via: env.via,
-        env: env.name.clone(),
-        vnet: env.vnet.clone(),
-        how: how.word().to_owned(),
-        done: true,
-        points,
     };
     mark("sealed", "-");
     Ok((cut, times))
@@ -918,7 +968,9 @@ async fn discard(client: &Client, id: &str) {
 }
 
 /// Marks the points of a cut as a whole that can be forked.
-async fn seal(client: &Client, points: &[CutPoint]) -> Result<()> {
+async fn seal(client: &Client, cut: &Cut) -> Result<()> {
+    let points = &cut.points;
+    let seal = channels::fingerprint(cut)?;
     // A ready() future can also finish with a *failed* point. Check the
     // complete set before publishing even the first done label.
     let all = try_join_all(points.iter().map(|of| async move {
@@ -928,10 +980,13 @@ async fn seal(client: &Client, points: &[CutPoint]) -> Result<()> {
         Ok::<_, anyhow::Error>(found)
     }))
     .await?;
-    try_join_all(all.into_iter().map(|of| async move {
+    let seal = seal.as_str();
+    try_join_all(all.into_iter().enumerate().map(|(i,of)| async move {
         let point = client.point(&of.id);
         // An update gives a point exactly the labels it names, so it names those it has as well.
         let mut labels = of.labels;
+        if let Some(book) = cut.books.get(i) { channels::pack(&mut labels,book)?; }
+        labels.insert(channels::SEAL.into(),seal.to_owned());
         labels.insert(L_DONE.to_owned(), "yes".to_owned());
         point.update().labels(labels).await?;
         Ok::<_, anyhow::Error>(())
@@ -1038,7 +1093,8 @@ impl Taking<'_> {
     }
 
     /// The way this program is for: hold every member, capture them, let go.
-    async fn held(&self, lease_ms: u32, points: &mut Vec<CutPoint>) -> Result<CaptureTimes> {
+    async fn held(&self, lease_ms: u32, points: &mut Vec<CutPoint>, books: &mut Vec<Book>,
+                  hook: Option<&Path>) -> Result<CaptureTimes> {
         let (client, env, holder) = (self.client, self.env, self.id);
         let let_go = || join_all(env.members.iter().map(|member| release(client, env.via, member, holder)));
         let mut times = CaptureTimes::default();
@@ -1050,7 +1106,16 @@ impl Taking<'_> {
         let held =
             join_all(env.members.iter().map(|member| hold(client, env, member, lease_ms, holder)))
                 .await;
-        if let Some(error) = held.into_iter().find_map(Result::err) {
+        let prepared = async {
+            let answers = held.into_iter().collect::<Result<Vec<_>>>()?;
+            if let Some(path) = hook { run_hook(path,&env.name,holder).await?; }
+            if env.via == Via::Channel {
+                mark("fence","-");
+                *books = channels::fence(client,env,&answers,holder).await?;
+            }
+            Ok::<_,anyhow::Error>(())
+        }.await;
+        if let Err(error) = prepared {
             let_go().await;
             return Err(error.context("holding the environment"));
         }
@@ -1117,6 +1182,10 @@ async fn fork_one(
 ) -> Result<Member> {
     mark("ready-call", &of.member);
     let point = client.point(&of.point).ready().await?;
+    require_usable(&point.state,point.doubtful.as_deref())?;
+    if point.labels.get(channels::SEAL) != Some(&channels::fingerprint(cut)?) {
+        bail!("seal changed before fork");
+    }
     mark("point-ready", &of.member);
     let net = point
         .shape
@@ -1166,6 +1235,11 @@ pub async fn fork(
     name: &str,
     torn_too: bool,
 ) -> Result<(Env, u64, u64)> {
+    fork_with(client,cut,name,torn_too,None).await
+}
+
+pub async fn fork_with(client: &Client,cut: &Cut,name: &str,torn_too:bool,
+                       hook: Option<&Path>) -> Result<(Env,u64,u64)> {
     if !torn_too && !How::is_one_moment(&cut.how) {
         bail!(
             "the points of {} were taken without holding the environment ({}), so they may be of a \
@@ -1182,6 +1256,7 @@ pub async fn fork(
             cut.id
         );
     }
+    if hook.is_some() && cut.how != How::Cut.word() { bail!("--before-release requires a held cut"); }
     mark("fork", "-");
     not_taken(client, name).await?;
     room_for(client, cut.points.len(), "a fork").await?;
@@ -1208,7 +1283,7 @@ pub async fn fork(
         members,
     };
     let at = Instant::now();
-    if let Err(error) = wire_all(client, &env, (cut.how == How::Cut.word()).then_some(cut.id.as_str())).await {
+    if let Err(error) = wire_all(client, &env, (cut.how == How::Cut.word()).then_some(cut),hook).await {
         destroy(client, &env).await.ok();
         return Err(error);
     }

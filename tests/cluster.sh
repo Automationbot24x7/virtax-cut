@@ -174,7 +174,7 @@ for point in $(vx point list --json | jq -r --arg id "$forged" '.. | objects | s
   # shellcheck disable=SC2086
   vx point update "$point" $labels >/dev/null
 done
-refused "woke without the hold" "nor with a false label: they are found out when they wake" \
+refused "seal" "nor with a false label: the point seal has changed" \
   "$cut" fork "$forged" --name "$env-a"
 "$cut" ls | grep -q "environment $env-a" && bad "the refused fork is still there" || ok "and that fork is gone"
 "$cut" forget "$forged" >/dev/null

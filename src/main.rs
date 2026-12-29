@@ -1,6 +1,7 @@
 //! cut: consistent points of a whole virtax environment, and forks of it that keep their connections.
 
 mod bisect;
+mod channels;
 mod env;
 mod ledger;
 mod spec;
@@ -55,7 +56,9 @@ impl From<Mode> for How {
 #[derive(Clone, Copy, ValueEnum)]
 enum Reach {
     Auto,
-    /// Through cut's guest service
+    /// Journal IPv4 and IPv6 packets in guest memory
+    Channel,
+    /// IPv4 address translation and a dropping hold, via the guest service
     Service,
     /// By running nft and ip in the machine
     Exec,
@@ -69,12 +72,13 @@ async fn reach(client: &Client, name: &str, asked: Reach) -> Result<Via> {
     let has_service = client.guest_services().get(cut_proto::SERVICE).await.is_ok();
     Ok(match asked {
         Reach::Exec => Via::Exec,
-        Reach::Service if !has_service => bail!(
+        Reach::Service | Reach::Channel if !has_service => bail!(
             "the cluster has no guest service named {}: see the README for how to add it",
             cut_proto::SERVICE
         ),
         Reach::Service => Via::Service,
-        Reach::Auto if has_service => Via::Service,
+        Reach::Channel => Via::Channel,
+        Reach::Auto if has_service => Via::Channel,
         Reach::Auto => Via::Exec,
     })
 }
@@ -83,6 +87,10 @@ async fn reach(client: &Client, name: &str, asked: Reach) -> Result<Via> {
 enum Command {
     /// List the environments and the cuts in the cluster
     Ls,
+    /// Validate a sealed cut and show its points and channel frontiers as JSON
+    Inspect { cut: String },
+    /// Show live relay counters and virtual IPv6 addresses as JSON
+    Stats { env: String },
     /// Bring up the environment a file describes
     Up {
         /// The environment's file: see examples/
@@ -103,6 +111,9 @@ enum Command {
         /// Milliseconds a member stays held if nobody lets it go (guest service only)
         #[arg(long, default_value_t = env::LEASE_MS)]
         lease_ms: u32,
+        /// Local test executable to run after all holds, before the journal fence
+        #[arg(long)]
+        while_held: Option<std::path::PathBuf>,
     },
     /// Start a new environment from a cut, on a network of its own
     Fork {
@@ -112,6 +123,9 @@ enum Command {
         /// Also fork points that were taken without a hold, and may be of a state that never was
         #[arg(long)]
         anyway: bool,
+        /// Local test executable to run after validation, before opening the fork
+        #[arg(long)]
+        before_release: Option<std::path::PathBuf>,
     },
     /// The members of an environment, one a line: name, machine, virtual address, real address
     Members { env: String },
@@ -493,7 +507,7 @@ async fn main() -> Result<()> {
                 println!("environment {name}: {machines} machines");
             }
             for (at, id, of, points) in env::list_cuts(&client).await? {
-                let done = env::load_cut(&client, &id).await?.done;
+                let done = env::load_cut(&client, &id).await.is_ok_and(|c| c.done);
                 println!(
                     "cut {id}: {points} points of {of}, taken {}{}",
                     env::clock(at),
@@ -501,10 +515,18 @@ async fn main() -> Result<()> {
                 );
             }
         }
-        Command::Capture { env, mode, gap_ms, lease_ms } => {
+        Command::Inspect { cut } => {
+            let cut = env::load_cut(&client, &cut).await?;
+            println!("{}", serde_json::to_string_pretty(&channels::inspect(&cut)?)?);
+        }
+        Command::Stats { env } => {
+            let env = env::load_env(&client, &env).await?;
+            println!("{}", serde_json::to_string_pretty(&channels::stats(&client, &env).await?)?);
+        }
+        Command::Capture { env, mode, gap_ms, lease_ms, while_held } => {
             let env = env::load_env(&client, &env).await?;
             let gap = Duration::from_millis(gap_ms);
-            let (cut, times) = env::capture(&client, &env, mode.into(), gap, lease_ms, None).await?;
+            let (cut, times) = env::capture_with(&client, &env, mode.into(), gap, lease_ms, None, while_held.as_deref()).await?;
             println!(
                 "cut {} of {}: {} points; held {} ms, captured in {} ms, let go in {} ms, stored and sealed in {} ms",
                 cut.id,
@@ -516,9 +538,9 @@ async fn main() -> Result<()> {
                 times.seal_ms
             );
         }
-        Command::Fork { cut, name, anyway } => {
+        Command::Fork { cut, name, anyway, before_release } => {
             let cut = env::load_cut(&client, &cut).await?;
-            let (env, started, wired) = env::fork(&client, &cut, &name, anyway).await?;
+            let (env, started, wired) = env::fork_with(&client, &cut, &name, anyway, before_release.as_deref()).await?;
             println!(
                 "environment {name}: {} machines from cut {} of {} (taken by {}), started in {started} ms, addresses set in {wired} ms",
                 env.members.len(),
@@ -542,7 +564,7 @@ async fn main() -> Result<()> {
             println!("every member of {} may talk", env.name);
         }
         Command::Forget { cut } => {
-            let cut = env::load_cut(&client, &cut).await?;
+            let cut = env::for_removal(&client, &cut).await?;
             env::forget(&client, &cut).await?;
             println!("removed the {} points of cut {}", cut.points.len(), cut.id);
         }
